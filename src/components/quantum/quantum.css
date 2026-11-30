@@ -1,0 +1,133 @@
+/* /quantum-security (QuantumSecurity.tsx): the reference page's own rules (.qs-*), as it ships them, on top of the homepage's ruled grid
+   (v3/proof-deeper), protocol B's (.pr-b) and final's (.pr-f) styles. Scoped under .qs; the close's ground under .r43c (QsClose.tsx). */
+
+/* ---------------------------------------------------------------- hero: the plate, its ring's dashes running once drawn */
+.qs .qs-art--hero { max-width:520px}
+/* the hero's button goes down the page (to the roadmap): its arrow points down */
+.qs .qs-hero__cta .ui-swap { rotate: 90deg; }
+.qs [data-art=hero].is-run .orbit { animation:7s linear infinite qs-orbit}
+@keyframes qs-orbit{to{stroke-dashoffset:-64px}}
+
+/* ---------------------------------------------------------------- the proof row, the chapter, the light run, the press band, the FAQ */
+.qs .qs-proof .l-fig__v.qs-fig__v { white-space:normal; font-size:var(--t-h4); line-height:var(--t-h4-lh); letter-spacing:var(--t-h4-tr); text-wrap:balance; display:block}
+.qs .qs-proof .l-fig__c { margin-top:12px}
+.qs .qs-band .pb-band__intro .pb-h2 { max-width:15em}
+.qs .qs-band .pb-step__h { max-width:14em; font-size:clamp(1.75rem,.9rem + 1.7vw,2.75rem); line-height:1.06}
+.qs .qs-band .pb-idx__i:not(.is-on) b { color:#f5f4f1d1}
+.qs .qs-pair { grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+.qs .qs-pair .pf-feat__text { gap:24px}
+.qs .qs-body { max-width:32em; font-size:var(--t-body)}
+.qs .qs-ph-cell { min-height:clamp(320px,46vh,460px); padding:0}
+.qs .qs-ph { position:absolute; inset:0}
+.qs .qs-scene-cell { padding:clamp(32px, 5vh, 56px) var(--l-pad); align-items:center; display:flex}
+.qs .qs-fig { width:100%; margin:0}
+.qs .qs-cv--layers { height:clamp(300px,40vh,380px)}
+.qs .qs-pts { margin-top:8px}
+.qs .qs-pts li:first-child { background:0 0}
+.qs .qs-pts li:first-child:before { display:none}
+.qs .qs-ahead__row { grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+.qs .qs-ahead__text { flex-direction:column; justify-content:space-between; gap:48px; min-height:clamp(360px,52vh,520px); padding-top:clamp(48px,7vh,72px); padding-bottom:clamp(44px,6vh,64px); display:flex}
+.qs .qs-ahead__h { text-wrap:balance; max-width:7em; font-size:clamp(3rem,1.2rem + 4.4vw,5.75rem)}
+.qs .qs-ahead__h .accent .pb-w { line-height:.92}
+.qs .qs-ahead__lede { max-width:24em; color:var(--ink)}
+.qs .qs-vs__row { grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+.qs .qs-vs__th { font-family:var(--font-montreal-mono,ui-monospace, monospace); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding-top:18px; padding-bottom:16px; font-size:12px; line-height:1.2}
+.qs .qs-vs__th--near { color:var(--green-text)}
+.qs .qs-vs__alt,.qs .qs-vs__near { font-size:var(--t-body-l); line-height:var(--t-body-l-lh); letter-spacing:var(--t-body-l-tr); text-wrap:pretty; padding-top:26px; padding-bottom:28px}
+.qs .qs-vs__alt { color:var(--muted)}
+.qs .qs-vs__near { padding-left:calc(var(--l-pad) + 22px); color:var(--ink); position:relative}
+.qs .qs-vs__mk { left:var(--l-pad); background:var(--emerald); width:8px; height:8px; box-shadow:0 0 0 1px var(--ink); border-radius:50%; position:absolute; top:calc(22px + .5lh)}
+.qs .qs-rm__side { flex-direction:column; justify-content:flex-end; gap:18px; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex}
+.qs .qs-rm__sub { max-width:18em; font-family:var(--sans-display); font-weight:500; font-size:var(--t-h3); line-height:var(--t-h3-lh); letter-spacing:var(--t-h3-tr); text-wrap:balance}
+.qs .qs-rm__line { grid-template-columns:minmax(0,1fr)}
+.qs .qs-rm__cv-cell { padding:0}
+.qs .qs-cv--roadmap { height:168px}
+.qs .qs-rm__cols { grid-template-columns:repeat(4,minmax(0,1fr))}
+.qs .qs-rm__col { font-size:var(--t-small); color:var(--graphite); padding-top:22px; padding-bottom:clamp(36px,5vh,48px); line-height:1.55}
+.qs .qs-rm__t { font-weight:500; font-size:var(--t-h4); line-height:var(--t-h4-lh); letter-spacing:var(--t-h4-tr); color:var(--ink); margin-bottom:10px; display:block}
+.qs .qs-rm__col.is-now .qs-rm__t { color:var(--ink)}
+.qs .qs-rm__b { text-wrap:pretty; max-width:22em; display:block}
+.qs .qs-rm__foot { grid-template-columns:minmax(0,1fr)}
+.qs .qs-rm__after { flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:12px 40px; padding-top:22px; padding-bottom:24px; display:flex}
+.qs .qs-gray { background:#ebeae6}
+.qs .qs-press__row { grid-template-columns:repeat(3,minmax(0,1fr))}
+.qs .qs-press__i { flex-direction:column; align-items:flex-start; gap:22px; padding-top:clamp(40px,6vh,56px); padding-bottom:clamp(36px,5vh,48px); display:flex}
+.qs .qs-press__n { white-space:nowrap}
+.qs .qs-press__t { max-width:22em; font-size:var(--t-body); line-height:var(--t-body-lh); color:var(--graphite); text-wrap:pretty}
+.qs .qs-press__t b { color:var(--ink); font-weight:500}
+.qs .qs-press__a { font-size:var(--t-small); margin-top:auto}
+.qs .qs-faq__row { grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.qs .qs-faq__h { padding-top:clamp(48px,7vh,64px); padding-bottom:var(--l-pad); flex-direction:column; gap:36px; display:flex}
+.qs .qs-faq__ph { flex:1; min-height:240px; position:relative}
+.qs .qs-faq__list { padding:clamp(32px, 5vh, 48px) var(--l-pad) 32px}
+.qs .qs-q { border-bottom:var(--hair) solid var(--l-soft)}
+.qs .qs-q:first-child { border-top:var(--hair) solid var(--l-soft)}
+.qs .qs-q__s { cursor:pointer; grid-template-columns:40px minmax(0,1fr) 20px; align-items:center; gap:12px; padding:22px 0; list-style:none; display:grid}
+.qs .qs-q__s::-webkit-details-marker { display:none}
+.qs .qs-q__i { font:400 12px/1 var(--font-montreal-mono,ui-monospace, monospace); letter-spacing:.06em; color:var(--muted); font-variant-numeric:tabular-nums}
+.qs .qs-q__t { font-size:var(--t-h4); line-height:var(--t-h4-lh); letter-spacing:var(--t-h4-tr); color:var(--ink); text-wrap:pretty}
+.qs .qs-q__pm { width:20px; height:20px; box-shadow:inset 0 0 0 1px var(--line-strong); transition:background-color .3s var(--ease-tick), box-shadow .3s var(--ease-tick); border-radius:50%; position:relative}
+.qs .qs-q__pm i { background:var(--ink); height:1px; transition:transform .4s var(--ease-settle); margin-top:-.5px; position:absolute; top:50%; left:5px; right:5px}
+.qs .qs-q__pm i+i { transform:rotate(90deg)}
+.qs .qs-q[open] .qs-q__pm { background:var(--emerald); box-shadow:inset 0 0 0 1px var(--ink)}
+.qs .qs-q[open] .qs-q__pm i+i { transform:rotate(0)}
+.qs .qs-q__a { padding:0 32px 26px 52px}
+.qs .qs-q__a p { max-width:36em; font-size:var(--t-body); line-height:var(--t-body-lh); color:var(--graphite)}
+.qs .qs-q[open] .qs-q__a { animation:qs-open .5s var(--ease-settle) both}
+@keyframes qs-open{0%{opacity:0;translate:0 -6px}to{opacity:1;translate:none}}
+@media (hover:hover){
+  .qs .qs-q__s:hover .qs-q__pm { box-shadow:inset 0 0 0 1px var(--ink)}
+}
+@media (max-width:1099px){
+  .qs .qs-rm__cols { grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qs .qs-rm__cols .qs-rm__col:nth-child(n+3) { border-top:var(--hair) solid var(--l-line)}
+  .qs .qs-rm__cols .qs-rm__col:nth-child(3):before,.qs .qs-rm__line { display:none}
+}
+@media (max-width:859px){
+  .qs :is(.qs-pair,.qs-ahead__row,.qs-vs__row,.qs-faq__row,.qs-press__row,.qs-rm__cols) { grid-template-columns:minmax(0,1fr)}
+  .qs :is(.qs-pair,.qs-ahead__row,.qs-faq__row,.qs-press__row,.qs-rm__cols)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line)}
+  .qs :is(.qs-pair,.qs-ahead__row,.qs-faq__row,.qs-press__row,.qs-rm__cols)>.l-cell+.l-cell:before,.qs .qs-vs__row--h,.qs .qs-vs__row>.l-cell+.l-cell:before { display:none}
+  .qs .qs-vs__alt { padding-bottom:8px}
+  .qs .qs-vs__near { padding-top:8px}
+  .qs .qs-vs__mk { top:calc(4px + .5lh)}
+  .qs .qs-ahead__text { min-height:0}
+  .qs .qs-ph-cell { min-height:280px}
+}
+.qs .qs-press__n .pf-num__u { margin-left:.22em}
+.qs .qs-up__row { grid-template-columns:3fr 1fr; display:grid}
+.qs .qs-up__text { padding-top:clamp(40px,5vw,72px); padding-bottom:clamp(40px,5vw,72px)}
+.qs .qs-up__h { max-width:16em; margin:0}
+.qs .qs-up__act { justify-content:flex-start; align-items:flex-end; padding-bottom:clamp(40px,5vw,72px); display:flex}
+@media (max-width:859px){
+  .qs .qs-up__row { grid-template-columns:1fr}
+  .qs .qs-up__text { padding-bottom:20px}
+  .qs .qs-up__act { padding-top:0}
+}
+.qs .qs-idx .pb-idx__i b { font-weight:500}
+.qs .qs-idx__go { color:inherit; text-decoration:none}
+.qs .qs-idx__go:hover b,.qs .qs-idx__go:focus-visible b { color:var(--emerald)}
+.qs .pb-idx__i.is-on b { color:var(--paper-0)}
+.qs .qs-step__pts { max-width:30em; font-size:var(--t-small); line-height:var(--t-small-lh); color:var(--muted); gap:8px; margin:18px 0 0; padding:0; list-style:none; display:grid}
+.qs .qs-step__pts li { padding-left:18px; position:relative}
+.qs .qs-step__pts li:before { content:""; background:var(--emerald); border-radius:50%; width:6px; height:6px; position:absolute; top:.62em; left:0}
+.qs .qs-step__pts b { color:var(--paper-0); font-weight:500}
+.qs .pb-deeper .pb-head__sub { display:none}
+.qs :is(.pb-h2,.l-h2,.l-display) .accent .pb-w { line-height:.7}
+@media (max-width:959px){
+  .qs .qs-band .pb-step__art { height:clamp(360px,100vw,440px)}
+}
+
+/* ---------------------------------------------------------------- the close: the forest in mist (ground d) on a dark ground */
+.r43c { display:contents}
+.r43c .l-close__bleed .l-plate>.l-img { filter:none; object-position:var(--r43c-pos,50% 62%)}
+.r43c .l-close__bleed .l-plate>.r43c__vid { z-index:1}
+.r43c .l-close__bleed .l-plate { background:var(--paper-2)}
+.r43c .l-close__bleed,.r43c .l-close__bleed .l-close__ph { background:var(--paper-0)}
+.r43c .l-page[data-motion] .l-close__bleed.is-scene .l-plate { opacity:clamp(0, calc((.55 - var(--shut,0)) * 2.2), 1)}
+.r43c .l-page[data-motion] .l-close__bleed:not(.is-scene) .l-plate { opacity:0; transition:opacity 1.2s var(--ease-glide)}
+.r43c .l-page[data-motion] .l-close__bleed:not(.is-scene).is-lit .l-plate { opacity:1}
+.r43c--dark .l-close__bleed { background:#4a4d4f}
+.r43c--dark .l-close__h,.r43c--dark .l-close__nl .l-lede,.r43c--dark .cs-form__h { color:var(--paper-0)}
+.r43c--dark .cs-form__sub { color:#f5f4f1b8}
+.r43c--dark .l-close__stage:after { content:""; z-index:1; pointer-events:none; background:radial-gradient(62% 34% at 50% 42%,#1c1e1f42 0%,#1c1e1f33 40%,#1c1e1f14 72%,#1c1e1f00 100%); position:absolute; inset:0}
+.r43c[data-ground=d] .l-close__bleed:before { content:""; z-index:3; pointer-events:none; background:linear-gradient(to bottom, var(--paper-0) 0%, #f5f4f1bf 30%, #f5f4f14d 65%, #f5f4f100 100%); height:120px; position:absolute; top:0; left:0; right:0}
