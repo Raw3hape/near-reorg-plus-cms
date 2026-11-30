@@ -1,6 +1,6 @@
 // [[TBD: graphic by Ali]] Research X's one header graphic, a placeholder until the research brand exists: Research B's iso "stack of papers"
 // (../b/Stack.tsx, its kit and parts trimmed and copied here so this version stands on its own). The four papers as bound documents on a dotted floor,
-// the White Paper on top with its green tab, each tab ruled off to its short name (no numbers), one loose sheet lifted off the cover over its shadow.
+// every tab green, each ruled off to its short name (no numbers), one loose sheet lifted off the cover over its shadow.
 // It builds once as the page opens and the sheet floats (motion.ts); reduced motion shows the finished frame. Decorative: the copy carries the meaning.
 import { PAPERS } from "../content";
 
@@ -88,7 +88,7 @@ export function PaperStack() {
       {docs.map((d, s) => (
         <g key={s} className="d-p">
           <Slab b={d.b} />
-          <Slab b={tab(s)} green={d.i === 0} />
+          <Slab b={tab(s)} green />
         </g>
       ))}
       <g className="d-o">

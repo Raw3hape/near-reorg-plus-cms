@@ -45,7 +45,7 @@
 .rs-x .rx-lab path { fill: none; stroke: var(--rx-ink); stroke-opacity: 0.45; stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
 .rs-x .rx-lab circle { fill: none; stroke: var(--rx-ink); stroke-opacity: 0.55; stroke-width: 1; }
 .rs-x .rx-lab text { font: 400 11px/1 var(--sans); letter-spacing: 0.01em; fill: var(--graphite); }
-.rs-x .rx-lab.is-on circle { fill: var(--emerald); stroke-opacity: 1; }
+.rs-x .rx-lab.is-on circle { stroke-opacity: 1; }
 .rs-x .rx-lab.is-on text { fill: var(--ink); }
 
 /* ---------------------------------------------------------------- 2 · the catalogue, on a light grid */
