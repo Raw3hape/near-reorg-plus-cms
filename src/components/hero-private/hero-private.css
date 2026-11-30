@@ -19,8 +19,10 @@
 @media (max-width: 999px) { .hp-run { --hp-hold: 0px; } .hp-run > .hp { position: relative; } }   /* phones: the hero is taller than the screen (the drawing under the copy), so no hold; the drawing comes apart as the hero scrolls away */
 .hp__in { width: 100%; }
 .hp__copy { position: relative; z-index: 2; }
-.hp__h { margin: 0; font-family: var(--font-montreal-book), var(--font-text); font-weight: 400; font-size: var(--hp-h); line-height: 1.02;
+.hp__h { --ph: var(--hp-h); margin: 0; font-family: var(--font-montreal-book), var(--font-text); font-weight: 400; font-size: var(--hp-h); line-height: 1.02;
   letter-spacing: -0.03em; white-space: nowrap; }
+/* the cycling word (v7 private.css sizes it from --ph); the h1 rises as a whole with the copy, so its parts don't rise again */
+.hp__h :is(.ph__l, .ph__cy) { animation: none; }
 .hp__acc { font-family: var(--font-acc); font-style: italic; font-weight: 500; font-size: 1.25em; line-height: 0.9; letter-spacing: -0.045em; }
 .hp__sq { display: inline-block; width: 0.2125em; height: 0.2125em; margin-left: 0.06em; background: var(--green); }
 .hp__p { margin: clamp(28px, 3vw, 56px) 0 0; max-width: 30em; font-size: clamp(17px, 1.75vw, 30px); line-height: 1.3; letter-spacing: -0.012em; text-wrap: pretty; }
@@ -47,7 +49,7 @@
 @media (max-width: 999px) {
   .hp { align-items: stretch; flex-direction: column; gap: 6svh; }
   .hp__in { display: flex; flex-direction: column; gap: 6svh; }
-  .hp__h { white-space: normal; font-size: clamp(44px, 11.5vw, 96px); }
+  .hp__h { --ph: clamp(44px, 11.5vw, 96px); white-space: normal; font-size: var(--ph); }
   .hp[data-fig] .hp__art { position: relative; left: auto; right: auto; top: auto; bottom: auto; translate: none; width: 112%; margin: 0 -6%; }
   .hp[data-fig="pillar"] .hp__art { aspect-ratio: 1 / 1.05; }
   .hp[data-fig="stack"] .hp__art { aspect-ratio: 1 / 1.05; }

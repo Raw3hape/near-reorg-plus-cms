@@ -1,0 +1,9 @@
+/* Hero study "Enclave I" (./EnclaveI.tsx): its placement, scoped to the study (data-v="i"); the shell (../hero-private.css) has none for "enclave".
+   Desktop: the art box runs from the middle of the hero to its right edge, the full height; the scene fits the chip in it (≈ 84 % of its width,
+   centred a little below the middle) and its canvas covers the whole hero. Phones: under the copy, a little wider than the screen. */
+@media (min-width: 1000px) {
+  .hp[data-v="i"] .hp__art { left: 56.5vw; right: -5vw; top: 0; bottom: 0; }
+}
+@media (max-width: 999px) {
+  .hp[data-v="i"] .hp__art { aspect-ratio: 1 / 0.95; }
+}

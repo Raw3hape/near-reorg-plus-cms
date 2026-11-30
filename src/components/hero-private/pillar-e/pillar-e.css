@@ -1,0 +1,6 @@
+/* Hero study "Pillar E" (./PillarBehind.tsx): its own layout, scoped to the version. The pillar bigger than D's and bleeding off the right edge: the
+   art box (where the scene fits the frame, ≈ 79.5 % of its width, centred) runs from under the end of the copy to past the edge, so the frame's near
+   corner sits ≈ 6 vw under the copy's right end and its far side is cut by the edge. Phones keep the shell's layout (the drawing under the copy). */
+@media (min-width: 1000px) {
+  .hp[data-fig="pillar"][data-v="e"] .hp__art { left: 43.7vw; right: -14vw; }
+}

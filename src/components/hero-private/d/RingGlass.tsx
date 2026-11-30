@@ -36,7 +36,7 @@ export function RingGlass() {
       try {
         const mod = await load();
         if (dead) return;
-        const s = await mod.mount(canvas, box, { reduced: rm, square: hero.querySelector<HTMLElement>(".hp__sq"), glyph });
+        const s = await mod.mount(canvas, box, { reduced: rm, square: hero.querySelector<HTMLElement>(".ph__sq"), glyph });
         if (dead) { s.dispose(); return; }
         scene = s;
         const apply = (p: number) => { if (rm) canvas.style.opacity = String(1 - Math.min(1, p * 1.25)); else s.setProgress(p); };

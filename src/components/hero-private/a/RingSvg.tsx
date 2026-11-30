@@ -253,7 +253,7 @@ export function RingSvg() {
       /* seal (0.45 → 0.95): the cube itself, set from p directly (its target is the live layout): it turns green as the ring merges into it,
          travels in a soft arc and shrinks onto the h1's square, becomes a flat square exactly on it, flashes softly, and hands over to the h1's
          own square (which sits above the art) */
-      const sq = hero.querySelector(".hp__sq");
+      const sq = hero.querySelector(".ph__sq");
       let tgt: { x: number; y: number; s: number } | null = null;
       const measure = () => {
         if (!sq) return null;

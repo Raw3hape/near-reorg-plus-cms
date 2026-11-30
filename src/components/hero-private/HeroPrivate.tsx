@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui";
+import { Cycle } from "../v7/private/Cycle";
 import "../v1/world/world.css";
+import "../v7/private/private.css";
 import "./hero-private.css";
 
 // "NEAR is private by design." with an isometric drawing (Figma 2026_10_Near_Web), the hero of the homepage studies on /extra: the homepage whole
@@ -12,7 +14,7 @@ import "./hero-private.css";
 // leaves entirely while the hero holds still (sticky inside .hp-run for one screen); then the page carries on to the homepage's next section.
 // The drawing's scroll: its own trigger on .hp, start "top top", end "bottom top" (= the stretch the hero holds still), progress 0..1.
 // It keeps the world's DOM contract (v1/world/boot.ts: .pin > .stage > canvas, .globe, .hero). Styles: ./hero-private.css.
-export function HeroPrivate({ fig, v, art }: { fig: "ring" | "pillar" | "stack" | "box"; v: "a" | "b" | "c" | "d"; art: ReactNode }) {
+export function HeroPrivate({ fig, v, art }: { fig: "ring" | "pillar" | "stack" | "box" | "prism" | "enclave" | "vault" | "citadel" | "engine" | "relay"; v: "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m"; art: ReactNode }) {
   return (
     <div className="pin pin--priv hp-pin">
       <div className="stage" aria-hidden="true"><canvas /></div>
@@ -22,7 +24,8 @@ export function HeroPrivate({ fig, v, art }: { fig: "ring" | "pillar" | "stack" 
           <div className="hp__in">
             <div className="hp__copy">
               <h1 className="hp__h" id="hero-h">
-                NEAR is private <em className="hp__acc">by design</em><i className="hp__sq" aria-hidden="true" />
+                {/* the homepage's cycling Kepler word (v7 Cycle, unchanged): it rests on "by design" and its green square (.ph__sq), where the seal lands */}
+                <span className="ph__l">NEAR is private</span> <Cycle />
               </h1>
               <p className="hp__p">
                 One account, any chain, private by design. NEAR encrypts your prompts and transactions so you and your agents can think and trade in

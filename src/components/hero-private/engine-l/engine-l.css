@@ -1,0 +1,16 @@
+/* Hero study "Engine L" (./EngineL.tsx): its own layout rules, scoped to the study (data-v="l"); the shell (../hero-private.css) has none for "engine".
+   · The drawing: from the middle of the hero to (a little past) its right edge, the full height (the scene's canvas covers the whole hero; the
+     machine fills this box, large, and may bleed off the right).
+   · Phones: below the copy, a little wider than tall.
+   · The cipher exit: while its wave runs the scene sets data-l-wave and --l-x / --l-y (the wave's centre, relative to the copy) and --l-r (its
+     front's radius); the copy is masked away behind the front (the wave's glyphs ride over its edge). */
+@media (min-width: 1000px) {
+  .hp[data-v="l"] .hp__art { left: 50vw; right: -3vw; top: 0; bottom: 0; }
+}
+@media (max-width: 999px) {
+  .hp[data-v="l"] .hp__art { aspect-ratio: 1 / 0.9; }
+}
+.hp[data-v="l"][data-l-wave] .hp__copy {
+  -webkit-mask-image: radial-gradient(circle at var(--l-x) var(--l-y), transparent calc(var(--l-r) - 70px), #000 calc(var(--l-r) + 10px));
+  mask-image: radial-gradient(circle at var(--l-x) var(--l-y), transparent calc(var(--l-r) - 70px), #000 calc(var(--l-r) + 10px));
+}

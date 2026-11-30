@@ -1,0 +1,13 @@
+/* Hero study "Pillar F", the column is the page (./PillarCol.tsx): the column stands at the middle of the hero and splits it, the copy on the left (the
+   legible side), the frame and its glass on the right of it (the private side). Scoped to .hp[data-v="f"]; the shell (../hero-private.css) is not touched.
+   Desktop only: under 1000 px the shell's stacked layout stays as it is (the drawing under the copy). */
+@media (min-width: 1000px) {
+  /* the drawing's box is the whole hero: the scene puts the column at its middle (50 vw, the rail's centre below) */
+  .hp[data-v="f"] .hp__art { left: 0; right: 0; top: 0; bottom: 0; translate: none; }
+  /* the copy keeps to the left of the frame: the headline on two lines (the cycling word under "NEAR is private"), the paragraph narrower */
+  .hp[data-v="f"] { --hp-h: clamp(44px, 4.45vw, 86px); }
+  .hp[data-v="f"] .hp__copy { max-width: calc(36.5vw - var(--m, 40px)); }
+  .hp[data-v="f"] .hp__h { white-space: normal; }
+  .hp[data-v="f"] .hp__h .ph__l { display: block; }
+  .hp[data-v="f"] .hp__p { max-width: none; font-size: clamp(16px, 1.3vw, 24px); line-height: 1.36; }
+}

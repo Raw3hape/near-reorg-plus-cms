@@ -31,7 +31,7 @@ export function RingGl() {
       try {
         const mod = await load;
         if (dead) return;
-        scene = mod.mount(canvas, box, { reduced: prefersReduced(), square: () => hero.querySelector<HTMLElement>(".hp__sq") });
+        scene = mod.mount(canvas, box, { reduced: prefersReduced(), square: () => hero.querySelector<HTMLElement>(".ph__sq") });
         const s = scene;
         // not the scrub() helper: it reads a trigger starting at scroll 0 (this one) as done
         st = ScrollTrigger.create({ trigger: hero, start: "top top", end: "bottom top", onUpdate: (t) => s.setProgress(t.progress), onRefresh: (t) => s.setProgress(t.progress) });

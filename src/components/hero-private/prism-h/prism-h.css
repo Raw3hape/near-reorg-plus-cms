@@ -1,0 +1,9 @@
+/* Hero study "Prism H" (./PrismH.tsx): its own layout rules, scoped to the study (data-v="h"); the shell (../hero-private.css) is untouched.
+   Desktop: the art box is the hero's right half, full height (the canvas inside covers the whole hero; the prism is fitted in this box, its floor
+   field spreading round it and fading before the copy). Phones: the shell's box below the copy, a little taller than wide. */
+@media (min-width: 1000px) {
+  .hp[data-v="h"] .hp__art { left: 50vw; right: 0; top: 0; bottom: 0; }
+}
+@media (max-width: 999px) {
+  .hp[data-v="h"] .hp__art { aspect-ratio: 1 / 1.08; }
+}

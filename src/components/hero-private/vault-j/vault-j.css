@@ -1,0 +1,15 @@
+/* Hero study "Vault J" (./VaultJ.tsx): its own layout rules, scoped to the study (data-v="j"); the shell (../hero-private.css) is untouched.
+   · The drawing: the right half of the hero, its full height (the scene's canvas covers the whole hero; the vault sits in this box, large).
+   · Phones: below the copy, a little taller than wide.
+   · The cipher exit: while its wave runs the scene sets data-j-wave and --j-x / --j-y (the wave's centre, relative to the copy) and --j-r (its
+     front's radius); the copy is masked away behind the front (the wave's glyphs ride over its edge). */
+@media (min-width: 1000px) {
+  .hp[data-v="j"] .hp__art { left: 52vw; right: 0; top: 0; bottom: 0; }
+}
+@media (max-width: 999px) {
+  .hp[data-v="j"] .hp__art { aspect-ratio: 1 / 1.02; }
+}
+.hp[data-v="j"][data-j-wave] .hp__copy {
+  -webkit-mask-image: radial-gradient(circle at var(--j-x) var(--j-y), transparent calc(var(--j-r) - 70px), #000 calc(var(--j-r) + 10px));
+  mask-image: radial-gradient(circle at var(--j-x) var(--j-y), transparent calc(var(--j-r) - 70px), #000 calc(var(--j-r) + 10px));
+}

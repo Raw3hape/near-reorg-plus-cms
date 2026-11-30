@@ -1,0 +1,10 @@
+/* Hero study "Pillar G" (./PillarCore.tsx): its own layout rules, scoped to the study (data-v="g"); the shell (../hero-private.css) is untouched.
+   · The hold: 150svh on desktop (the dolly into the core needs the room); phones and reduced motion keep the shell's (none).
+   · The exit: the scene sets --g-out (0 → 1) and data-g-out on the hero while the camera passes the first veil: the copy blurs away behind the glass,
+     the headline's letters too, but not its green square (.ph__sq), the only trace that stays. */
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .hp-run:has(> .hp[data-v="g"]) { --hp-hold: 150svh; }
+}
+.hp[data-v="g"][data-g-out] :is(.hp__p, .hp__cta) { opacity: calc(1 - var(--g-out)); filter: blur(calc(var(--g-out) * 14px)); }
+.hp[data-v="g"][data-g-out] .hp__h { color: color-mix(in srgb, var(--ink) calc((1 - var(--g-out)) * 100%), transparent); }
+.hp[data-v="g"][data-g-out] :is(.ph__l, .ph__c) { filter: blur(calc(var(--g-out) * 12px)); }

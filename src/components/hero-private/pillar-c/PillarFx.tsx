@@ -24,7 +24,7 @@ export function PillarFx() {
       try {
         const mod = await load;
         if (dead) return;
-        scene = mod.mount(canvas, { hp, art, wrap, sq: hp.querySelector<HTMLElement>(".hp__sq") }, { reduced: prefersReduced() });
+        scene = mod.mount(canvas, { hp, art, wrap, sq: hp.querySelector<HTMLElement>(".ph__sq") }, { reduced: prefersReduced() });
         const s = scene;
         // not the scrub() helper: it reads a trigger starting at scroll 0 (this one) as done
         st = ScrollTrigger.create({

@@ -268,7 +268,7 @@ export function mount(canvas: HTMLCanvasElement, box: HTMLElement, opts: { reduc
   const cubeLineMat = line.clone(); lineMats.push(cubeLineMat);
   const cubeLg = new LineSegmentsGeometry(); { const e = new THREE.EdgesGeometry(cubeGeo); cubeLg.setPositions(Array.from(e.attributes.position.array)); e.dispose(); }
   const cube = new THREE.Group(); cube.add(new THREE.Mesh(cubeGeo, cubeMat), new LineSegments2(cubeLg, cubeLineMat)); cube.visible = false; world.add(cube);
-  const sq = box.closest(".hp")?.querySelector<HTMLElement>(".hp__sq") ?? null;
+  const sq = box.closest(".hp")?.querySelector<HTMLElement>(".ph__sq") ?? null;
   const sqColor = new THREE.Color().setStyle(sq ? getComputedStyle(sq).backgroundColor || "#00dc8d" : "#00dc8d");
   const flatMat = new THREE.MeshBasicMaterial({ color: sqColor, transparent: true, opacity: 0, depthTest: false });
   const flat = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flatMat); flat.renderOrder = 9; flat.visible = false; world.add(flat);

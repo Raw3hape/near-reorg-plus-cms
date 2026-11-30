@@ -1,0 +1,20 @@
+/* Hero study "Citadel K" (./CitadelK.tsx): its own layout rules, scoped to the study (data-v="k"); the shell (../hero-private.css) is untouched.
+   · The drawing: the right half of the hero, its full height (the scene's canvas covers the whole hero; the citadel is fitted in this box, large,
+     bleeding off the right edge, its board's left corner kept clear of the copy).
+   · Phones: below the copy, a little wider than tall.
+   · The cipher exit: while its wave runs the scene sets data-k-wave and --k-x / --k-y (the wave's centre, relative to the copy) and --k-r (its
+     front's radius); the copy is masked away behind the front (the wave's glyphs ride over its edge). */
+/* the cipher exit needs only a short hold (the citadel locks), then the wave runs as the hero leaves, the next section right behind it */
+.hp-run:has(> .hp[data-v="k"][data-exit="cipher"]) { --hp-hold: 35svh; }
+@media (prefers-reduced-motion: reduce) { .hp-run:has(> .hp[data-v="k"]) { --hp-hold: 0px; } }
+@media (max-width: 999px) { .hp-run:has(> .hp[data-v="k"]) { --hp-hold: 0px; } }
+@media (min-width: 1000px) {
+  .hp[data-v="k"] .hp__art { left: 50vw; right: 0; top: 0; bottom: 0; }
+}
+@media (max-width: 999px) {
+  .hp[data-v="k"] .hp__art { aspect-ratio: 1 / 0.92; }
+}
+.hp[data-v="k"][data-k-wave] .hp__copy {
+  -webkit-mask-image: radial-gradient(circle at var(--k-x) var(--k-y), transparent calc(var(--k-r) - 24px), #000 calc(var(--k-r) + 6px));
+  mask-image: radial-gradient(circle at var(--k-x) var(--k-y), transparent calc(var(--k-r) - 24px), #000 calc(var(--k-r) + 6px));
+}

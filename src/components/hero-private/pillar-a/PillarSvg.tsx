@@ -251,7 +251,7 @@ export function PillarSvg() {
         return g;
       };
       const cubeG = mk("g"), cubeW = unit("#F8F7F7", "#DFDDDA", "#CDCAC6"), cubeGreen = unit("#4CE6AF", "#0BC883", "#00B477");
-      const sqColor = getComputedStyle(el.closest(".hp")?.querySelector(".hp__sq") ?? el).backgroundColor || "#00DC8D";
+      const sqColor = getComputedStyle(el.closest(".hp")?.querySelector(".ph__sq") ?? el).backgroundColor || "#00DC8D";
       const flat = mk("rect", { x: -0.5, y: -0.5, width: 1, height: 1, fill: sqColor });
       const flashGrad = mk("radialGradient", { id: "hpp-flash" });
       flashGrad.append(mk("stop", { offset: 0, "stop-color": "#7DF5C8", "stop-opacity": 0.9 }), mk("stop", { offset: 0.45, "stop-color": "#00DC8D", "stop-opacity": 0.35 }), mk("stop", { offset: 1, "stop-color": "#00DC8D", "stop-opacity": 0 }));
@@ -450,7 +450,7 @@ export function PillarSvg() {
       tl.to(all.S, { o: 0, duration: 0.09, ease: "power1.in" }, 0.51);
       tl.set({}, {}, 1);
       // the cube: placed on each update (its landing place is the h1's square, wherever the layout puts it)
-      const sq = hero.querySelector<HTMLElement>(".hp__sq");
+      const sq = hero.querySelector<HTMLElement>(".ph__sq");
       seal = (p: number) => {
         const show = p > 0.44 && p < 0.84, lit = p > 0.7 && p < 0.97;
         cubeG.style.visibility = show ? "" : "hidden";

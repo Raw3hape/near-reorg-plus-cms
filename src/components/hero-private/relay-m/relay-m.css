@@ -1,0 +1,16 @@
+/* Hero study "Relay M" (./RelayM.tsx): its own layout rules, scoped to the study (data-v="m"); the shell (../hero-private.css) is untouched.
+   · The drawing: the right half of the hero, its full height (the scene's canvas covers the whole hero; the relay sits in this box, large, its
+     right side may bleed off the edge).
+   · Phones: below the copy, a little taller than wide.
+   · The cipher exit: while its wave runs the scene sets data-m-wave and --m-x / --m-y (the wave's centre, relative to the copy) and --m-r (its
+     front's radius); the copy is masked away behind the front (the wave's glyphs ride over its edge). */
+@media (min-width: 1000px) {
+  .hp[data-v="m"] .hp__art { left: 50vw; right: 0; top: 0; bottom: 0; }
+}
+@media (max-width: 999px) {
+  .hp[data-v="m"] .hp__art { aspect-ratio: 1 / 1.08; }
+}
+.hp[data-v="m"][data-m-wave] .hp__copy {
+  -webkit-mask-image: radial-gradient(circle at var(--m-x) var(--m-y), transparent calc(var(--m-r) - 90px), #000 calc(var(--m-r) + 10px));
+  mask-image: radial-gradient(circle at var(--m-x) var(--m-y), transparent calc(var(--m-r) - 90px), #000 calc(var(--m-r) + 10px));
+}
