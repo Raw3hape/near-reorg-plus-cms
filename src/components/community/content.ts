@@ -42,10 +42,12 @@ export const EVENTS: Event[] = [
 // "This is NEAR's equivalent of the Ambassador program. Give it a wide, prominent placement." [[TBD: the Legion's URL]]
 export const LEGION = {
   h: "Join the Legion.",
-  body: "The Legion is NEAR's community of contributors — the people who host events, onboard builders, create content, and represent NEAR in their region. Get support, resources, and a direct line to the Foundation.",
-  cta: { label: "Join the Legion", href: "https://www.near.org/legion" },
+  sub: "The people building NEAR, everywhere.",
+  body: "NEAR Legion connects the people driving NEAR forward in every region. From hosting local events and onboarding builders to creating content and growing communities, Legion members help move the ecosystem forward.",
+  support: "Get support, resources and a direct line to the Foundation.",
+  cta: { label: "Join the Legion", href: "https://nearlegion.com/" },
   /** "Supporting stat line (optional): {X} members across {X} countries." */
-  stat: { line: "1,200 members across 60 countries.", sample: true },
+  stat: { line: "3,600 members across 100+ countries.", sample: false },
 };
 
 export const SOCIALS_HEAD = { h: "Join the conversation", sub: "Wherever you already hang out, NEAR is there." };
@@ -69,7 +71,7 @@ export const WAYS: Way[] = [
   { key: "host", t: "Host an event", b: "Run a meetup, hackathon, or builder night with support from the Foundation.", cta: "Apply to host", href: LUMA },
   { key: "campus", t: "NEAR on Campus", b: "Lead student builders at your university.", cta: "Learn more", href: "https://www.near.org/campus" },
   { key: "code", t: "Contribute code", b: "Ship to the protocol and ecosystem repos.", cta: "Start on GitHub", href: "https://github.com/near" },
-  { key: "content", t: "Create content", b: "Write, stream, or teach and get amplified.", cta: "Get involved", href: "https://www.near.org/legion" },
+  { key: "content", t: "Create content", b: "Write, stream, or teach and get amplified.", cta: "Get involved", href: "https://nearlegion.com/" },
 ];
 
 /** the doc lists the questions; the answers are placeholders, flagged, until the community team writes them [[TBD]] */

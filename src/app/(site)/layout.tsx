@@ -10,6 +10,14 @@ import "@/styles/view-transitions.css";
 // holds the page's intros, and the sections below the first screen, until then
 const VT_HEAD = "addEventListener('pagereveal',function(e){if(e.viewTransition)window.__vtDone=e.viewTransition.finished.catch(function(){})});";
 
+// every link that leaves the site opens in a new tab: the moment a pointer presses it or focus reaches it (before its click), an http(s) link to another
+// host gets target="_blank" and rel="noopener noreferrer". Set lazily rather than in the markup, so it covers every section (v1/v7's included) and never
+// touches hydration; a link that already names a target keeps it.
+const EXTERNAL_HEAD = "(function(){function f(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||a.hasAttribute('target'))return;"
+  + "var u;try{u=new URL(a.href,location.href)}catch(_){return}if(!/^https?:$/.test(u.protocol)||u.hostname===location.hostname)return;"
+  + "a.setAttribute('target','_blank');var r=(a.getAttribute('rel')||'').split(/\\s+/);['noopener','noreferrer'].forEach(function(k){if(r.indexOf(k)<0)r.push(k)});"
+  + "a.setAttribute('rel',r.join(' ').trim())}['pointerdown','focusin','click'].forEach(function(t){document.addEventListener(t,f,true)})})();";
+
 export const metadata: Metadata = {
   title: { default: "NEAR: Own your world", template: "%s · NEAR" },
   description: "NEAR is open infrastructure for the agent economy: one account across every chain, private AI you can verify, and money that moves at machine speed.",
@@ -32,6 +40,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InlineScript html={VERSION_HEAD} />
         {/* window.__vtDone, when this page arrives through a page transition */}
         <InlineScript html={VT_HEAD} />
+        {/* links to other sites open in a new tab */}
+        <InlineScript html={EXTERNAL_HEAD} />
       </head>
       {/* suppressHydrationWarning: browser extensions set attributes on <body> before React loads (contenteditable="false" seen on /); it covers
           the body's own attributes only, not its children */}

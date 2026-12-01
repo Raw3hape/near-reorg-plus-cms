@@ -107,7 +107,9 @@ export function CommunityX() {
       <section className="cmx-legion" id="legion" aria-labelledby="cmx-legion-t" data-nav-tone="dark" data-ui-tone="dark">
         <div className="cmx-legion__in">
           <h2 id="cmx-legion-t" className="cmx-legion__h" data-rise=""><Acc t={LEGION.h} a="Legion" sq /></h2>
+          <p className="cmx-legion__sub" data-rv="">{LEGION.sub}</p>
           <p className="cmx-legion__body" data-wipe=""><WipeWords text={LEGION.body} /></p>
+          <p className="cmx-legion__support" data-rv="">{LEGION.support}</p>
           <div className="cmx-legion__foot" data-rv="">
             <p className="cmx-legion__stat">{LEGION.stat.line}{LEGION.stat.sample && <Sample />}</p>
             <Button href={LEGION.cta.href}>{LEGION.cta.label}</Button>

@@ -130,6 +130,8 @@
 .cmx-legion__in { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3.6vh, 40px); padding: clamp(104px, 17vh, 200px) var(--gut) clamp(80px, 12vh, 136px); }
 .cmx-legion__h { font-size: clamp(3rem, 1.2rem + 6vw, 7.25rem); line-height: 0.98; letter-spacing: -0.034em; }
 .cmx-legion__h .accent { font-size: 1.3em; }
+.cmx-legion__sub { margin-top: calc(-1 * clamp(8px, 1.6vh, 18px)); font-size: var(--t-lede); line-height: 1.35; color: rgb(245 244 241 / 0.72); }
+.cmx-legion__support { max-width: 32em; font-size: var(--t-lede); line-height: 1.4; color: rgb(245 244 241 / 0.86); }
 .cmx-legion__body { max-width: 25em; margin-top: clamp(8px, 2vh, 24px); font-family: var(--text); font-size: var(--t-statement); line-height: 1.16; letter-spacing: -0.02em; text-wrap: pretty; }
 .cmx-legion__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; align-self: stretch;
   margin-top: clamp(24px, 5vh, 56px); padding-top: 28px; border-top: var(--hair) solid rgb(245 244 241 / 0.2); }
