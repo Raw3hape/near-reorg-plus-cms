@@ -94,6 +94,14 @@
 .ec-x :is([data-step="1"] [data-st="1"], [data-step="2"] [data-st="2"], [data-step="3"] [data-st="3"], [data-step="4"] [data-st="4"]) .ex-lp-obj .ex-sl__r { fill: var(--ex-g3); }
 .ec-x :is([data-step="1"] [data-lb="1"], [data-step="2"] [data-lb="2"], [data-step="3"] [data-lb="3"], [data-step="4"] [data-lb="4"]) { color: var(--ink); }
 .ec-x :is([data-step="1"] [data-seg="1"], [data-step="2"] [data-seg="2"], [data-step="3"] [data-seg="3"], [data-step="4"] [data-seg="4"]) :is(.ex-lp-side__p, .ex-lp-side__h) { stroke-opacity: 1; stroke-dasharray: none; }
+/* past the last step (data-done, motion.ts): the whole loop on show, the stations turning green one after another round it from strength on */
+.ec-x [data-done] .ex-lp-obj :is(.ex-sl__t, .ex-cn__t) { fill: var(--ex-g1); }
+.ec-x [data-done] .ex-lp-obj :is(.ex-sl__l, .ex-cn__s) { fill: var(--ex-g2); }
+.ec-x [data-done] .ex-lp-obj .ex-sl__r { fill: var(--ex-g3); }
+.ec-x [data-done] .ex-lp__lb { color: var(--ink); }
+.ec-x [data-done] :is(.ex-lp-side__p, .ex-lp-side__h) { stroke-opacity: 1; stroke-dasharray: none; }
+.ec-x [data-done] :is([data-st="2"] .ex-lp-obj :is(polygon, path, ellipse), [data-lb="2"]) { transition-delay: 0.15s; }
+.ec-x [data-done] :is([data-st="3"] .ex-lp-obj :is(polygon, path, ellipse), [data-lb="3"]) { transition-delay: 0.3s; }
 /* the steps: the title and its text; on wide screens the one on show at full ink */
 .ec-x .ex-steps { padding: 0; list-style: none; }
 .ec-x .ex-st { display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: clamp(240px, 36vh, 340px); padding: 48px var(--l-pad) 48px calc(var(--l-pad) * 2); }

@@ -6,14 +6,17 @@
 //     last; whole pieces, nothing half drawn); then, only while it is near the screen, fees run the lanes into the stack;
 //   - the loop (LoopIso.tsx): one station on show at a time (data-step on the row: its station green, its name at full ink, the side out of it solid, the
 //     step itself at full ink beside it). Wide screens: the step crossing 60 % of the view is the one on show, and a dot runs the side out of it with the
-//     step's scroll. Phones (the drawing sits above the steps): the stations take turns slowly, only while the drawing is near the screen.
-// Reduced motion: no split, no build, no fees, no dot, no cycle; on wide screens the station on show still follows the scroll, without transitions.
+//     step's scroll. Past the last step all four stations are on show (data-done) and the dot runs the whole loop, only while the drawing is near the
+//     screen; back into the steps, one station and the scroll's dot again (each change a short fade, never a jump). Phones (the drawing sits above the
+//     steps): the stations take turns slowly, only while the drawing is near the screen.
+// Reduced motion: no split, no build, no fees, no dot, no cycle; on wide screens the station on show still follows the scroll, without transitions, and
+// past the last step all four stations are on show (the dot at rest).
 import { SplitText } from "gsap/SplitText";
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { mount as gridMount } from "../../v3/proof-deeper/motion";
 import { feeAt } from "./HeroIso";
 import { along } from "./LoopIso";
-import { f, tr } from "./iso";
+import { f, tr, type V } from "./iso";
 
 type G = MotionCtx["gsap"];
 const $$ = <T extends Element = SVGElement>(el: ParentNode, s: string) => [...el.querySelectorAll<T>(s)];
@@ -74,13 +77,44 @@ function mountLoop(root: HTMLElement, { gsap, ScrollTrigger, reduced }: MotionCt
   if (!loop) return;
   const steps = $$<HTMLElement>(loop, "[data-step-i]"), fig = loop.querySelector<HTMLElement>(".ex-lp");
   const dot = loop.querySelector<SVGCircleElement>("[data-dot]");
-  let cur = -1;
+  // the dot: mode 0, the scroll drives it; 1, past the last step, it runs the whole loop; 2, handing back to the scroll (the loop dot fades, the scroll's comes in)
+  let cur = -1, prog = 0, mode = 0, now = 0, t0 = 0, near = false, at: V = along(0, 0), alpha = 1, from: V = at, fromA = 1;
+  const put = (v: V, a = 1) => {
+    if (!dot) return;
+    at = v; alpha = Math.max(0, Math.min(1, a));
+    dot.setAttribute("cx", f(v[0])); dot.setAttribute("cy", f(v[1])); dot.style.opacity = alpha < 1 ? f(alpha) : "";
+  };
   const show = (i: number, p: number) => {
     if (i !== cur) {
       cur = i; loop.dataset.step = String(i + 1);
       steps.forEach((s, j) => s.toggleAttribute("data-on", j === i));
     }
-    if (dot && !reduced) { const v = along(i, Math.max(0, Math.min(1, p))); dot.setAttribute("cx", f(v[0])); dot.setAttribute("cy", f(v[1])); }
+    prog = Math.max(0, Math.min(1, p));
+    if (!reduced && mode === 0) put(along(i, prog));
+  };
+  // the loop, s seconds in: the dot the scroll left fades where it is, then side by side from usage on; it sinks into each station for a beat between sides
+  const PAUSE = 0.5, RUN = 1.5, OUT = 0.3, BACK = 0.25;
+  const lap = (s: number): [V, number] => {
+    if (s < OUT) return [from, fromA * (1 - s / OUT)];
+    const k = Math.floor(s / (PAUSE + RUN)), w = (s - k * (PAUSE + RUN) - PAUSE) / RUN;
+    return w < 0 ? [at, 0] : [along(k % 4, ease(w)), Math.min(1, w / 0.12, (1 - w) / 0.12)];
+  };
+  /** past the last step (wide screens): all four stations on show and the dot round the loop; back into the steps, one station and the scroll's dot again */
+  const end = (on: boolean) => {
+    if (on === loop.hasAttribute("data-done")) return;
+    loop.toggleAttribute("data-done", on);
+    if (reduced || !dot) return;
+    if (on) { mode = 1; t0 = now; from = at; fromA = alpha; }
+    else if (near && mode === 1) { mode = 2; t0 = now - t0; now = 0; }   // t0: the loop's time when it was left; now restarts the hand-back
+    else { mode = 0; put(along(cur, prog)); }
+  };
+  const tick = () => {
+    if (mode === 1) { const [v, a] = lap(now - t0); put(v, a); }
+    else if (mode === 2) {
+      if (now < BACK) { const [v, a] = lap(t0 + now); put(v, a * (1 - now / BACK)); }
+      else if (now < 2 * BACK) put(along(cur, prog), (now - BACK) / BACK);
+      else { mode = 0; put(along(cur, prog)); }
+    }
   };
   show(0, 0);
   const mm = gsap.matchMedia();
@@ -90,11 +124,19 @@ function mountLoop(root: HTMLElement, { gsap, ScrollTrigger, reduced }: MotionCt
     steps.forEach((s, i) => ScrollTrigger.create({
       trigger: s, start: "top 60%", end: "bottom 60%",
       onUpdate: (st) => { if (st.isActive) show(i, st.progress); },
-      onToggle: (st) => { if (st.isActive) show(i, st.progress); },
-      onLeave: () => { if (i === last) show(i, 1); },
+      onToggle: (st) => { if (st.isActive) { end(false); show(i, st.progress); } },
+      onLeave: () => { if (i === last) { show(i, 1); end(true); } },
       onLeaveBack: () => { if (i === 0) show(0, 0); },
     }));
-    return () => loop.removeAttribute("data-live");
+    // the loop's clock runs only while the drawing is near the screen
+    const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; }, { rootMargin: "10% 0px 10% 0px" });
+    if (fig && !reduced) io.observe(fig);
+    const fn = (_t: number, dt: number) => { if (!near || mode === 0) return; now += Math.min(dt, 64) / 1000; tick(); };
+    gsap.ticker.add(fn);
+    return () => {
+      io.disconnect(); gsap.ticker.remove(fn); near = false;
+      end(false); loop.removeAttribute("data-live");
+    };
   });
   mm.add("(max-width: 859px)", () => {
     show(0, 0);
@@ -102,7 +144,7 @@ function mountLoop(root: HTMLElement, { gsap, ScrollTrigger, reduced }: MotionCt
     const T = 3.6;   // seconds a station stays on show; the dot runs its side in the first 1.6
     return whileNear(gsap, fig, (t) => { const k = Math.floor(t / T); show(k % 4, ease(Math.min(1, (t - k * T) / 1.6))); });
   });
-  return () => { mm.revert(); loop.dataset.step = "1"; steps.forEach((s) => s.removeAttribute("data-on")); };
+  return () => { mm.revert(); loop.dataset.step = "1"; loop.removeAttribute("data-done"); steps.forEach((s) => s.removeAttribute("data-on")); if (dot) dot.style.opacity = ""; };
 }
 
 /* ==================================================================== the headings */
