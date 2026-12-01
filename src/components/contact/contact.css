@@ -61,6 +61,10 @@
 /* the send row */
 .ct-send { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: var(--ct-pad); }
 .ct .ct-fine { margin-top: 0; max-width: 26em; }
+/* a failed send (too many messages, no connection): its own line under the button, always reserved like the fields' errors, so nothing moves */
+.ct .ct-send__err, .ct .ct-send__err:empty { width: 100%; min-height: 1.5em; margin-top: -6px; }
+/* the honeypot: off screen, not a cell of the grid (absolute inside .ct-slot) */
+.ct-trap { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; }
 
 /* success, in place: over the fields (they keep their room), one ruled cell with an emerald hairline on top */
 .ct-done-wrap { position: absolute; inset: 0; pointer-events: none; }

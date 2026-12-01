@@ -26,6 +26,8 @@ A future public blog reads posts straight from the database with `src/generated/
 - `body` is sanitized HTML. Title fallbacks for sharing: `metaTitle` → `title`; description: `metaDescription` → `excerpt`; image: `metaImage` → `featuredImage`.
 - Cached reads should use the tags `cms:posts`, `cms:post:<slug>` and `cms:categories`; the CMS expires them on every write (`src/cms/lib/cache-tags.ts`).
 
+The site writes in one place only: the contact form (`POST /api/contact`, `src/lib/contact`) saves `ContactMessage` rows and counts its rate limit in `RateLimit` rows named `contact:*`. No IP is stored (the rate-limit key is a keyed hash). The CMS has no screen for these messages yet; when it does, they are ADMIN only and never reachable through API tokens or Claude.
+
 ## Roles
 
 - **Publisher**: write, schedule, publish and delete posts; upload and describe media; categories and tags; their own API tokens.

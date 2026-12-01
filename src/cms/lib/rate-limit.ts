@@ -41,7 +41,8 @@ export const resetRateLimit = (key: string | string[]) =>
   db.rateLimit.deleteMany({ where: { key: { in: Array.isArray(key) ? key : [key] } } })
 
 /**
- * Housekeeping; safe to call from any cron or admin action (the cron runs it every 5 minutes).
+ * Housekeeping; safe to call from any cron or admin action. Nothing calls it on a schedule yet, so expired rows (login, forgot,
+ * contact:* …) stay until something does.
  * Compared in SQL like rateLimit(): resetAt is written with the database clock.
  */
 export const purgeExpiredRateLimits = async () => ({ count: await db.$executeRaw`DELETE FROM "RateLimit" WHERE "resetAt" < now()` })

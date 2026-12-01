@@ -21,7 +21,7 @@ The new near.org: the site's pages and the NEAR CMS (the blog's back office) in 
 | `/solutions` | **Solutions**: X (MVP), from the October 2026 doc's Solutions Hub. | `src/components/solutions/x` |
 | `/research` | **Research**: X (MVP), the technical papers. | `src/components/research/x` |
 | `/protocol` | **Protocol** (Stack in the menu): the final page (since Nov 25, 2026), after the team's Figma collage: the Vercel page's (near-homepage-directions /protocol) isometric hero, index, Private Shard, dark run (quantum, Chain Signatures, developers) and Go deeper, with version B's pinned chapter (Nightshade 3.0, dynamic resharding), Speed and lower sections. Copy from the October 2026 doc. Illustrative motion, not live data. | `src/components/protocol/final` (+ `b/parts.tsx`) |
-| `/contact` | **Contact**: a short about, the form (no backend yet) and NEAR's social links. | `src/components/contact` |
+| `/contact` | **Contact**: a short about, the form and NEAR's social links. Messages are saved in the database (`ContactMessage`, through `POST /api/contact`); there is no screen to read them yet. | `src/components/contact` |
 | any unknown address | **404**: A, "Lost in the mist". | `src/components/notfound/a` |
 | `/index`, `/extra` | The two lists of pages (see below). | `src/app/(site)/index`, `src/app/(site)/extra` |
 | `/admin` | The CMS. | `src/cms`, `src/app/(cms)` |
