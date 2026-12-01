@@ -28,7 +28,7 @@ function request(method: string, headers: Record<string, string> = {}) {
 
 describe('token capability', () => {
   it('never includes deletes, lock takeover or anything outside the blog', () => {
-    for (const permission of ['post:delete', 'media:delete', 'lock:override', 'user:manage', 'apitoken:manage', 'audit:read'] as const) {
+    for (const permission of ['post:delete', 'media:delete', 'lock:override', 'user:manage', 'apitoken:manage', 'audit:read', 'message:manage'] as const) {
       expect(TOKEN_CAP.has(permission), permission).toBe(false)
     }
   })

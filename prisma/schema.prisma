@@ -222,7 +222,7 @@ model Invitation {
   @@index([email])
 }
 
-/// Fixed-window counters shared by every instance (login, reset, invites, uploads, tokens).
+/// Fixed-window counters shared by every instance (login, reset, invites, uploads, tokens, and the site's contact form: `contact:*`).
 model RateLimit {
   key     String   @id
   count   Int      @default(0)
@@ -376,4 +376,19 @@ model Media {
   updatedAt        DateTime @updatedAt
 
   @@index([mimeType])
+}
+
+/// A message sent from the site's contact form (/contact). Written by the site (src/lib/contact/store.ts);
+/// read in the CMS later (Messages, ADMIN only). No IP or user agent is kept.
+model ContactMessage {
+  id         String    @id @default(cuid())
+  name       String
+  email      String
+  topic      String // one of src/lib/contact/form.ts TOPICS
+  message    String
+  readAt     DateTime? // for the CMS view (later)
+  archivedAt DateTime? // for the CMS view (later)
+  createdAt  DateTime  @default(now())
+
+  @@index([archivedAt, createdAt])
 }

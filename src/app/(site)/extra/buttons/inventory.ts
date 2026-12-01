@@ -159,7 +159,7 @@ const LIST: Btn[] = [
   {
     id: "bl-btn-ink", name: "Contact · Send message", kind: "pill", label: "Send message →",
     places: [{ page: "/contact", where: "Form · submit" }],
-    files: ["src/components/contact/Contact.tsx:174", "src/components/v3/blog/blog.css:100-116"],
+    files: ["src/components/contact/Contact.tsx:199", "src/components/v3/blog/blog.css:100-116"],
     classes: "bl-btn bl-btn--ink (.bl-arr)",
     look: "48px tall, padding 0 24px, radius 999px, ink fill, paper text, Montreal 500 15px, 16px → after the label (gap 10px).",
     hover: "Fill stays ink; left padding 24 → 38px and the emerald dot scales in, → steps 3px. 200ms tick / 300ms settle. Focus-visible looks the same as hover. (blog.css's own copy of l-btn.)",
@@ -292,7 +292,7 @@ const LIST: Btn[] = [
   {
     id: "bl-link", name: "Blog-shell text link", kind: "link", label: "All posts →",
     places: [{ page: "/post-v", where: "More posts · All posts" }, { page: "/contact", where: "After sending · Write another message" }],
-    files: ["src/components/v3/post/v/PostV.tsx:105", "src/components/contact/Contact.tsx:185", "src/components/v3/blog/blog.css:98", "src/components/v3/blog/blog.css:112-117"],
+    files: ["src/components/v3/post/v/PostV.tsx:105", "src/components/contact/Contact.tsx:210", "src/components/v3/blog/blog.css:98", "src/components/v3/blog/blog.css:112-117"],
     classes: "bl-link (.bl-arr); ct-again on /contact",
     look: "Same as l-link (Montreal 500 15px, padding 6px 0, gap 10px, ink, 16px →), blog.css's copy.",
     hover: "1px underline sweeps in (400ms settle), → steps 4px. Focus-visible shows the underline.",
@@ -582,7 +582,7 @@ const LIST: Btn[] = [
   {
     id: "ct-soc", name: "Contact · social rows", kind: "other", label: "X ↗",
     places: [{ page: "/contact", where: "Social links · six rows" }],
-    files: ["src/components/contact/Contact.tsx:200", "src/components/contact/contact.css:82-95"],
+    files: ["src/components/contact/Contact.tsx:224", "src/components/contact/contact.css:86-99"],
     classes: "ct-soc__a (.bl-ext)",
     look: "56px rows with a hairline under, icon + name (Montreal 500 15px ink), a muted ↗ pushed to the right.",
     hover: "An ink line draws over the hairline from the left (500ms settle); ↗ → ink and 2px up-right (240ms tick).",

@@ -5,8 +5,11 @@
 //   - two columns on desktop: on the left the about (heading with one Kepler accent word, a short lede) and, at the column's foot, the social links;
 //     on the right the form on the homepage's ruled grid (a full-width head cell, then a cell per field, + at the corners). Below 900 one column:
 //     about, form, social links.
-//   - the form: name, email, topic, message. Checked here only (required, an email pattern, a few words); errors inline under each field, focus to the
-//     first; success in place, over the fields (no layout shift). There is no backend: nothing is sent, and the success says so. ?topic= presets the topic.
+//   - the form: name, email, topic, message. Checked here first and again by the server, with the same rules (lib/contact/form.ts); errors inline under
+//     each field, focus to the first. Sent to /api/contact (app/(site)/api/contact/route.ts), which saves it in the database (ContactMessage).
+//     While it is sending the button stays focusable (aria-disabled, aria-busy); a failure (too many messages, no connection) shows under the button on
+//     a line that is always reserved, and keeps the fields. Success in place, over the fields (no layout shift). ?topic= presets the topic.
+//     A honeypot field (ct_extra) sits off screen: people never see it; a bot that fills it gets the same answer and nothing is saved.
 //   - the social links: real, public accounts only; small line marks drawn here (not the brands' logos), each opens another site.
 // Motion: Blog J's (v3/blog/j/motion.ts): the heading rises word by word, blocks ([data-in]) fade and rise as they come in.
 // Reduced motion: no data-motion on the root, every block is simply there.
@@ -17,15 +20,14 @@ import { V3Header } from "@/components/v3/header/Header";
 import { V3Footer } from "@/components/v3/footer/Footer";
 import { Ext } from "@/components/v3/blog/parts";
 import { Button, TextLink } from "@/components/ui";
+import { LIMITS, TOPICS, checkContact, type Errors, type Field, type Topic } from "@/lib/contact/form";
 import { mount } from "@/components/v3/blog/j/motion";
 import "@/components/v3/buttons.css";
 import "@/components/v3/blog/blog.css";
 import "@/components/v3/blog/j/blog-j.css";
 import "./contact.css";
 
-/* ── the topics (the form's select; ?topic= can preset one) ── */
-const TOPICS = ["General", "Press", "Partnerships", "Builders", "Other"] as const;
-type Topic = (typeof TOPICS)[number];
+/* ── the topics: TOPICS in lib/contact/form.ts (the form's select; ?topic= can preset one) ── */
 
 /* ── the social links: real, public accounts only. Marks: the footer's line drawings (public/nav/icons: x, discord, telegram, github, youtube), inline
    so they're there at once, and one for LinkedIn in the same hand (24 grid, stroke only; contact.css: .ct-soc__ic) ── */
@@ -42,21 +44,10 @@ const SOCIAL: { label: string; href: string; mark: ReactNode }[] = [
     mark: <><rect x="3" y="3" width="18" height="18" rx="3.5" /><path d="M8 10.5v6M12 16.5v-6M12 13.2c0-1.6 1-2.7 2.4-2.7s2.4 1.1 2.4 2.7v3.3" /><circle cx="8" cy="7.6" r=".6" /></> },
 ];
 
-/* ── the form's checks ── */
-type Field = "name" | "email" | "message";
-type Errors = Partial<Record<Field, string>>;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX = 2000;
-function check(v: { name: string; email: string; message: string }): Errors {
-  const e: Errors = {};
-  if (!v.name.trim()) e.name = "Enter your name.";
-  if (!v.email.trim()) e.email = "Enter your email address.";
-  else if (!EMAIL.test(v.email.trim())) e.email = "Enter a valid email address.";
-  if (!v.message.trim()) e.message = "Write a message.";
-  else if (v.message.trim().length < 10) e.message = "Add a little more detail: 10 characters or more.";
-  return e;
-}
+/* ── the form's checks: checkContact in lib/contact/form.ts (the server runs the same) ── */
+const MAX = LIMITS.message;
 const ORDER: Field[] = ["name", "email", "message"];
+const FAILED = "Message not sent. Try again later.";
 
 const ErrIcon = () => (
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 4.5v4.5M8 11v.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
@@ -72,12 +63,15 @@ export function ContactBand() {
 
   /* ── the form ── */
   const nameRef = useRef<HTMLInputElement>(null), emailRef = useRef<HTMLInputElement>(null), msgRef = useRef<HTMLTextAreaElement>(null);
-  const doneRef = useRef<HTMLHeadingElement>(null), formRef = useRef<HTMLFormElement>(null);
+  const doneRef = useRef<HTMLHeadingElement>(null), formRef = useRef<HTMLFormElement>(null), trapRef = useRef<HTMLInputElement>(null);
   const [topic, setTopic] = useState<Topic>("General");
   const [count, setCount] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [said, setSaid] = useState("");
   const [sent, setSent] = useState<{ name: string; email: string; topic: Topic } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState("");
+  const sendingRef = useRef(false);
   const refs: Record<Field, { current: HTMLInputElement | HTMLTextAreaElement | null }> = { name: nameRef, email: emailRef, message: msgRef };
 
   // ?topic=press (a link from elsewhere can preset it): read once after hydration
@@ -91,22 +85,47 @@ export function ContactBand() {
   useEffect(() => { if (sent) doneRef.current?.focus({ preventScroll: true }); }, [sent]);
 
   const clear = (f: Field) => { if (errors[f]) setErrors((e) => ({ ...e, [f]: undefined })); };
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const v = { name: nameRef.current?.value ?? "", email: emailRef.current?.value ?? "", message: msgRef.current?.value ?? "" };
-    const errs = check(v), bad = ORDER.filter((f) => errs[f]);
+  // the live region speaks only when its text changes: empty it, then set it on the next frame, so the same message is read again
+  const announce = (text: string) => { setSaid(""); requestAnimationFrame(() => setSaid(text)); };
+  const showErrors = (errs: Errors) => {
+    const bad = ORDER.filter((f) => errs[f]);
     setErrors(errs);
-    if (bad.length) {
-      setSaid(`${bad.length === 1 ? "One field needs" : `${bad.length} fields need`} attention.`);
-      refs[bad[0]].current?.focus();
-      return;
+    if (!bad.length) return false;
+    announce(`${bad.length === 1 ? "One field needs" : `${bad.length} fields need`} attention.`);
+    refs[bad[0]].current?.focus();
+    return true;
+  };
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (sendingRef.current) return; // a double click, or Enter while it is sending
+    // .value, not FormData: a form submission would turn the message's \n into \r\n and change its length
+    const v = { name: nameRef.current?.value ?? "", email: emailRef.current?.value ?? "", message: msgRef.current?.value ?? "" };
+    setFailed("");
+    if (showErrors(checkContact(v))) return;
+    sendingRef.current = true; setSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...v, topic, ct_extra: trapRef.current?.value ?? "" }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.ok) {
+        setSaid("");
+        setSent({ name: v.name.trim(), email: v.email.trim(), topic });
+        return;
+      }
+      const body = res.status === 400 ? ((await res.json().catch(() => null)) as { errors?: Errors } | null) : null;
+      if (body?.errors && showErrors(body.errors)) return;
+      setFailed(FAILED); announce(FAILED);
+    } catch {
+      setFailed(FAILED); announce(FAILED); // no connection, or no answer in 15 s
+    } finally {
+      sendingRef.current = false; setSending(false);
     }
-    // [[TBD: contact backend]]: send { ...v, topic } here. Nothing is sent.
-    setSaid("");
-    setSent({ name: v.name.trim(), email: v.email.trim(), topic });
   };
   const again = () => {
-    formRef.current?.reset(); setCount(0); setErrors({}); setSent(null); setTopic("General");
+    formRef.current?.reset(); setCount(0); setErrors({}); setSent(null); setTopic("General"); setFailed(""); setSaid("");
     requestAnimationFrame(() => nameRef.current?.focus());
   };
   const inv = (f: Field) => (errors[f] ? " is-invalid" : "");
@@ -171,9 +190,15 @@ export function ContactBand() {
                   <p id="ct-msg-hint" className="sr-only">Up to {MAX} characters.</p>
                   <Err id="ct-msg-err" msg={errors.message} />
                 </div>
+                {/* the honeypot: off screen and out of the tab order, not a grid cell (no .ct-f); people never fill it */}
+                <div className="ct-trap" aria-hidden="true">
+                  <label htmlFor="ct-extra">Leave this empty</label>
+                  <input ref={trapRef} id="ct-extra" name="ct_extra" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+                </div>
                 <div className="ct-send">
-                  <Button type="submit">Send message</Button>
+                  <Button type="submit" aria-disabled={sending || undefined} aria-busy={sending || undefined}>Send message</Button>
                   <p className="bj-fine ct-fine">We use these details only to reply. See our <a href="https://www.near.org/privacy-policy">Privacy Policy</a>.</p>
+                  <p className="bj-err ct-err ct-send__err">{failed && <><ErrIcon /><span>{failed}</span></>}</p>
                 </div>
               </div>
               <div role="status" className="ct-done-wrap">
@@ -181,8 +206,7 @@ export function ContactBand() {
                   <div className="ct-done">
                     <svg className="ct-done__ic" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     <h3 ref={doneRef} tabIndex={-1} className="ct-done__t">Thanks, {sent.name.split(/\s+/)[0]}.</h3>
-                    <p className="ct-done__p">We’d reply to <b>{sent.email}</b> about <b>{sent.topic}</b>.</p>
-                    <p className="bj-pre ct-pre">Preview only: nothing was sent.</p>
+                    <p className="ct-done__p">We’ll reply to <b>{sent.email}</b> about <b>{sent.topic}</b>.</p>
                     <TextLink className="ct-again" onClick={again}>Write another message</TextLink>
                   </div>
                 )}

@@ -52,7 +52,7 @@ describe('scopes', () => {
     expect(canActor(claude, 'post:publish')).toBe(false)
     expect(canActor({ ...claude, scopes: SCOPES }, 'post:publish')).toBe(true)
     // Even with every scope, never more than an API token: no deletes, no people.
-    for (const permission of ['post:delete', 'media:delete', 'user:manage', 'lock:override', 'apitoken:manage'] as const) expect(canActor({ ...claude, scopes: SCOPES }, permission)).toBe(false)
+    for (const permission of ['post:delete', 'media:delete', 'user:manage', 'lock:override', 'apitoken:manage', 'message:manage'] as const) expect(canActor({ ...claude, scopes: SCOPES }, permission)).toBe(false)
     // And never more than the person's role.
     expect(canActor({ role: 'PUBLISHER', via: 'token', scopes: SCOPES }, 'user:manage')).toBe(false)
   })

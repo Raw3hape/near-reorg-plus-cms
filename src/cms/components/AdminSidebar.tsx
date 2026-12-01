@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation'
 import {
   FileText,
   Image as ImageIcon,
+  Inbox,
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
@@ -35,6 +36,7 @@ const NAV: NavItem[] = [
   { href: '/admin/media', label: 'Media', icon: <ImageIcon className={ICON} />, permission: 'content:read', exact: true },
   { href: '/admin/categories', label: 'Categories & Tags', icon: <Tag className={ICON} />, permission: 'taxonomy:manage', exact: true },
   { href: '/admin/users', label: 'People', icon: <Users className={ICON} />, permission: 'user:manage', exact: true },
+  { href: '/admin/messages', label: 'Messages', icon: <Inbox className={ICON} />, permission: 'message:manage', exact: true },
   { href: '/admin/settings', label: 'Settings', icon: <Settings className={ICON} />, permission: 'admin:access' },
 ]
 

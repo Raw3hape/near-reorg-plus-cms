@@ -28,7 +28,7 @@ describe('permissions', () => {
     for (const p of PERMISSIONS) expect(can('ADMIN', p)).toBe(true)
   })
   it('publisher runs the blog but cannot manage people, delete media, read the audit log or take over locks', () => {
-    for (const p of ['media:delete', 'user:manage', 'audit:read', 'lock:override'] as const) {
+    for (const p of ['media:delete', 'user:manage', 'audit:read', 'lock:override', 'message:manage'] as const) {
       expect(can('PUBLISHER', p)).toBe(false)
     }
     for (const p of ['post:write', 'post:publish', 'post:delete', 'taxonomy:manage', 'media:upload'] as const) {
