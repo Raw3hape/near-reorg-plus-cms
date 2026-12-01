@@ -108,7 +108,9 @@
 .cmx-ev { border-top: var(--hair) solid var(--line-strong); }
 .cmx-ev__i { border-bottom: var(--hair) solid var(--line-strong); }
 .cmx-ev__a { position: relative; isolation: isolate; display: grid; grid-template-columns: clamp(96px, 9vw, 140px) minmax(0, 1fr) 24px; align-items: baseline; gap: 20px;
-  padding: clamp(22px, 3vh, 30px) 8px clamp(22px, 3vh, 30px) 0; transition: padding 0.4s var(--ease-settle); }
+  padding: clamp(22px, 3vh, 30px) 8px clamp(22px, 3vh, 30px) 0; }
+/* hover / focus: the date and the copy slide in as one (a translate, not padding, so the title keeps its width and never re-wraps) */
+.cmx-ev__d, .cmx-ev__main { transition: translate 0.4s var(--ease-settle); }
 .cmx-ev__a::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--hair) * -1); background: var(--paper-1); transform: scaleX(0); transform-origin: 0 50%;
   transition: transform 0.5s var(--ease-settle); }
 .cmx-ev__d { font-family: var(--text); font-size: var(--t-h3); line-height: 1.12; letter-spacing: -0.015em; color: var(--graphite); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -117,11 +119,12 @@
 .cmx-ev__m { font-size: var(--t-small); color: var(--graphite); }
 .cmx-ev__go { align-self: center; justify-self: end; width: 16px; height: 16px; transition: translate 0.3s var(--ease-settle), color 0.2s; }
 @media (hover: hover) {
-  .cmx-ev__a:hover { padding-left: 16px; }
+  .cmx-ev__a:hover :is(.cmx-ev__d, .cmx-ev__main) { translate: 14px 0; }
   .cmx-ev__a:hover::before { transform: scaleX(1); }
   .cmx-ev__a:hover .cmx-ev__go { translate: 3px -3px; color: var(--green-text); }
 }
-.cmx-ev__a:focus-visible { outline-offset: -2px; padding-left: 16px; }
+.cmx-ev__a:focus-visible { outline-offset: -2px; }
+.cmx-ev__a:focus-visible :is(.cmx-ev__d, .cmx-ev__main) { translate: 14px 0; }
 .cmx-ev__a:focus-visible::before { transform: scaleX(1); }
 
 /* ================================================================ 4 · the Legion: the dark band, one big statement */
@@ -233,3 +236,11 @@
 @media (prefers-reduced-motion: reduce) {
   .cmx *, .cmx *::before, .cmx *::after { transition-duration: 0.01ms !important; }
 }
+
+/* the latest past events, listed under the upcoming ones when those are few: a small label, then the same rows, quieter */
+.cmx-ev__past-h { margin-top: clamp(40px, 6vh, 64px); padding-bottom: 14px; font: 400 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cmx-ev--past .cmx-ev__a, .cmx-ev--past .cmx-ev__d { color: var(--muted); }
+.cmx-ev--past .cmx-ev__a:hover, .cmx-ev--past .cmx-ev__a:focus-visible { color: inherit; }
+/* the events list when the calendar has none coming up */
+.cmx-ev__none { padding: clamp(24px, 4vh, 40px) 0; font-size: var(--t-lede); line-height: 1.4; color: var(--muted); }
+.cmx-ev__none a { text-decoration: underline; text-underline-offset: 0.18em; }

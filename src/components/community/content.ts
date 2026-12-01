@@ -20,16 +20,17 @@ export const STATS: Stat[] = [
   { value: "300+", label: "Events / year", sample: true },
 ];
 
-// [[TBD: the NEAR community Luma calendar URL, and the "get it listed" form]]
-export const LUMA = "https://lu.ma/near";
+// the NEAR community Luma calendar [[TBD: the "get it listed" form]]
+export const LUMA = "https://luma.com/NEAR-community";
 export const EVENTS_HEAD = {
   h: "Where the community meets",
   sub: "Hackathons, meetups, and builder nights happening around the world.",
   cta: { label: "View all events", href: LUMA },
   host: { label: "Hosting something? Get it listed", href: LUMA },
 };
-/** placeholder events until the Luma feed is wired (the doc: "Feed from a Luma calendar so it stays current without manual updates") */
-export type Event = { title: string; city: string; date: string; dateIso: string; kind: "Hackathon" | "Meetup" | "Builder night"; href: string; sample: true };
+/** an event in the list: /community reads them from the Luma calendar (lib/events/luma.ts); EVENTS below are the placeholders shown when Luma can't be
+ *  read (and on the a/b/c explorations) */
+export type Event = { title: string; city: string; date: string; dateIso: string; kind: string; href: string; sample?: true; past?: true };
 export const EVENTS: Event[] = [
   { title: "NEAR Builder Night", city: "Lisbon", date: "Nov 21", dateIso: "2026-11-21", kind: "Builder night", href: LUMA, sample: true },
   { title: "Agents & Intents Hackathon", city: "Bangalore", date: "Nov 28", dateIso: "2026-11-28", kind: "Hackathon", href: LUMA, sample: true },

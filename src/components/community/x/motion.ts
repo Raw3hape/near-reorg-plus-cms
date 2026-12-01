@@ -125,10 +125,11 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
   root.querySelectorAll<HTMLElement>("[data-wipe]").forEach((st) => {
     const words = [...st.querySelectorAll<HTMLElement>(".cmx-ww")];
     const n = words.length, soft = 6;   // the front's soft edge, in words
+    const DONE = 0.45;                  // the whole statement is paper by 45% of the scrub
     const last = new Float32Array(n).fill(-1);
     st.classList.add("is-wipe");
     const apply = (p: number) => {
-      const front = p * (n + soft);
+      const front = Math.min(1, p / DONE) * (n + soft);
       for (let i = 0; i < n; i++) {
         const k = Math.round(clamp((front - i) / soft, 0, 1) * 100) / 100;
         if (last[i] !== k) { last[i] = k; words[i].style.setProperty("--k", String(k)); }

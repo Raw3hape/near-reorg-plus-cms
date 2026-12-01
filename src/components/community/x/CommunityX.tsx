@@ -15,7 +15,7 @@
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button, TextLink } from "@/components/ui";
-import { EVENTS, EVENTS_HEAD, FAQ, HERO, LEGION, SOCIALS, SOCIALS_HEAD, STATS, WAYS, WAYS_HEAD } from "../content";
+import { EVENTS, EVENTS_HEAD, LUMA, type Event, FAQ, HERO, LEGION, SOCIALS, SOCIALS_HEAD, STATS, WAYS, WAYS_HEAD } from "../content";
 import { Acc, Count, Ext, NewTab, Sample, WipeWords } from "./parts";
 import { mount } from "./motion";
 import { HeroWeb } from "./HeroWeb";
@@ -31,7 +31,26 @@ const ALSO = SOCIALS.filter((s) => !ICON[s.key]);
 // the ways to get involved, each with a dot icon (public/nav/icons): drawn as it arrives and again when its cell is hovered
 const WAY_ICON: Record<string, string> = { host: "calendar", campus: "campus", code: "code", content: "create" };
 
-export function CommunityX() {
+/** `events`: the Luma calendar (its next events, and its latest past ones when the next are few); null or left out, the page's placeholder listing */
+export function CommunityX({ events = null }: { events?: { upcoming: Event[]; past: Event[] } | null }) {
+  const upcoming = events ? events.upcoming : EVENTS, past = events?.past ?? [];
+  const list = [...upcoming, ...past];
+  // one event: the date, the title, then the place and the kind
+  const row = (e: Event, i: number) => {
+    const [mon, day] = e.date.split(" ");
+    return (
+      <li key={e.href + e.title} className="cmx-ev__i" data-rv="" style={{ ["--rv" as string]: i % 3 }}>
+        <a className="cmx-ev__a" href={e.href} {...ext}>
+          <time className="cmx-ev__d" dateTime={e.dateIso}><span className="cmx-ev__mon">{mon}</span> <span className="cmx-ev__day">{day}</span></time>
+          <span className="cmx-ev__main">
+            <span className="cmx-ev__t">{e.title}</span>
+            <span className="cmx-ev__m">{[e.city, e.kind].filter(Boolean).join(" · ")}</span>
+          </span>
+          <Ext className="cmx-ext cmx-ev__go" /><NewTab />
+        </a>
+      </li>
+    );
+  };
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mount);
 
@@ -82,24 +101,14 @@ export function CommunityX() {
           </div>
         </div>
         <div className="cmx-events__list">
-          <ol className="cmx-ev">
-            {EVENTS.map((e, i) => {
-              const [mon, day] = e.date.split(" ");
-              return (
-                <li key={e.title + e.city} className="cmx-ev__i" data-rv="" style={{ ["--rv" as string]: i % 3 }}>
-                  <a className="cmx-ev__a" href={e.href} {...ext}>
-                    <time className="cmx-ev__d" dateTime={e.dateIso}><span className="cmx-ev__mon">{mon}</span> <span className="cmx-ev__day">{day}</span></time>
-                    <span className="cmx-ev__main">
-                      <span className="cmx-ev__t">{e.title}</span>
-                      <span className="cmx-ev__m">{e.city} · {e.kind}</span>
-                    </span>
-                    <Ext className="cmx-ext cmx-ev__go" /><NewTab />
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
-          {EVENTS.some((e) => e.sample) && <p className="cmx-note" data-rv=""><Sample>Sample listings</Sample><span>Until the Luma calendar feeds this list.</span></p>}
+          {upcoming.length > 0 ? <ol className="cmx-ev">{upcoming.map(row)}</ol> : (
+            <p className="cmx-ev__none" data-rv="">No upcoming events right now. <a href={LUMA} {...ext}>Follow the calendar on Luma</a> to hear about the next one.<NewTab /></p>
+          )}
+          {past.length > 0 && <>
+            <p className="cmx-ev__past-h" data-rv="">Past events</p>
+            <ol className="cmx-ev cmx-ev--past">{past.map(row)}</ol>
+          </>}
+          {list.some((e) => e.sample) && <p className="cmx-note" data-rv=""><Sample>Sample listings</Sample><span>Until the Luma calendar feeds this list.</span></p>}
         </div>
       </section>
 
