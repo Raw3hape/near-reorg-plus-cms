@@ -1,0 +1,97 @@
+/* The legal pages (LegalPage.tsx): pure text on bare paper. Scoped to .lg, on v3/blog/blog.css's tokens (.bl: paper, ink, Montreal, hairlines).
+   The hero (the documents as quiet tabs, the title a step under the other pages' titles, the date) closes on one ruled line with a + at each end
+   (the homepage's grid, lightly); then contents | document from 1024 up, one column below. The text keeps a ~70ch measure; tables may run wider
+   than it, and scroll sideways when the page is narrower than they are. No motion. */
+.lg {
+  --lg-read: clamp(1rem, 0.95rem + 0.2vw, 1.125rem); --lg-read-lh: 1.7;
+  --lg-measure: 47rem; --lg-toc: clamp(200px, 17vw, 256px); --lg-gap: clamp(40px, 5.5vw, 104px);
+  --lg-h1: clamp(2.5rem, 1.55rem + 3.4vw, 4.5rem);
+}
+
+/* ---------------------------------------------------------------- the hero */
+.lg-hero { position: relative; margin: 0 var(--margin); padding: var(--top) 0 clamp(36px, 5.5vh, 56px); border-bottom: var(--hair) solid var(--l-line); }
+.lg-hero::before, .lg-hero::after { content: ""; position: absolute; bottom: -5px; width: 9px; height: 9px; pointer-events: none;
+  background: linear-gradient(var(--l-x), var(--l-x)) 50% 0 / var(--hair) 100% no-repeat, linear-gradient(var(--l-x), var(--l-x)) 0 50% / 100% var(--hair) no-repeat; }
+.lg-hero::before { left: -5px; }
+.lg-hero::after { right: -5px; }
+.lg-docs ul { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.lg-docs a { display: inline-block; padding: 4px 0; font: var(--t-ui-w) var(--t-ui)/var(--t-ui-lh) var(--sans); letter-spacing: var(--t-ui-tr); color: var(--muted);
+  transition: color 0.2s var(--ease-tick); }
+.lg-docs a[aria-current="page"] { color: var(--ink); box-shadow: inset 0 calc(-1 * var(--hair)) var(--ink); }
+.lg-h1 { margin-top: clamp(28px, 4.5vh, 48px); font-family: var(--font-montreal-book), var(--sans); font-weight: 400; font-size: var(--lg-h1);
+  line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+.lg-date { margin-top: clamp(16px, 2.4vh, 24px); font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--muted); }
+
+/* ---------------------------------------------------------------- the body: contents | document */
+.lg-body { display: grid; grid-template-columns: var(--lg-toc) minmax(0, 1fr); column-gap: var(--lg-gap); align-items: start;
+  margin: 0 var(--margin); padding-top: clamp(40px, 6vh, 64px); }
+.lg-body > .lg-doc:only-child { grid-column: 1 / -1; }
+.lg-toc { position: sticky; top: 104px; max-height: calc(100vh - 128px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 24px 0; scrollbar-width: thin; }
+.lg-toc__h { margin-bottom: 14px; font: 500 var(--t-label)/var(--t-label-lh) var(--sans); letter-spacing: var(--t-label-tr); text-transform: uppercase; color: var(--muted); }
+.lg-toc__list { display: grid; }
+.lg-toc__list a { display: block; padding: 7px 0; border-top: var(--hair) solid var(--line); font-size: var(--t-small); line-height: 1.35; color: var(--graphite);
+  text-wrap: pretty; transition: color 0.2s var(--ease-tick); }
+.lg-toc__list li:first-child a { border-top: 0; }
+.lg-toc-m { display: none; }
+@media (hover: hover) {
+  .lg-docs a:hover, .lg-toc__list a:hover { color: var(--ink); }
+}
+@media (max-height: 560px) { .lg-toc { position: static; max-height: none; } }
+
+/* ---------------------------------------------------------------- the document */
+.lg-doc { min-width: 0; font-size: var(--lg-read); line-height: var(--lg-read-lh); color: var(--ink); }
+.lg-doc > * { max-width: var(--lg-measure); }
+.lg-doc > * + * { margin-top: 1em; }
+.lg-doc strong { font-weight: 600; }
+.lg-doc em { font-style: italic; }
+.lg-p, .lg-ul li { text-wrap: pretty; overflow-wrap: break-word; }
+
+/* headings: H2 opens a section on a hairline; H3 and H4 step down in the same face */
+.lg-h2, .lg-h3, .lg-h4 { scroll-margin-top: 112px; font-family: var(--sans-display); font-weight: 500; text-wrap: balance; }
+.lg-doc > .lg-h2 { margin-top: 2.6em; padding-top: 1.1em; border-top: var(--hair) solid var(--l-line); font-size: clamp(1.375rem, 1.18rem + 0.7vw, 1.75rem);
+  line-height: 1.2; letter-spacing: -0.015em; }
+.lg-doc > .lg-h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.lg-doc > .lg-h3 { margin-top: 2.1em; font-size: var(--t-h4); line-height: var(--t-h4-lh); letter-spacing: var(--t-h4-tr); }
+.lg-doc > .lg-h4 { margin-top: 1.7em; font-size: var(--lg-read); line-height: 1.4; font-weight: 600; }
+.lg-doc > :is(.lg-h2, .lg-h3, .lg-h4) + * { margin-top: 0.7em; }
+
+/* links: underlined; long URLs and addresses break rather than push the page wider */
+.lg .lg-a { color: var(--ink); text-decoration: underline; text-decoration-thickness: var(--hair); text-underline-offset: 3px; overflow-wrap: anywhere;
+  transition: color 0.2s var(--ease-tick), text-decoration-color 0.2s var(--ease-tick); }
+@media (hover: hover) { .lg .lg-a:hover { color: var(--green-text); } }
+
+/* lists: a short hairline dash; a nested list steps in with a smaller one */
+.lg-ul { display: grid; gap: 0.55em; }
+.lg-ul > li { position: relative; padding-left: 1.9em; }
+.lg-ul > li::before { content: ""; position: absolute; left: 0.15em; top: 0.85em; width: 0.85em; height: var(--hair); background: var(--ink); }
+.lg-ul--in { margin-top: 0.55em; }
+.lg-ul--in > li { padding-left: 1.5em; }
+.lg-ul--in > li::before { width: 0.45em; left: 0.4em; background: var(--muted); }
+
+/* tables: hairline rules, the head in the label style; wider than the measure when they need it, scrolling inside their frame on narrow pages */
+.lg-doc > .lg-table { max-width: min(100%, 1120px); margin-top: 1.6em; margin-bottom: 0.6em; overflow-x: auto; border-top: var(--hair) solid var(--l-line);
+  border-bottom: var(--hair) solid var(--l-line); scrollbar-width: thin; }
+.lg-table:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.lg-table table { width: 100%; min-width: calc(var(--lg-cols) * 190px); table-layout: fixed; border-collapse: collapse; font-size: var(--t-small); line-height: 1.5; }
+.lg-table th, .lg-table td { padding: 14px 16px 14px 0; text-align: left; vertical-align: top; }
+.lg-table th + th, .lg-table td + td { padding-left: 16px; border-left: var(--hair) solid var(--line); }
+.lg-table th { font: 500 var(--t-caption)/1.35 var(--sans); letter-spacing: 0.02em; color: var(--muted); border-bottom: var(--hair) solid var(--l-line); }
+.lg-table tbody tr + tr td { border-top: var(--hair) solid var(--line); }
+/* the first column (the category) a little wider than the rest */
+.lg-table th:first-child { width: calc(140% / (var(--lg-cols) + 0.4)); }
+.lg-line { display: block; overflow-wrap: break-word; }
+.lg-line + .lg-line { margin-top: 0.35em; }
+
+/* ---------------------------------------------------------------- below 1024: one column; the contents fold into a details above the text */
+@media (max-width: 1023px) {
+  .lg-body { grid-template-columns: minmax(0, 1fr); }
+  .lg-toc { display: none; }
+  .lg-toc-m { display: block; margin: calc(-1 * clamp(40px, 6vh, 64px)) 0 clamp(32px, 5vh, 48px); border-bottom: var(--hair) solid var(--l-line); }
+  .lg-toc-m summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; cursor: pointer; list-style: none;
+    font: var(--t-ui-w) var(--t-ui)/var(--t-ui-lh) var(--sans); letter-spacing: var(--t-ui-tr); }
+  .lg-toc-m summary::-webkit-details-marker { display: none; }
+  .lg-toc-m summary::after { content: "+"; font-size: 1.25rem; line-height: 1; color: var(--muted); }
+  .lg-toc-m[open] summary::after { content: "–"; }
+  .lg-toc-m summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .lg-toc-m .lg-toc__list { padding-bottom: 12px; }
+}

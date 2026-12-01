@@ -98,7 +98,7 @@ export function CloseScene({ sub, primary, secondary, newsletter, photo = MAIL, 
                       <p id="cs-email-err" className="l-form__err">
                         {error && (<><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 4.5v4.5M8 11v.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg><span>{error}</span></>)}
                       </p>
-                      <p id="cs-email-note" className="l-form__note">By subscribing, you agree to our <a href="https://www.near.org/privacy-policy">Privacy Policy</a>.</p>
+                      <p id="cs-email-note" className="l-form__note">By subscribing, you agree to our <a href="/privacy">Privacy Policy</a>.</p>
                     </form>
                   )}
                 </div>

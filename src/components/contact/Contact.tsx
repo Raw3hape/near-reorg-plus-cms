@@ -220,7 +220,7 @@ export function ContactBand() {
                 </div>
                 <div className="ct-send">
                   <Button type="submit" aria-disabled={sending || undefined} aria-busy={sending || undefined}>Send message</Button>
-                  <p className="bj-fine ct-fine">We use these details only to reply. See our <a href="https://www.near.org/privacy-policy">Privacy Policy</a>.</p>
+                  <p className="bj-fine ct-fine">We use these details only to reply. See our <a href="/privacy">Privacy Policy</a>.</p>
                   <p className="bj-err ct-err ct-send__err">
                     {failed && <><ErrIcon /><span>Couldn’t send right now — <a className="ct-send__mail" href={failed}>email it to us instead</a></span></>}
                   </p>
