@@ -75,7 +75,8 @@ Besides the text, a post can carry the parts the public layouts draw:
 What people send from the site's contact form (`/contact`), at `/admin/messages` (`src/cms/lib/messages.ts`, `src/cms/components/messages`).
 - **Admins only** (permission `message:manage`): Publishers do not see it, and API tokens and Claude cannot reach it in any way (the routes take a session only, and the permission is outside `TOKEN_CAP`). The messages are personal data.
 - Views: Inbox (not archived), Unread and Archived; search on name, email and text. Opening a message shows it as plain text and marks it read; from there, Reply by email, Mark as unread, Archive / Move to inbox, and Delete (permanent, after a confirmation).
-- Archiving, moving back and deleting are in the audit log (`MESSAGE_*`), with the topic but never the text or the address. Reading is not logged.
+- **Export CSV** downloads the current view and search (newest first, at most 5,000 a file; the screen says when it is cut). It is a `POST` (`/api/admin/messages/export`), so it passes the same-origin check and there is no URL to share or cache; 10 exports a minute per admin. Every cell is quoted, and a cell that starts like a formula (`= + - @`, tab, return) gets a leading apostrophe, so a message from the public form can never run in Excel or Sheets (`src/cms/lib/csv.ts`). The file is personal data: keep it private.
+- Archiving, moving back, deleting and exporting are in the audit log (`MESSAGE_*`), with the topic (or, for an export, the view, whether a search was used and the count) but never the text, the addresses or the search. Reading is not logged.
 
 ## Claude
 

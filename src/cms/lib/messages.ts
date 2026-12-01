@@ -2,6 +2,7 @@ import 'server-only'
 import type { Prisma } from '@/generated/prisma/client'
 import { z } from 'zod'
 import { audit } from '@/cms/lib/audit'
+import { toCsv } from '@/cms/lib/csv'
 import { db } from '@/cms/lib/db'
 import { HttpError } from '@/cms/lib/http'
 import type { SessionUser } from '@/cms/lib/session'
@@ -43,7 +44,8 @@ function viewWhere(view: MessageView): Prisma.ContactMessageWhereInput {
   return { archivedAt: null }
 }
 
-export async function listMessages(query: MessagesQuery) {
+/** a view and a search: the list and the export use the same filter, so the file holds what the screen shows */
+function messagesWhere(query: { view: MessageView; q: string }): Prisma.ContactMessageWhereInput {
   const search: Prisma.ContactMessageWhereInput = query.q ? {
     OR: [
       { name: { contains: query.q, mode: 'insensitive' } },
@@ -51,7 +53,11 @@ export async function listMessages(query: MessagesQuery) {
       { message: { contains: query.q, mode: 'insensitive' } },
     ],
   } : {}
-  const where: Prisma.ContactMessageWhereInput = { AND: [viewWhere(query.view), search] }
+  return { AND: [viewWhere(query.view), search] }
+}
+
+export async function listMessages(query: MessagesQuery) {
+  const where = messagesWhere(query)
   const [total, unread] = await Promise.all([
     db.contactMessage.count({ where }),
     db.contactMessage.count({ where: viewWhere('unread') }),
@@ -92,4 +98,36 @@ export async function deleteMessage(user: SessionUser, id: string, req: Request)
   const { count } = current ? await db.contactMessage.deleteMany({ where: { id } }) : { count: 0 }
   if (!current || !count) throw new HttpError(404, NOT_FOUND)
   await audit(user, { action: 'MESSAGE_DELETE', entityType: 'MESSAGE', entityId: id, entityTitle: current.topic }, req)
+}
+
+// ---------------------------------------------------------------- export (CSV)
+
+export const exportQuerySchema = z.object({
+  q: z.string().trim().max(200).default(''),
+  view: z.enum(MESSAGE_VIEWS).default('inbox'),
+}).strict()
+
+/** the most rows one file holds (newest first); a bigger set is cut and the answer says so */
+export const EXPORT_MAX = 5_000
+
+const EXPORT_HEADER = ['Received (UTC)', 'Name', 'Email', 'Topic', 'Message', 'Read', 'Archived']
+
+/**
+ * The current view and search as a CSV (src/cms/lib/csv.ts: quoted cells, formulas neutralized). Audited as MESSAGE_EXPORT with the
+ * view, whether a search was used and the number of rows; never the search text, the addresses or the messages.
+ */
+export async function exportMessages(user: SessionUser, query: z.infer<typeof exportQuerySchema>, req: Request, max = EXPORT_MAX) {
+  const where = messagesWhere(query)
+  const [total, rows] = await Promise.all([
+    db.contactMessage.count({ where }),
+    db.contactMessage.findMany({ where, select: messageSelect, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: max }),
+  ])
+  const csv = toCsv(EXPORT_HEADER, rows.map((m) => [
+    m.createdAt.toISOString().replace('T', ' ').slice(0, 19), m.name, m.email, m.topic, m.message, m.readAt ? 'yes' : 'no', m.archivedAt ? 'yes' : 'no',
+  ]))
+  await audit(user, {
+    action: 'MESSAGE_EXPORT', entityType: 'MESSAGE', entityTitle: `${rows.length} ${rows.length === 1 ? 'message' : 'messages'}`,
+    diff: { view: query.view, searched: !!query.q, count: rows.length, total },
+  }, req)
+  return { csv, count: rows.length, total }
 }

@@ -5,6 +5,8 @@ import { getSession, type SessionUser } from '@/cms/lib/session'
 import { can, canActor, TOKEN_CAP } from '@/cms/lib/permissions'
 import { GET } from '@/app/(cms)/api/admin/messages/route'
 import { PATCH, DELETE } from '@/app/(cms)/api/admin/messages/[id]/route'
+import { POST as EXPORT } from '@/app/(cms)/api/admin/messages/export/route'
+import { exportMessages } from '@/cms/lib/messages'
 
 vi.mock('@/cms/lib/session', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/cms/lib/session')>()
@@ -27,6 +29,7 @@ const endpoints = [
   { name: 'GET messages', call: (h?: Record<string, string>) => GET(request('messages', 'GET', undefined, h), undefined) },
   { name: 'PATCH message', call: (h?: Record<string, string>) => PATCH(request('messages/target', 'PATCH', { read: true }, h), context()) },
   { name: 'DELETE message', call: (h?: Record<string, string>) => DELETE(request('messages/target', 'DELETE', {}, h), context()) },
+  { name: 'POST export', call: (h?: Record<string, string>) => EXPORT(request('messages/export', 'POST', { view: 'inbox' }, h), undefined) },
 ]
 
 describe('messages: who may read them', () => {
@@ -56,6 +59,7 @@ describe('messages: who may read them', () => {
     for (const call of [
       () => PATCH(request('messages/target', 'PATCH', { read: true }, { origin: 'https://evil.example' }), context()),
       () => DELETE(request('messages/target', 'DELETE', {}, { origin: 'https://evil.example' }), context()),
+      () => EXPORT(request('messages/export', 'POST', { view: 'inbox' }, { origin: 'https://evil.example' }), undefined),
     ]) expect((await call()).status).toBe(403)
   })
 
@@ -66,6 +70,9 @@ describe('messages: who may read them', () => {
     expect((await PATCH(request('messages/target', 'PATCH', { read: 'yes' }), context())).status).toBe(400)
     expect((await PATCH(request('messages/target', 'PATCH', { message: 'rewritten' }), context())).status).toBe(400)
     expect((await DELETE(request('messages/target', 'DELETE', { force: true }), context())).status).toBe(400)
+    expect((await EXPORT(request('messages/export', 'POST', { view: 'all' }), undefined)).status).toBe(400)
+    expect((await EXPORT(request('messages/export', 'POST', { view: 'inbox', format: 'xlsx' }), undefined)).status).toBe(400)
+    expect((await EXPORT(request('messages/export', 'POST', { q: 'x'.repeat(201) }), undefined)).status).toBe(400)
   })
 })
 
@@ -93,6 +100,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('messages: database', () => {
   })
   afterEach(async () => {
     await db.auditLog.deleteMany({ where: { userId: admin.id } })
+    await db.rateLimit.deleteMany({ where: { key: `messages:export:${admin.id}` } })
     await db.contactMessage.deleteMany({ where: { id: { in: ids } } })
     ids = []
     await db.user.deleteMany({ where: { id: admin.id } })
@@ -137,5 +145,54 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('messages: database', () => {
     expect((await PATCH(request(`messages/${id}`, 'PATCH', { read: true }), context(id))).status).toBe(404)
     const logs = await db.auditLog.findMany({ where: { userId: admin.id } })
     expect(logs.map((l) => [l.action, l.entityType, l.entityTitle])).toEqual([['MESSAGE_DELETE', 'MESSAGE', 'Press']])
+  })
+
+  it('exports the view and search as a CSV, formulas neutralized, audited without the content', async () => {
+    await make('Kept', { message: 'Line one\nLine two, "quoted"' })
+    await make('Evil', { message: '=HYPERLINK("http://evil.example","click")' })
+    await make('Archived', { archivedAt: new Date() })
+
+    const response = await EXPORT(request('messages/export', 'POST', { view: 'inbox', q: prefix }), undefined)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toBe('text/csv; charset=utf-8')
+    expect(response.headers.get('content-disposition')).toMatch(/^attachment; filename="contact-messages-inbox-\d{4}-\d{2}-\d{2}\.csv"$/)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(response.headers.get('x-export-count')).toBe('2')
+    // the bytes as saved (Response.text() would drop the byte order mark while decoding)
+    const bytes = new Uint8Array(await response.arrayBuffer())
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
+    const csv = new TextDecoder().decode(bytes)
+    expect(csv.split('\r\n')[0]).toBe('"Received (UTC)","Name","Email","Topic","Message","Read","Archived"')
+    expect(csv).toContain('"Line one\nLine two, ""quoted"""')
+    expect(csv).toContain(`"'=HYPERLINK(""http://evil.example"",""click"")"`)
+    expect(csv).not.toContain(`${prefix} Archived`)
+
+    const logs = await db.auditLog.findMany({ where: { userId: admin.id, action: 'MESSAGE_EXPORT' } })
+    expect(logs).toHaveLength(1)
+    expect(logs[0].diff).toEqual({ view: 'inbox', searched: true, count: 2, total: 2 })
+    // what the entry says (not who made it: the admin's own address is the user column)
+    const said = JSON.stringify([logs[0].entityId, logs[0].entityTitle, logs[0].diff])
+    expect(said).not.toContain(prefix)
+    expect(said).not.toContain('example.com')
+    expect(said).not.toContain('HYPERLINK')
+  })
+
+  it('cuts a big export to the newest rows and says so', async () => {
+    await make('First', { createdAt: new Date(Date.now() - 120_000) })
+    await make('Second', { createdAt: new Date(Date.now() - 60_000) })
+    await make('Third')
+    const result = await exportMessages(admin, { view: 'inbox', q: prefix }, request('messages/export', 'POST', {}), 2)
+    expect(result).toMatchObject({ count: 2, total: 3 })
+    expect(result.csv).toContain(`${prefix} Third`)
+    expect(result.csv).not.toContain(`${prefix} First`)
+  })
+
+  it('limits exports to 10 a minute per admin', async () => {
+    const key = `messages:export:${admin.id}`
+    await db.rateLimit.deleteMany({ where: { key } })
+    for (let i = 0; i < 10; i++) expect((await EXPORT(request('messages/export', 'POST', { q: prefix }), undefined)).status).toBe(200)
+    expect((await EXPORT(request('messages/export', 'POST', { q: prefix }), undefined)).status).toBe(429)
+    await db.rateLimit.deleteMany({ where: { key } })
   })
 })

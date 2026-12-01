@@ -5,9 +5,10 @@
 //   - opening a message shows it whole and marks it read. The open message is kept in state, so it stays open when the list
 //     refreshes and it leaves the current view (Unread, after reading it).
 //   - the text is shown as plain text (never HTML). Reply by email opens the mail app with the address and "Re: <topic>".
+//   - Export CSV downloads the current view and search (POST /api/admin/messages/export; at most 5,000, newest first).
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Archive, ArchiveRestore, Mail, MailOpen, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, Download, Mail, MailOpen, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/cms/components/ui/alert-dialog'
 import { Badge } from '@/cms/components/ui/badge'
@@ -37,6 +38,7 @@ export function MessagesClient({ data }: { data: MessagesData }) {
   const [open, setOpen] = useState<MessageItem | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const { q, view, page } = data.query
 
   const href = (next: { view?: MessageView; page?: number; q?: string }) => {
@@ -90,12 +92,47 @@ export function MessagesClient({ data }: { data: MessagesData }) {
     }
   }
 
+  // A download, so not adminFetch (which reads JSON): the same request, then the file through a temporary object URL.
+  async function exportCsv() {
+    if (exporting) return
+    setExporting(true)
+    try {
+      const res = await fetch('/api/admin/messages/export', {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ view, q }),
+      })
+      if (res.status === 401) { router.push(`/admin/login?next=${encodeURIComponent(window.location.pathname)}`); return }
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null
+        throw new Error(body?.error || 'The export could not be made. Try again.')
+      }
+      const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'contact-messages.csv'
+      const url = URL.createObjectURL(await res.blob())
+      const link = Object.assign(document.createElement('a'), { href: url, download: name })
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1_000)
+      const count = Number(res.headers.get('x-export-count') ?? 0), total = Number(res.headers.get('x-export-total') ?? count)
+      if (count < total) toast.warning(`Exported the newest ${count} of ${total} messages. Narrow the search to export the rest.`)
+      else toast.success(`Exported ${count} ${count === 1 ? 'message' : 'messages'}. The file holds personal data: keep it private.`)
+    } catch (caught) {
+      toast.error(caught instanceof Error ? caught.message : 'The export could not be made. Try again.')
+    } finally {
+      setExporting(false)
+    }
+  }
+
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize))
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold">Messages</h1>
-        <p className="text-muted-foreground">What people send from the site’s contact form. Only admins can see them.</p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold">Messages</h1>
+          <p className="text-muted-foreground">What people send from the site’s contact form. Only admins can see them.</p>
+        </div>
+        <Button variant="outline" disabled={exporting || !data.total} onClick={() => void exportCsv()} title="Download this view and search as a CSV file">
+          <Download aria-hidden="true" />{exporting ? 'Exporting…' : 'Export CSV'}
+        </Button>
       </header>
 
       <section aria-label="Contact form messages" className="space-y-4">
