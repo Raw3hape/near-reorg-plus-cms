@@ -45,11 +45,18 @@ describe('blog index E', () => {
     const out = html([cms({}), cms({ id: 'cms-2', title: 'Second test post', type: 'watch' })])
     const types = between(out, 'be-types__row', 'be-n')
     expect(types).not.toContain('<sup')
-    expect(types.match(/class="be-tb"/g)).toHaveLength(4)
+    expect(types.match(/class="be-tb"/g)).toHaveLength(3)   // All, Blog, Watch: no live Press post
     expect(out.match(/Test post title/g)).toHaveLength(1)
     expect(out.match(/class="be-card"/g)).toHaveLength(9)
     expect(out).toContain(`${POSTS.length + 1} posts`)
     expect(out).toContain('Show more')
+  })
+
+  it('shows a type tab only while a live post has that type (All always shows)', () => {
+    const tabs = (live: BlogItem[]) => [...between(html(live), 'be-types__row', 'be-n').matchAll(/data-key="(\w+)"/g)].map((m) => m[1])
+    expect(tabs([])).toEqual(['all'])
+    expect(tabs([cms({})])).toEqual(['all', 'read'])
+    expect(tabs([cms({ type: 'story' }), cms({ id: 'cms-2', type: 'watch' })])).toEqual(['all', 'story', 'watch'])
   })
 
   it('leads the tag pills with the four product tags, in order, then the rest', () => {

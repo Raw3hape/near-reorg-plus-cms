@@ -1,4 +1,6 @@
 // Chain Abstraction's copy (near-homepage-directions.vercel.app/chain-abstraction, verbatim). Read by ChainAbstraction.tsx and the route.
+import type { DeeperEntry } from "@/lib/blog/deeper";
+
 export type Link = { label: string; href: string };
 
 export const META = {
@@ -47,7 +49,7 @@ export const UNLOCKS = {
   ],
 };
 
-/** the dark chapter: the pinned stage with the three steps (their scenes: scenes.ts createSignatures) */
+/** the dark chapter: the pinned stage with the three steps (their scene: scenes.ts createSignatures; `scene` is its caption for screen readers) */
 export const CHAPTER = {
   h: "The primitive underneath it all",
   accent: "underneath",
@@ -56,18 +58,18 @@ export const CHAPTER = {
     {
       idx: "Most cross-chain systems move assets", n: "Lock and mint", h: "Most cross-chain systems move assets,",
       sub: "they lock a token on one chain and mint a copy on another.",
-      scene: "The usual way: a token is locked on one chain, and a bridge mints a copy of it on another.",
+      scene: "Two lanes stand for two chains. The dot on the first goes hollow and is boxed in, locked; a dashed arc crosses to the second lane, where a dashed dot appears: a copy, not the original.",
     },
     {
       idx: "Chain Signatures move authority instead", n: "Chain Signatures", h: "Chain Signatures move authority instead:",
       sub: "a NEAR account can directly sign and execute real transactions on other networks, no wrapped tokens or bridges in between.",
-      scene: "A NEAR account asks for a signature; a threshold of the MPC signers signs, each holding only a share of the key.",
+      scene: "One green point sits above three lanes. Green reaches down each lane in turn and that lane's own dot lights where it already is; nothing crosses between the lanes.",
     },
     {
       idx: "It's the cryptographic breakthrough", n: "The primitive", h: "It's the cryptographic breakthrough",
       sub: "that makes the single account, the swaps, and the native asset movement possible, and the part nothing else quite replicates.",
       link: { label: "Chain Signatures overview", href: "https://docs.near.org/chain-abstraction/chain-signatures" } as Link,
-      scene: "The signatures land on Bitcoin, Ethereum, Solana, XRP and other chains as each chain's own native transactions, with no bridge in between.",
+      scene: "Eight small dots on a ring close in on the center; only when five have arrived together does the green point exist, and then it reaches down four lanes, lighting each lane's own dot. No single dot is ever the whole.",
     },
   ] as { idx: string; n: string; h: string; sub: string; link?: Link; scene: string }[],
 };
@@ -135,6 +137,11 @@ export const DEEPER = {
     { href: "https://docs.near.org/chain-abstraction/omnibridge/overview", title: "Omnibridge overview", src: "" },
   ],
 };
+/** the reference's items as one list (the covers, then the rows): what Go deeper shows without the CMS, and what fills it when it has fewer posts */
+export const DEEPER_ITEMS: DeeperEntry[] = [
+  ...DEEPER.covers.map((it) => ({ href: it.href, title: it.title, body: it.src, img: it.img, label: it.meta })),
+  ...DEEPER.rows.map((it) => ({ href: it.href, title: it.title, body: it.src, img: null, label: "Read" })),
+];
 
 export const CLOSE = {
   sub: "The complexity moves off the user and onto the infrastructure, which is exactly where it belongs.",

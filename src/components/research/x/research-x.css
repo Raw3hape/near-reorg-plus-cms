@@ -7,7 +7,6 @@
 .rs-x :focus-visible:not(.ui-btn, .ui-link) { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .rs-x .rx-ln:focus-visible { outline-offset: 4px; }
 .rs-x [id] { scroll-margin-top: 96px; }
-.rs-x .rx-p[hidden] { display: none; }
 .rs-x .rx-w { will-change: transform, opacity; }
 :where(.rs-x[data-motion]) [data-in]:not(.is-in) { opacity: 0; translate: 0 18px; }
 :where(.rs-x[data-motion]) [data-in].is-in { transition: opacity 0.8s var(--ease-glide) var(--d, 0s), translate 1s var(--ease-settle) var(--d, 0s); }
@@ -51,20 +50,6 @@
 /* ---------------------------------------------------------------- 2 · the catalogue, on a light grid */
 .rs-x :is(.rx-cat, .rx-more) { --l-line: var(--line); --l-x: rgb(38 38 38 / 0.4); }
 /* the catalogue's grid runs on into keep reading and the close (no closing rule here) */
-/* the bar: the topics as chips | how many are showing */
-.rs-x .rx-bar__cell { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 32px; padding-top: 16px; padding-bottom: 16px; }
-.rs-x .rx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.rs-x .rx-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
-  font: var(--t-ui-w) var(--t-ui)/var(--t-ui-lh) var(--sans); letter-spacing: var(--t-ui-tr); color: var(--graphite); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong);
-  transition: color 0.2s var(--ease-tick), background-color 0.2s var(--ease-tick), box-shadow 0.2s var(--ease-tick), padding 0.3s var(--ease-settle); }
-.rs-x .rx-chip::before { content: ""; position: absolute; left: 14px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--emerald);
-  transform: scale(0); transition: transform 0.3s var(--ease-settle); }
-.rs-x .rx-chip__n { font-size: var(--t-caption); color: var(--muted); font-variant-numeric: tabular-nums; transition: color 0.2s var(--ease-tick); }
-.rs-x .rx-chip[aria-pressed="true"] { padding-left: 28px; color: var(--paper-0); background: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.rs-x .rx-chip[aria-pressed="true"]::before { transform: scale(1); }
-.rs-x .rx-chip[aria-pressed="true"] .rx-chip__n { color: rgb(245 244 241 / 0.6); }
-@media (hover: hover) { .rs-x .rx-chip:hover:not([aria-pressed="true"]) { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } }
-.rs-x .rx-count { font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* a paper: title and summary | metadata, then the link */
 .rs-x .rx-p { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); transition: background-color 0.35s var(--ease-tick); }
@@ -81,8 +66,6 @@
 .rs-x .rx-m__s { color: var(--graphite); overflow-wrap: anywhere; }
 .rs-x .rx-p__meta { display: flex; flex-direction: column; gap: 24px; }
 .rs-x .rx-go { white-space: nowrap; }
-@keyframes rx-rise { from { opacity: 0; translate: 0 10px; } }
-:where(.rs-x[data-motion]) .rx-list.is-filtered .rx-p.is-in > .l-cell > * { animation: rx-rise 0.7s var(--ease-settle) both; }
 
 /* ---------------------------------------------------------------- 3 · keep reading, on the catalogue's grid */
 .rs-x .rx-more { padding-top: 0; }
@@ -105,14 +88,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rs-x .rx-p, .rs-x .rx-chip, .rs-x .rx-chip::before, .rs-x .rx-ln { transition: none; }
+  .rs-x .rx-p, .rs-x .rx-ln { transition: none; }
 }
 
 /* ---------------------------------------------------------------- below 860: one column */
 @media (max-width: 859px) {
   .rs-x .rx-hero { grid-template-columns: minmax(0, 1fr); row-gap: 40px; min-height: 0; padding-top: 156px; }
   .rs-x .rx-hero__art { max-width: 520px; }
-  .rs-x .rx-bar__cell { flex-direction: column; align-items: flex-start; gap: 12px; }
   .rs-x .rx-p { grid-template-columns: minmax(0, 1fr); }
   .rs-x .rx-p > .rx-p__main { padding: 28px var(--l-pad) 16px; }
   .rs-x .rx-p > .rx-p__meta { padding-top: 0; padding-bottom: 28px; gap: 16px; }

@@ -9,10 +9,12 @@
 //   4 the chapter (dark, pinned): the primitive underneath, three steps on the lanes (lock and mint, the MPC signers, native transactions on every chain);
 //   5 system: the four-layer plate | the heading and a legend whose lines light their layer; the line on the system | a photo;
 //   6 the rails (dark): four figures (35 chains as a count, the last cell open), the growth line, the products;
-//   7 next: the scene of one account from today to tomorrow | the copy; 8 builders: the copy | a photo; 9 Go deeper (static).
+//   7 next: the scene of one account from today to tomorrow | the copy; 8 builders: the copy | a photo; 9 Go deeper: the CMS's newest posts (lib/blog/deeper.ts,
+//     read by the route), the reference's items filling any gap.
 // Copy: ./content.ts. Drawings: ./drawings.ts. Motion: ./motion.ts (CaRoot runs it). A server component: only CaRoot runs in the browser.
 import { Acc, Arrow, Btn, ext, isExt, More, Spacer } from "../protocol/b/parts";
-import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
+import { BUILD, CHAPTER, DEEPER, DEEPER_ITEMS, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
+import type { DeeperEntry } from "@/lib/blog/deeper";
 import { HERO as HERO_ART, SYSTEM as SYSTEM_ART, UNLOCKS as UNLOCKS_ART, WHY_1, WHY_2, WHY_3 } from "./drawings";
 import { CaRoot } from "./CaRoot";
 import "../v3/proof-deeper/proof-deeper.css";
@@ -35,7 +37,11 @@ const Photo = ({ p }: { p: { src: string; alt: string } }) => (
 
 const WHY_ART = [WHY_1, WHY_2, WHY_3];
 
-export function ChainAbstraction() {
+/** `deeper`: Go deeper's items, the first two as covers (one without a photo takes the reference's) and the rest as rows (the route reads them:
+ *  lib/blog/deeper.ts); none: the reference's own */
+export function ChainAbstraction({ deeper = DEEPER_ITEMS }: { deeper?: readonly DeeperEntry[] }) {
+  const covers = deeper.slice(0, 2).map((it, i) => ({ ...it, img: it.img ?? DEEPER.covers[i % DEEPER.covers.length].img }));
+  const rows = deeper.slice(2);
   return (
     <CaRoot>
       {/* ───────────── 1 · hero */}
@@ -213,23 +219,23 @@ export function ChainAbstraction() {
         </div>
       </section>
 
-      {/* ───────────── 9 · Go deeper (the Protocol page's markup, the reference's static items) */}
+      {/* ───────────── 9 · Go deeper (the Protocol page's markup): the CMS's newest posts */}
       <section className="l-sec pb-deeper" aria-labelledby="ca-gd-t">
         <Spacer />
         <div className="l-row l-head pb-head" data-row="">
           <div className="l-cell l-head__cell"><div><h2 id="ca-gd-t" className="l-h2 pb-h2" data-split=""><Acc h={DEEPER.h} a={DEEPER.accent} /></h2></div></div>
         </div>
         <div className="l-row pb-deeper__row" data-row="">
-          {DEEPER.covers.map((it) => (
-            <div key={it.title} className="l-cell l-feat-cell">
+          {covers.map((it) => (
+            <div key={it.href} className="l-cell l-feat-cell">
               <article className="l-feat">
                 <a className="l-feat__a" href={it.href} {...ext(it.href)}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- the homepage's Go deeper covers, as its own markup */}
                   <div className="l-ph l-feat__ph" data-ph=""><img className="l-img" src={it.img} alt="" loading="lazy" decoding="async" /></div>
                   <span className="l-feat__body">
-                    <span className="l-meta t-label">{it.meta}</span>
+                    <span className="l-meta t-label">{it.label ?? "Read"}</span>
                     <span className="l-feat__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
-                    <span className="l-feat__src">{it.src}</span>
+                    {it.body && <span className="l-feat__src">{it.body}</span>}
                   </span>
                 </a>
               </article>
@@ -237,12 +243,12 @@ export function ChainAbstraction() {
           ))}
           <div className="l-cell l-list-cell">
             <ol className="l-tiles" aria-label="More deep dives">
-              {DEEPER.rows.map((it, j) => (
+              {rows.map((it, j) => (
                 <li key={it.href} className="l-tile" style={{ ["--j" as string]: j }}>
                   <a className="l-tile__a" href={it.href} {...ext(it.href)}>
-                    <i className="l-glyph" data-icon="deeper-read" aria-hidden="true" /><span className="l-tile__meta t-label">Read</span>
+                    <i className="l-glyph" data-icon="deeper-read" aria-hidden="true" /><span className="l-tile__meta t-label">{it.label ?? "Read"}</span>
                     <span className="l-tile__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
-                    {it.src && <span className="l-tile__src">{it.src}</span>}
+                    {it.body && <span className="l-tile__src">{it.body}</span>}
                     <span className="l-tile__go" aria-hidden="true"><Arrow /></span>
                   </a>
                 </li>

@@ -13,7 +13,7 @@
 //   5 the light run (V's layout, on the page's paper): Quantum security (the dial) | Chain Signatures (one account, many chains) on the ruled grid,
 //     then A blockchain for developers (the editor | the three points and the button);
 //   6 the AI layer | NEAR One, then Secure NEAR. Evolve NEAR. (B);
-//   7 Go deeper (B's: two covers | the rows): the CMS's newest posts (./deeper.ts, read by the route), the doc's items filling any gap;
+//   7 Go deeper (B's: two covers | the rows): the CMS's newest posts (lib/blog/deeper.ts, read by the route), the doc's items filling any gap;
 //   8 the close: the homepage's scene (shared/CloseScene, in the route) and the footer.
 // Copy: ../content.ts (the doc, verbatim). Drawings: ./drawings.ts. Motion: ./motion.ts (B's, plus ./art.ts). Styles: B's (../b/protocol-b.css, the
 // page runs under .pr-b too) and ./protocol-final.css (.pr-f). A server component: only FinalRoot runs in the browser.
@@ -37,7 +37,7 @@ const FIGS = [
   { n: "1.2s", c: "Finality" }, { n: "10", u: "shards", c: "Plus a private shard" }, { n: "<$0.002", c: "Avg transaction fee" },
 ];
 
-/** `deeper`: Go deeper's items (the route reads them: ./deeper.ts) */
+/** `deeper`: Go deeper's items (the route reads them: lib/blog/deeper.ts) */
 export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
   const code = DEVELOPERS.code.split("\n");
   const [, scaleLine, accessLine] = SPEED.body.split(/(?<=\.)\s+/);   // the doc's three sentences: the speeds (set as figures below), scale, access

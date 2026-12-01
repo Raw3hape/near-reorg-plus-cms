@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cleanText, safeUrl } from '@/cms/lib/sanitize'
+import { isEmptyTakeaway } from './takeaways'
 import { normalizeVideo, VIDEO_INPUT_ERROR } from './video'
 
 // Stored as typed (see cleanText): never HTML, rendered as text everywhere.
@@ -29,7 +30,7 @@ export const postFields = {
   metaTitle: nullableText(500, true),
   metaDescription: nullableText(5000),
   metaImage: url,
-  takeaways: z.array(line(300).pipe(z.string().trim())).max(3).transform((v) => v.filter(Boolean)).optional(),
+  takeaways: z.array(line(300).pipe(z.string().trim())).max(3).transform((v) => v.filter((t) => !isEmptyTakeaway(t))).optional(),
   layout: z.enum(['a', 'b', 'c']).nullable().optional(),
   video,
   status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),

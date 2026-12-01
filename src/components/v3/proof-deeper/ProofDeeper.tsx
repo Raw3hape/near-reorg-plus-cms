@@ -9,10 +9,12 @@
 // voices' photo and stays: the footer then rises over it from below.
 // Every filter's panel is in the markup (they share one grid cell, so the section never changes height); motion.ts switches them.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import type { DeeperPost } from "@/lib/blog/deeper";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button, TextLink } from "@/components/ui";
 import { mount } from "./motion";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "./lockup";
+import { useDeeperPosts } from "./posts";
 import "./proof-deeper.css";
 import "./voice-modes.css";
 
@@ -28,7 +30,7 @@ const FIGURES: Figure[] = [
 
 // go-deeper/content.ts
 type Type = "story" | "read" | "watch";
-type Item = { id: string; type: Type; title: string; source: string; url?: string; note?: string };
+type Item = { id: string; type: Type; title: string; source: string; url?: string; note?: string; pic?: string | null };   // pic: a CMS post's own photo (null: none)
 const FILTERS: { key: "all" | Type; label: string }[] = [{ key: "all", label: "All" }, { key: "story", label: "Stories" }, { key: "read", label: "Read" }, { key: "watch", label: "Watch" }];
 const TYPE_LABEL: Record<Type, string> = { story: "Customer story", read: "Read", watch: "Watch" };
 const TILE_LABEL: Record<Type, string> = { ...TYPE_LABEL, story: "Story" };
@@ -102,7 +104,15 @@ const Who = ({ q }: { q: Voice }) => (
 
 const FEATURED = 2, MORE = 5;   // one screen: 2 big and 5 older
 const BLOG = "https://www.near.org/blog";
-const select = (f: string) => { const l = ITEMS.filter((it) => f === "all" || it.type === f); return { featured: l.slice(0, FEATURED), more: l.slice(FEATURED, FEATURED + MORE) }; };
+const select = (items: readonly Item[], f: string) => { const l = items.filter((it) => f === "all" || it.type === f); return { featured: l.slice(0, FEATURED), more: l.slice(FEATURED, FEATURED + MORE) }; };
+/** the CMS's posts (posts.tsx, provided by the route) first, each to its /blog page, its date as the source line; then the static items, titles not repeated */
+const withPosts = (posts: readonly DeeperPost[]): Item[] => {
+  const titles = new Set(posts.map((p) => p.title.toLowerCase()));
+  return [
+    ...posts.map((p): Item => ({ id: `cms-${p.href}`, type: p.type, title: p.title, source: p.date, url: p.href, pic: p.img })),
+    ...ITEMS.filter((it) => !titles.has(it.title.toLowerCase())),
+  ];
+};
 const href = (it: Item) => it.url || BLOG;
 const isExt = (h: string) => /^https?:/.test(h);
 const ExtSr = ({ h }: { h: string }) => (isExt(h) ? <span className="sr-only"> (another site)</span> : null);
@@ -122,10 +132,12 @@ const Photo = ({ src, cls }: { src: string; cls: string }) => {
 };
 
 function Featured({ it, i, wide, photos }: { it: Item; i: number; wide: boolean; photos?: string }) {
+  // a CMS post without a photo takes one of the static items' (as protocol B's Deeper does)
+  const src = it.pic === undefined ? img(it.id, photos) : it.pic ?? img(ITEMS[i % ITEMS.length].id, photos);
   return (
     <article className={`l-feat${wide ? " is-wide" : ""}`} data-i={i}>
       <a className="l-feat__a" href={href(it)}>
-        <Photo src={img(it.id, photos)} cls="l-feat__ph" />
+        <Photo src={src} cls="l-feat__ph" />
         {it.type === "watch" && <span className="l-play" aria-hidden="true"><i data-icon="play" /></span>}
         <span className="l-feat__body">
           <span className="l-meta t-label">{TYPE_LABEL[it.type]}</span>
@@ -151,8 +163,8 @@ function Tile({ it, j }: { it: Item; j: number }) {
   );
 }
 
-function Panel({ f, photos }: { f: (typeof FILTERS)[number]; photos?: string }) {
-  const { featured: F, more: M } = select(f.key), wide = F.length === 1, on = f.key === "all";
+function Panel({ f, items, all, photos }: { f: (typeof FILTERS)[number]; items: readonly Item[]; all: string; photos?: string }) {
+  const { featured: F, more: M } = select(items, f.key), wide = F.length === 1, on = f.key === "all";
   return (
     <div className={`l-panel${wide ? " is-one" : ""}`} role="tabpanel" id={`l-deeper-p-${f.key}`} aria-labelledby={`l-deeper-tab-${f.key}`} data-key={f.key}
       data-on={on ? "" : undefined} aria-hidden={on ? undefined : true} inert={!on}>
@@ -161,7 +173,7 @@ function Panel({ f, photos }: { f: (typeof FILTERS)[number]; photos?: string }) 
       <div className="l-cell l-list-cell">
         {M.length
           ? <ol className="l-tiles" aria-label={`More in ${f.label}`}>{M.map((it, j) => <Tile key={it.id} it={it} j={j} />)}</ol>
-          : <p className="l-empty">That’s everything in {f.label} for now. <a href={BLOG}>View everything</a></p>}
+          : <p className="l-empty">That’s everything in {f.label} for now. <a href={all}>View everything</a></p>}
       </div>
     </div>
   );
@@ -186,6 +198,9 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
   const ref = useRef<HTMLDivElement>(null);
   const [act, setAct] = useState(0);   // Get into NEAR: the path in the preview (the last one pointed or focused)
   const vm = c.voicesMode;
+  // Go deeper: the CMS's posts when the route provides them (posts.tsx), "View everything" then to our /blog; else the static items and near.org/blog
+  const posts = useDeeperPosts();
+  const items = posts?.length ? withPosts(posts) : ITEMS, all = posts?.length ? "/blog" : BLOG;
   // the newsletter (their NewsletterForm): required, a simple pattern, an inline error, success in place. No provider is wired: nothing is sent.
   const inputRef = useRef<HTMLInputElement>(null), okRef = useRef<HTMLParagraphElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -247,10 +262,10 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
           </div>
         </div>
         <div className="l-row l-deeper__body" data-row="">
-          {FILTERS.map((f) => <Panel key={f.key} f={f} photos={c.photos?.deeper} />)}
+          {FILTERS.map((f) => <Panel key={f.key} f={f} items={items} all={all} photos={c.photos?.deeper} />)}
         </div>
         <div className="l-row l-deeper__foot" data-row="">
-          <div className="l-cell"><TextLink href={BLOG}>View everything</TextLink></div>
+          <div className="l-cell"><TextLink href={all}>View everything</TextLink></div>
         </div>
       </section>
       {!c.originFirst && origin}

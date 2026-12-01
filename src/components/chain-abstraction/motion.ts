@@ -6,15 +6,15 @@
 //     pop in, 2 the route draws and its mark pops, 3 the asset travels along its track. Focus inside a step turns it on too;
 //   - System: a legend line (hover or focus) lights its layer of the plate; a layer (hover) lights its line;
 //   - next: the scene of one account, today to tomorrow, runs while near the view;
-//   - the chapter (desktop, motion on): the stage pins for about 0.9 screen per step; the scroll drives the lanes through lock and mint, the signers,
-//     the native landings (blended at each change); the step's copy and the index follow; a hairline shows how far along it is; an index link scrolls
-//     to its step's share of the pin. Phones: the steps stacked, each scene running its own step on a loop.
+//   - the chapter (desktop, motion on): the stage pins for about 0.9 screen per step; the scroll drives the scene through lock and mint, the account
+//     signing on the chains, the signers sharing the key (each morphing into the next); the step's copy and the index follow; a hairline shows how far
+//     along it is; an index link scrolls to its step's share of the pin. Phones: the steps stacked, each scene running its own step on a loop.
 // Reduced motion: no split, no pin, no loop: every plate finished, every scene at a finished frame, the Unlocks states switch without their moves.
 import { SplitText } from "gsap/SplitText";
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { mount as gridMount } from "../v3/proof-deeper/motion";
 import { mountArt } from "../protocol/final/art";
-import { clamp01, faces, stage, type Stage } from "../protocol/b/stage";
+import { faces, stage, type Stage } from "../protocol/b/stage";
 import { atProgress, createNext, createSignatures, NEXT_STILL, STILL, stepParams, type SigClock } from "./scenes";
 
 export function mount(root: HTMLElement, ctx: MotionCtx) {
@@ -23,7 +23,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
   const art = mountArt(root, ctx);
   const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<T>(s);
   const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = root) => [...el.querySelectorAll<T>(s)];
-  const { mono, sans } = faces(root);
+  const { mono } = faces(root);
   const stages: Stage[] = [], offs: (() => void)[] = [], splits: SplitText[] = [];
   const ac = new AbortController(), on = { signal: ac.signal }, passive = { signal: ac.signal, passive: true };
   let dead = false;
@@ -122,27 +122,24 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
 
   /* ── the chapter ── */
   const band = $(".ca-chap"), stageEl = band ? $("[data-stage]", band) : null;
-  const scene = (only?: number) => createSignatures({ mono, sans, only });
+  const scene = () => createSignatures({ mono });
   let mm: gsap.MatchMedia | null = null;
   if (band && stageEl) {
     const idx = $$(".pb-idx__i", band);
     if (reduced) {
       $$<HTMLCanvasElement>("canvas[data-scene='step']", band).forEach((cv) => {
-        const i = Number(cv.dataset.step) || 0, draw = scene(i);
-        stages.push(stage(cv, (c, w, h, t) => draw(c, w, h, t, stepParams(i, 1)), { reduced, still: STILL[i] ?? STILL[0] }));
+        const i = Number(cv.dataset.step) || 0, draw = scene();
+        stages.push(stage(cv, (c, w, h, t) => draw(c, w, h, t, stepParams(i)), { reduced, still: STILL[i] ?? STILL[0] }));
       });
     } else {
       mm = gsap.matchMedia();
       mm.add({ pin: "(min-width: 960px) and (min-height: 600px)", stack: "(max-width: 959px), (max-height: 599px)" }, (cx) => {
         const local: Stage[] = [];
         if (cx.conditions?.stack) {
-          // each step on its own, on a 10 s loop (its clocks restart with the loop, so the cycle starts on cue)
+          // each step on its own, its cycle looping (the stage's time starts as it nears the view, so the first cycle starts on cue)
           $$<HTMLCanvasElement>("canvas[data-scene='step']", band).forEach((cv) => {
-            const i = Number(cv.dataset.step) || 0, draw = scene(i);
-            local.push(stage(cv, (c, w, h, t) => {
-              const t0 = 10 * Math.floor(t / 10) + 0.8;
-              draw(c, w, h, t, stepParams(i, clamp01(((t % 10) - 0.8) / 6)), { req: t0, bridge: t0 });
-            }, { reduced: false }));
+            const i = Number(cv.dataset.step) || 0, draw = scene(), clock: SigClock = { req: 0.5, bridge: 0.5 };
+            local.push(stage(cv, (c, w, h, t) => draw(c, w, h, t, stepParams(i), clock), { reduced: false }));
           });
           return () => local.forEach((s) => s.destroy());
         }

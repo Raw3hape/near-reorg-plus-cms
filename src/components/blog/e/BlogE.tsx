@@ -3,6 +3,7 @@
 // Blog index E (/blog; D221, rebuilt as the study's A2: D240–D244).
 // The heading with a short line at its right; the lead post, always on screen (D242) unless a search is on; then the filters and a grid of cards.
 //   - Types: All, Blog, Press, Watch as large words, one at a time, the chosen one in ink with the site's green dot sliding to it (as Go deeper's tabs).
+//     Blog, Press and Watch only show while a live (CMS) post of that type exists; All always does.
 //   - Search, at the row's right: every word in the title, excerpt, source or tags (accents and case ignored); kept in the URL (?q=) to share; "/" focuses
 //     it, Esc clears it. While a search is on, the lead is listed with the rest (shown only when it matches).
 //   - Tags: pills under them, several at once (a post with any of them shows), × on a chosen pill, then Clear. The four product tags lead (tags.ts).
@@ -60,7 +61,11 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
   const lead = all[0];
   const tags = tagList(all.map(tagsOf));
   const names = new Map(tags.map((t) => [tagKey(t), t]));
-  const [tab, setTab] = useState<FilterKey>("all");
+  // a type's tab shows only while a live post has that type; a chosen tab that went away falls back to All
+  const liveTypes = new Set(live.map((p) => p.type));
+  const tabs = TABS.filter((t) => t.key === "all" || liveTypes.has(t.key));
+  const [chosenTab, setTab] = useState<FilterKey>("all");
+  const tab = tabs.some((t) => t.key === chosenTab) ? chosenTab : "all";
   const [picked, setPicked] = useState<string[]>([]);   // tag keys
   const [shown, setShown] = useState(STEP);
   const [q, setQ] = useState("");
@@ -139,7 +144,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
         <div className="be-types">
           <div className="be-types__row" role="group" aria-label="Show posts by type" ref={rowRef} style={dotX === null ? undefined : ({ "--dot-x": `${dotX}px` } as React.CSSProperties)}>
             <span className="be-types__dot" aria-hidden="true" data-ready={dotX === null ? undefined : ""} />
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <button key={t.key} type="button" className="be-tb" data-key={t.key} aria-pressed={tab === t.key} onClick={() => pickTab(t.key)}>{t.label}</button>
             ))}
           </div>

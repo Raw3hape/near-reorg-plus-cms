@@ -3,14 +3,13 @@
 // header graphic, no grid near the header, no kickers or decorative numbers, the dot icons only where they help. From the top:
 //   1 hero (no grid): the H1 and the subhead, two CTAs (browse the papers, read the White Paper) | the one header graphic, B's stack of papers
 //     ([[TBD: graphic by Ali]], ./Stack.tsx);
-//   2 the catalogue on a light ruled grid: the bar (the topic chips | how many are showing), then one ruled row per paper: the title and its summary |
+//   2 the catalogue on a light ruled grid: one ruled row per paper (only four, so no filter): the title and its summary |
 //     its real metadata (topic with its icon, year and note, source and host) and "Read the paper". No row numbers, no column heads;
 //   3 keep reading, on the catalogue's grid: a spacer row, the heading row, then MORE's three links in one ruled row (a cell each, with its dot icon);
 //     the grid runs on into the close (CloseScene ruled);
 //   4 the close: the homepage's scene (shared/CloseScene), set after this component in the route (app/(site)/research-x/page.tsx).
-// The filter hides rows (`hidden`) rather than unmounting them, so the grid's motion keeps every row it measured.
-// Copy and links: ../content.ts (verbatim). Local labels only: the CTAs' "Browse the papers", "Papers" (a hidden h2), the count line.
-import { useEffect, useRef, useState } from "react";
+// Copy and links: ../content.ts (verbatim). Local labels only: the CTAs' "Browse the papers", "Papers" (a hidden h2).
+import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button, TextLink } from "@/components/ui";
 import { HERO, MORE, PAPERS, TOPICS, type Paper, type Topic } from "../content";
@@ -18,8 +17,6 @@ import { mount } from "./motion";
 import { PaperStack } from "./Stack";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./research-x.css";
-
-type Pick = "all" | Topic;
 
 /** a heading from the content file with its Kepler word marked (the last occurrence of `a`) */
 const Acc = ({ h, a }: { h: string; a: string }) => {
@@ -38,19 +35,15 @@ const Ext = () => (
 );
 const NewTab = () => <span className="sr-only"> (opens in a new tab)</span>;
 
-const PICKS: { k: Pick; label: string }[] = [{ k: "all", label: "All" }, ...TOPICS];
 const TOPIC_LABEL = Object.fromEntries(TOPICS.map((t) => [t.k, t.label])) as Record<Topic, string>;
 const TOPIC_ICON: Record<Topic, string> = { protocol: "near-protocol", ai: "near-ai" };
 const MORE_ICON: Record<string, string> = { "/blog": "blog", "/history": "history" };
-const COUNT: Record<Pick, number> = { all: PAPERS.length, protocol: 0, ai: 0 };
-PAPERS.forEach((p) => { COUNT[p.topic] += 1; });
-const papers = (n: number) => `${n} ${n === 1 ? "paper" : "papers"}`;
 const WHITE = PAPERS[0];
 
 /** one paper: a ruled row (the title and summary | its metadata and the link) */
-function PaperRow({ p, show }: { p: Paper; show: boolean }) {
+function PaperRow({ p }: { p: Paper }) {
   return (
-    <li className="l-row rx-p" data-row="" hidden={!show}>
+    <li className="l-row rx-p" data-row="">
       <div className="l-cell rx-p__main">
         <h3 className="rx-p__t" data-rv="">{p.title}</h3>
         <p className="rx-p__b" data-rv="">{p.body}</p>
@@ -84,18 +77,7 @@ function PaperRow({ p, show }: { p: Paper; show: boolean }) {
 
 export function ResearchX() {
   const ref = useRef<HTMLDivElement>(null);
-  const [pick, setPick] = useState<Pick>("all");
-  const [touched, setTouched] = useState(false);   // the first choice: from then on, rows that come back rise in again (research-x.css)
   useScrollMotion(ref, mount);
-  const shown = PAPERS.filter((p) => pick === "all" || p.topic === pick).length;
-
-  // a choice changes the list's height: the grid places its crosshairs again and ScrollTrigger measures again (the close below pins), both on resize
-  useEffect(() => {
-    if (!touched) return;
-    const t = window.setTimeout(() => dispatchEvent(new Event("resize")), 40);
-    return () => clearTimeout(t);
-  }, [pick, touched]);
-  const choose = (k: Pick) => { if (k === pick) return; setPick(k); setTouched(true); };
 
   return (
     <div ref={ref} className="l-page rs-x">
@@ -113,27 +95,11 @@ export function ResearchX() {
         <div className="rx-hero__art" aria-hidden="true"><PaperStack /></div>
       </section>
 
-      {/* ───────────── 2 · the catalogue on a light ruled grid: the bar, then a row per paper */}
+      {/* ───────────── 2 · the catalogue on a light ruled grid: a row per paper */}
       <section className="l-sec rx-cat" aria-labelledby="rx-cat-t">
         <h2 id="rx-cat-t" className="sr-only">Papers</h2>
-        <div className="l-row rx-bar" data-row="">
-          <div className="l-cell rx-bar__cell">
-            <div className="rx-chips" role="group" aria-label="Filter papers by topic">
-              {PICKS.map((c) => (
-                <button key={c.k} type="button" className="rx-chip" aria-pressed={pick === c.k} aria-controls="rx-papers" onClick={() => choose(c.k)}>
-                  <span>{c.label}</span>
-                  <span className="rx-chip__n"><span className="sr-only">, </span>{COUNT[c.k]}<span className="sr-only"> {COUNT[c.k] === 1 ? "paper" : "papers"}</span></span>
-                </button>
-              ))}
-            </div>
-            <p className="rx-count" role="status" aria-live="polite" aria-atomic="true">
-              Showing {shown} of {papers(PAPERS.length)}
-              {pick !== "all" && <span className="sr-only"> in {TOPIC_LABEL[pick]}</span>}
-            </p>
-          </div>
-        </div>
-        <ul id="rx-papers" className={`rx-list${touched ? " is-filtered" : ""}`}>
-          {PAPERS.map((p) => <PaperRow key={p.k} p={p} show={pick === "all" || p.topic === pick} />)}
+        <ul id="rx-papers" className="rx-list">
+          {PAPERS.map((p) => <PaperRow key={p.k} p={p} />)}
         </ul>
       </section>
 

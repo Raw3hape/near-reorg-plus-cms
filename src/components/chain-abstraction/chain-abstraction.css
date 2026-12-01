@@ -37,6 +37,8 @@
 .ca .ca-step__h { max-width:12em; font-size:clamp(1.875rem,1.1rem + 1.6vw,2.75rem); line-height:1.05; }
 .ca .ca-step__sub { color:#f5f4f1c7; max-width:24em; }
 .ca .ca-chap.is-pinned .pb-stage__art { padding:clamp(8px,2vh,20px) 0; }
+/* stacked (phones, short screens): each step's scene a little taller than the Protocol page's, so its story has room */
+@media (max-width:959px) { .ca .ca-step .pb-step__art { height:clamp(320px,88vw,420px); } }
 .ca .ca-rails__head .l-cell { padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(32px,5vh,48px); }
 .ca .ca-rails__row { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .ca .ca-rails__col { flex-direction:column; align-items:flex-start; gap:14px; padding-top:clamp(36px,5vh,48px); padding-bottom:clamp(36px,5vh,48px); display:flex; }

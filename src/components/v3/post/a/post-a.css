@@ -22,6 +22,7 @@
 
 .pa-hero__cell { padding: 0; }
 .pa-hero__ph { aspect-ratio: 21 / 9; }
+.pa-hero__ph .bl-img { object-position: right center; }
 .pa-cap__t { padding-top: 14px; padding-bottom: 14px; font-size: var(--t-caption); line-height: var(--t-caption-lh); color: var(--muted); }
 
 /* the reading row */

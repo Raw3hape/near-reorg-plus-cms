@@ -7,6 +7,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
 import { imageUrls, prepareBody, type MediaInfo, type Section } from "./html";
+import { cleanTakeaways } from "./takeaways";
 import { safeVideo, type Video } from "./video";
 
 // the CMS's tag strings (the site does not import its file)
@@ -105,7 +106,7 @@ export async function getLivePost(slug: string): Promise<LivePost | null> {
     metaTitle: p.metaTitle, metaDescription: p.metaDescription, metaImage: p.metaImage,
     categories: p.categories.map((c) => c.category),
     html: body.html, sections: body.sections, readMin: body.readMin, summary: body.summary, notes: body.notes,
-    takeaways: p.takeaways.filter((t) => t.trim()).slice(0, 3), layout: p.layout,
+    takeaways: cleanTakeaways(p.takeaways), layout: p.layout,
   };
 }
 

@@ -43,7 +43,7 @@
 .pd-lead { padding: 23px; }
 .pd-poster { position: relative; container-type: inline-size; aspect-ratio: 16 / 9; display: flex; flex-direction: column; color: #fff; background: var(--ink); }
 .pd-poster__ph { position: absolute; inset: 0; overflow: hidden; background: var(--ink); }
-.pd-poster__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; animation: pd-settle 2.2s var(--ease-settle) both; }
+.pd-poster__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; display: block; animation: pd-settle 2.2s var(--ease-settle) both; }
 /* the dark cover's treatment (725:18): the copy at the upper left, on a veil that keeps any photo legible under white words */
 .pd-poster__veil { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgb(14 12 11 / 0.74) 0%, rgb(14 12 11 / 0.5) 38%, rgb(14 12 11 / 0) 72%), linear-gradient(180deg, rgb(14 12 11 / 0.35), rgb(14 12 11 / 0) 45%); }

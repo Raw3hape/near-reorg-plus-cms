@@ -3,7 +3,6 @@
 //   - the hero (no grid): the h1 rises word by word (SplitText, no masks: the Kepler word is never clipped), its [data-in] lines follow, and the header
 //     graphic builds once (floor, edges, faces, the documents drop in, the labels last), then the loose sheet floats over its shadow while it's near;
 //   - "Keep reading"'s heading rises word by word as it comes in;
-//   - the filter's rows that come back rise in again (research-x.css, .is-filtered): no script.
 // Reduced motion: no split, no build, no float; everything stands finished.
 import { SplitText } from "gsap/SplitText";
 import type { MotionCtx } from "@/lib/motion/scroll";

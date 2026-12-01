@@ -9,9 +9,10 @@
 //     timeline over four columns);
 //   5 in the news: a gray band of three press items;
 //   6 the FAQ (photo | five questions, the first open) and the upgrade line with its button;
-//   7 Go deeper (the reference's four static items); the close is the route's (./QsClose.tsx).
+//   7 Go deeper (B's: two covers | the rows): the CMS's newest posts (lib/blog/deeper.ts, read by the route), the reference's four items filling any gap;
+//     the close is the route's (./QsClose.tsx).
 // Copy: ./content.ts. Motion: ./motion.ts. Styles: protocol B's and final's (the page runs under .pr-b .pr-f) and ./quantum.css (.qs).
-import { Acc, Btn, Deeper, More, Spacer } from "../protocol/b/parts";
+import { Acc, Btn, Deeper, More, Spacer, type DeeperItem } from "../protocol/b/parts";
 import { AHEAD, BEYOND, CHAPTER, CONTRAST, DEEPER, FAQ, HERO, PRESS, PROOF, ROADMAP, UPGRADE } from "./content";
 import { HERO_ART } from "./hero-art";
 import { QsRoot } from "./QsRoot";
@@ -26,7 +27,8 @@ const Photo = ({ src, className = "" }: { src: string; className?: string }) => 
   <div className={`l-ph qs-ph ${className}`} data-ph=""><img className="l-img" src={src} alt="" loading="lazy" decoding="async" /></div>
 );
 
-export function QuantumSecurity() {
+/** `deeper`: Go deeper's items (the route reads them: lib/blog/deeper.ts); none: the reference's own */
+export function QuantumSecurity({ deeper = DEEPER }: { deeper?: readonly DeeperItem[] }) {
   return (
     <QsRoot>
       <div className="pf-first">
@@ -242,8 +244,8 @@ export function QuantumSecurity() {
         </section>
       </div>
 
-      {/* ───────────── 7 · Go deeper */}
-      <Deeper items={DEEPER} />
+      {/* ───────────── 7 · Go deeper: the CMS's newest posts */}
+      <Deeper items={deeper} />
     </QsRoot>
   );
 }

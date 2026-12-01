@@ -1,12 +1,12 @@
 // Chain Abstraction's canvas scenes (the reference's, rewritten readably). Each is a pure function of time and its params: the same moment always draws
 // the same frame, so the pinned chapter can scrub them and reduced motion can paint one finished frame. They run on the Protocol page's stage
 // (../protocol/b/stage.ts: sized to the box, looping only near the view).
-//   - createSignatures: the chapter (dark band). Lanes of blocks run right to left into a NOW line: NEAR on top, the MPC signers under it, then Bitcoin,
-//     Ethereum, Solana, XRP and (wide) six more networks. Its params blend three states:
-//       bridge: the usual way: a token locked on Ethereum, a bridge carrying it, a wrapped copy minted on Solana; the other lanes dim;
-//       ask + mpc: a NEAR account asks for a signature every 4.8 s; five of the eight signers (a threshold) each send their share into one signature;
-//       land + cross: the signature goes down as a native transaction on one chain in turn (NATIVE TX · NO BRIDGE), many chains light; the bridge is
-//       crossed out;
+//   - createSignatures: the chapter (dark band), flat and wordless: chains are vertical lanes (a hairline, ticks drifting down it, a tiny name).
+//     Its params blend three stories (the lanes move between them, so a step morphs into the next):
+//       bridge: the usual way: the dot on one lane hollows and is boxed in (locked), a dashed arc crosses, a dashed dot (the copy) appears on the
+//       other lane; loops every 5.4 s;
+//       auth: one green point above three lanes; every 5.2 s green reaches down each lane in turn and that lane's own dot lights where it is;
+//       mpc: the point is first made: eight shares on a ring around it, five (drawn by lot) close in and only together become it; a fourth lane;
 //   - createNext: one account from today to tomorrow: a person operates it, now and then a transaction down to one of the networks; past the middle an
 //     agent takes over, far more often. Loops every 11.1 s.
 import { clamp01, hash, lerp, smooth } from "../protocol/b/stage";
@@ -14,336 +14,153 @@ import { clamp01, hash, lerp, smooth } from "../protocol/b/stage";
 type Ctx = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 const MINT = "#00dc8d";
-const sum = (a: number[]) => a.reduce((s, v) => s + v, 0);
+/** a share of a morph (0..1) shown only past its middle: what leaves is gone before what arrives */
+const fade = (k: number) => smooth((k - 0.5) / 0.5);
 const circle = (c: Ctx, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
 const line = (c: Ctx, x0: number, y0: number, x1: number, y1: number) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
 
 /* ───────────────────────── the chapter ───────────────────────── */
 
-export type SigParams = { bridge: number; ask: number; mpc: number; land: number; cross: number };
+/** how present each step's story is: bridge (lock and mint), auth (one point reaching every lane), mpc (the point made from shares) */
+export type SigParams = { bridge: number; auth: number; mpc: number };
 /** the clocks the loops count from (the time a step began, so its cycle starts on cue) */
 export type SigClock = { req: number; bridge: number };
 
-const BASE: SigParams = { bridge: 0, ask: 1, mpc: 1, land: 1, cross: 0 };
-/** reduced motion: the moment each step's still is painted at */
-export const STILL = [13.5, 12.6, 13.9];
-/** the chains with their own lane, and how often each makes a block (s) */
-const CHAINS = [{ name: "BITCOIN", every: 3.6 }, { name: "ETHEREUM", every: 1.8 }, { name: "SOLANA", every: 0.6 }, { name: "XRP", every: 1.2 }];
-const BLOCK = 0.6;      // NEAR's block time (s)
-const CYCLE = 4.8;      // a request's cycle (s)
-const T_SIGN = 1.15;    // the signers start (s into the cycle)
-const T_DONE = 2.7;     // the signature is whole
-const T_SEND = 3.05;    // it goes down to its chain
-const T_FADE = 4.3;     // the cycle's marks fade
+/** reduced motion: the moment each step's still is painted at (the copy made; every lane lit) */
+export const STILL = [3.9, 3.7, 4.3];
+const CYC_B = 5.4;      // lock and mint's cycle (s)
+const CYC_A = 5.2;      // the reach's cycle (s)
+/** the chains: a tiny name, and where each lane stands (x as a share of the width) in each step; Bitcoin slides in from the left at 2, XRP from the right at 3 */
+const LANES = [
+  { name: "BITCOIN", x: [-0.1, 0.2, 0.14] },
+  { name: "ETHEREUM", x: [0.28, 0.5, 0.38] },
+  { name: "SOLANA", x: [0.72, 0.8, 0.62] },
+  { name: "XRP", x: [1.1, 1.1, 0.86] },
+];
 
-/** a step (0 lock and mint, 1 Chain Signatures, 2 the primitive) at its own progress u (0..1) */
-export function stepParams(i: number, u: number): SigParams {
-  switch (i) {
-    case 0: return { ...BASE, bridge: smooth(u / 0.25), ask: 0, mpc: 0, land: 0, cross: 0 };
-    case 1: return { ...BASE, bridge: 0, ask: smooth(u / 0.15), mpc: smooth((u - 0.05) / 0.2), land: 0, cross: 0 };
-    default: return { ...BASE, bridge: 0, ask: 1, mpc: 1, land: smooth(u / 0.3), cross: smooth((u - 0.2) / 0.3) };
-  }
+/** a step (0 lock and mint, 1 Chain Signatures, 2 the primitive) */
+export function stepParams(i: number): SigParams {
+  return i === 0 ? { bridge: 1, auth: 0, mpc: 0 } : i === 1 ? { bridge: 0, auth: 1, mpc: 0 } : { bridge: 0, auth: 1, mpc: 1 };
 }
-const mix = (a: SigParams, b: SigParams, k: number): SigParams => {
-  const o = { ...a };
-  (Object.keys(a) as (keyof SigParams)[]).forEach((key) => { o[key] = lerp(a[key], b[key], k); });
-  return o;
-};
-/** a pinned progress (0..1) through `n` steps: each holds, then blends into the next over the last 18 % of its share. `on` is the step shown */
+const mix = (a: SigParams, b: SigParams, k: number): SigParams => ({ bridge: lerp(a.bridge, b.bridge, k), auth: lerp(a.auth, b.auth, k), mpc: lerp(a.mpc, b.mpc, k) });
+/** a pinned progress (0..1) through `n` steps: each holds, then morphs into the next over the last 30 % of its share. `on` is the step shown */
 export function atProgress(p: number, n: number) {
-  const q = Math.min(n - 0.0001, Math.max(0, p * n)), i = Math.floor(q), u = q - i, HOLD = 0.82;
-  if (i < n - 1 && u > HOLD) { const f = smooth((u - HOLD) / (1 - HOLD)); return { params: mix(stepParams(i, 1), stepParams(i + 1, 0), f), on: f > 0.5 ? i + 1 : i }; }
-  return { params: stepParams(i, clamp01(u / HOLD)), on: i };
+  const q = Math.min(n - 0.0001, Math.max(0, p * n)), i = Math.floor(q), u = q - i, HOLD = 0.7;
+  if (i < n - 1 && u > HOLD) { const f = smooth((u - HOLD) / (1 - HOLD)); return { params: mix(stepParams(i), stepParams(i + 1), f), on: f > 0.5 ? i + 1 : i }; }
+  return { params: stepParams(i), on: i };
 }
 
-/** `only`: the step this canvas shows on its own (phones), or none (the pinned stage) */
-export function createSignatures({ mono, sans, tone = "ink", only }: { mono: string; sans: string; tone?: "ink" | "paper"; only?: number }) {
-  const paper = tone === "paper";
-  const ink = (a: number) => (paper ? `rgba(38,38,38,${a})` : `rgba(245,244,241,${a})`);
-  const MINT_TEXT = paper ? "#00a86b" : MINT;
-  const GROUND = paper ? "#f5f4f1" : "#262626";
-  const CELL = paper ? "#ffffff" : "rgba(245,244,241,0.07)";
-  const font = (c: Ctx, px: number, isMono = true) => {
-    c.font = `${px}px ${isMono ? mono : sans}`;
-    if ("letterSpacing" in c) c.letterSpacing = isMono ? "0.06em" : "0px";
-  };
+export function createSignatures({ mono }: { mono: string }) {
+  const ink = (a: number) => `rgba(245,244,241,${a})`;
+  const GROUND = "#262626";
 
   return function draw(c: Ctx, w: number, h: number, t: number, p: SigParams, clock: SigClock = { req: 0, bridge: 0 }) {
-    const narrow = w < 600, slim = narrow && only === 0;   // slim: a phone's lock-and-mint, no signers row
-    const x0 = narrow ? 70 : 92, x1 = w - 14, yBot = h - 10;
-    const now = x0 + (x1 - x0) * (slim ? 0.8 : narrow ? 0.62 : 0.66);
-    const blockW = Math.max(narrow ? 12 : 16, Math.min(26, 0.027 * w)), gap = Math.max(3, 0.16 * blockW);
-    const pxPerS = (blockW + gap) / BLOCK, span = (now - x0) / pxPerS + 0.6;   // the seconds shown left of NOW
-    // the rows (in lane units): NEAR, a gap, the signers, a gap, the four chains, and (wide) a gap and six more networks
-    const rows = slim ? [1, 0.45, 1, 1, 1, 1] : narrow ? [1, 0.45, 2.3, 0.45, 1, 1, 1, 1] : [1, 0.45, 2.3, 0.45, 1, 1, 1, 1, 0.3, ...Array(6).fill(0.4)];
-    const firstChain = slim ? 2 : 4;
-    const unit = Math.min(64, (yBot - 34) / sum(rows)), top = 34 + (yBot - 34 - unit * sum(rows)) / 2;
-    const rowY = (i: number) => top + unit * (sum(rows.slice(0, i)) + rows[i] / 2);
-    const yNear = rowY(0), mpcTop = top + 1.45 * unit, mpcH = 2.3 * unit, otherY = (i: number) => rowY(9 + i);
-    const laneH = Math.max(9, Math.min(24, unit * (slim ? 0.36 : 0.5)));
-    const ySigners = mpcTop + 0.28 * mpcH, sigR = Math.max(10, Math.min(16, 0.3 * unit)), ySig = mpcTop + 0.72 * mpcH;
-    // how present each row is: the bridge dims all but Ethereum and Solana; the signers dim the chains until the signatures land
-    const bridgeDim = lerp(1, 0.5, p.bridge);
-    const aNear = clamp01(0.5 + 0.5 * p.ask - 0.2 * p.land) * bridgeDim;
-    const aMpc = clamp01(0.35 + 0.65 * p.mpc - 0.2 * p.land) * bridgeDim;
-    const aChain = (i: number) => lerp(1, i === 1 || i === 2 ? 1 : 0.42, p.bridge) * (1 - 0.5 * p.mpc * (1 - p.land));
-    const aOther = lerp(1, 0.42, p.bridge) * (1 - 0.5 * p.mpc * (1 - p.land));
+    const narrow = w < 560;
+    const kb = clamp01(p.bridge), ka = clamp01(p.auth), km = clamp01(p.mpc);
+    const kv = fade(kb), kaS = fade(ka);   // a step's marks leave before the next step's arrive
+    /** a value blended across the steps: v0 at lock and mint, v1 at the signatures, v2 at the shares */
+    const st = (v0: number, v1: number, v2 = v1) => lerp(lerp(v0, v1, ka), v2, km);
+    const r = narrow ? 5.5 : 7;                                         // a lane's dot
+    const cx = w / 2, yBot = h - (narrow ? 26 : 30);
+    const yTop = st(0.12 * h, 0.36 * h, 0.5 * h), yDot = st(0.56 * h, 0.66 * h, 0.72 * h);
+    const R = Math.min(0.13 * w, 0.14 * h, 90), yP = st(0.2 * h, 0.16 * h, 0.27 * h);   // the shares' ring, the point
+    const laneX = (i: number) => st(LANES[i].x[0], LANES[i].x[1], LANES[i].x[2]) * w;
+    const laneA = (i: number) => (i === 0 ? ka : i === 3 ? km : 1);
+    c.save(); c.lineWidth = 1; c.lineCap = "round";
 
-    c.save(); c.lineWidth = 1;
-
-    /* the ruler: a tick per NEAR block, the NOW line */
-    c.strokeStyle = ink(0.16); line(c, x0, 20.5, x1, 20.5);
-    const kNow = Math.floor(t / BLOCK), kFirst = Math.floor((t - span) / BLOCK) - 1;
-    c.strokeStyle = ink(0.42); c.beginPath();
-    for (let k = kFirst; k <= kNow; k++) {
-      const x = now - (t - BLOCK * k) * pxPerS - blockW / 2;
-      if (x > x0) { c.moveTo(x + 0.5, 17); c.lineTo(x + 0.5, 20.5); }
-    }
-    c.stroke();
-    c.strokeStyle = ink(0.42); line(c, now + 0.5, 20, now + 0.5, yBot);
-    font(c, 10); c.textBaseline = "bottom"; c.textAlign = "left"; c.fillStyle = ink(0.75); c.fillText("NOW", now + 6, 15);
-    if (!narrow) { c.textAlign = "right"; c.fillStyle = ink(0.5); c.fillText("INCOMING", x1, 15); }
-
-    /* the lanes and their names */
-    const lane = (y: number, a: number) => { c.strokeStyle = ink(0.13 * a); line(c, x0, y, x1, y); };
-    lane(yNear, aNear);
-    CHAINS.forEach((_, i) => lane(rowY(firstChain + i), aChain(i)));
-    if (!narrow) for (let i = 0; i < 6; i++) lane(otherY(i), 0.7 * aOther);
-    font(c, 10); c.textAlign = "right"; c.textBaseline = "middle";
-    c.fillStyle = ink(0.85 * aNear); c.fillText("NEAR", x0 - 12, yNear);
-    if (!slim) { c.fillStyle = ink(0.8 * aMpc); c.fillText("MPC", x0 - 12, ySigners); }
-    CHAINS.forEach((ch, i) => { c.fillStyle = ink(0.7 * aChain(i)); c.fillText(ch.name, x0 - 12, rowY(firstChain + i)); });
-    if (!narrow) {
-      const a = otherY(0) - 0.2 * unit, b = otherY(5) + 0.2 * unit;
-      c.strokeStyle = ink(0.3 * aOther); c.beginPath(); c.moveTo(x0 - 5, a); c.lineTo(x0 - 8, a); c.lineTo(x0 - 8, b); c.lineTo(x0 - 5, b); c.stroke();
-      c.fillStyle = ink(0.55 * aOther); c.fillText("30+ OTHER", x0 - 14, (a + b) / 2 - 7); c.fillText("NETWORKS", x0 - 14, (a + b) / 2 + 7);
-    }
-
-    /* NEAR's blocks: the request block carries a mint mark, the others a few transactions (dots) */
-    const since = t - clock.req, cycle = Math.floor(since / CYCLE), ph = since - CYCLE * cycle;   // the request cycle and the phase in it
-    const wrap = (i: number) => ((i % CHAINS.length) + CHAINS.length) % CHAINS.length;          // the chain a cycle lands on
-    const perRow = Math.max(1, Math.floor((blockW - 4) / 5));
-    const txs = new Path2D();
-    for (let k = kFirst; k <= kNow; k++) {
-      const age = t - BLOCK * k, right = now - age * pxPerS - gap, left = right - blockW;
-      if (right < x0 || age < 0) continue;
-      const l0 = Math.max(left, x0), hh = laneH * smooth(age / 0.2), fade = clamp01((left - x0) / 36 + 0.35);
-      c.globalAlpha = fade * aNear; c.fillStyle = CELL; c.fillRect(l0, yNear - hh / 2, right - l0, hh);
-      c.strokeStyle = ink(0.82); c.strokeRect(l0 + 0.5, yNear - hh / 2 + 0.5, right - l0 - 1, hh - 1);
-      if ((((BLOCK * k - clock.req - BLOCK) % CYCLE) + CYCLE) % CYCLE < BLOCK && p.ask > 0.02) {
-        c.globalAlpha = fade * Math.max(aNear, p.ask); c.fillStyle = MINT; c.fillRect(left + blockW / 2 - 3, yNear - 3, 6, 6);
-      } else {
-        const n = Math.floor(hash(7, k) * (2 * perRow + 1));
-        for (let i = 0; i < n; i++) txs.rect(left + 3 + (i % perRow) * 5, yNear - 3.3 + 5 * Math.floor(i / perRow), 1.6, 1.6);
-      }
-    }
-    c.globalAlpha = aNear; c.fillStyle = ink(0.62); c.fill(txs);
-    const forming = (t - BLOCK * kNow) * pxPerS - gap;   // the block being made, dashed at NOW
-    if (forming > 2) {
-      c.globalAlpha = 0.55 * aNear; c.strokeStyle = ink(0.45); c.setLineDash([1.5, 2.5]);
-      c.strokeRect(now - forming + 0.5, yNear - laneH / 2 + 0.5, forming - 1, laneH - 1); c.setLineDash([]);
-    }
-    // the incoming transactions, right of NOW
-    const incoming = new Path2D(), incPx = 1.5 * pxPerS;
-    for (let k = kNow + 1; k <= kNow + Math.ceil((x1 - now) / incPx / BLOCK) + 1; k++) {
-      const n = Math.floor(4 * hash(9, k));
-      for (let l = 0; l < n; l++) {
-        const at = (k - 1) * BLOCK + BLOCK * hash(9, k, l + 7);
-        if (at <= t) continue;
-        const x = now + (at - t) * incPx;
-        if (x > x1 - 2) continue;
-        const y = yNear + (hash(9, k, l + 31) - 0.5) * unit * 0.4;
-        incoming.moveTo(x + 1.6, y); incoming.arc(x, y, 1.6, 0, TAU);
-      }
-    }
-    c.globalAlpha = aNear; c.fillStyle = ink(0.55); c.fill(incoming); c.globalAlpha = 1;
-
-    /* the NEAR account (a person in a ring), a mint pulse as it asks */
-    const ax = lerp(now, x1, 0.7);
-    if (p.ask > 0.01) {
-      c.globalAlpha = p.ask * clamp01(1 - 0.3 * p.land); c.fillStyle = GROUND; c.strokeStyle = ink(0.95); c.lineWidth = 1.2;
-      const s = narrow ? 0.72 : 1;
-      circle(c, ax, yNear, 15 * s); c.fill(); c.stroke();
-      c.lineWidth = 1;
-      circle(c, ax, yNear - 4 * s, 4.5 * s); c.stroke();
-      c.beginPath(); c.arc(ax, yNear + 11 * s, 8 * s, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke();
-      const pulse = ph / 0.5;
-      if (pulse < 1) { c.strokeStyle = MINT; c.globalAlpha *= 1 - pulse; circle(c, ax, yNear, (15 + 10 * pulse) * s); c.stroke(); c.globalAlpha = p.ask; }
-      font(c, 10); c.textAlign = "center"; c.textBaseline = "top"; c.fillStyle = ink(0.85);
-      if (!narrow) c.fillText("NEAR ACCOUNT", ax, yNear + 22);
-      c.globalAlpha = 1;
-    }
-
-    /* the request: a mint line from the account to NOW, then down to the signers */
-    const ask = p.ask;
-    const dot = (x: number, y: number, r = 3.6) => { c.fillStyle = MINT; c.strokeStyle = ink(0.9); circle(c, x, y, r); c.fill(); c.stroke(); };
-    const live = 1 - smooth((ph - T_FADE) / 0.4);
-    if (ask > 0.02) {
-      c.globalAlpha = ask * live; c.strokeStyle = MINT; c.lineWidth = 1.5;
-      const go = smooth(ph / 0.6), down = smooth((ph - 0.6) / 0.45), hx = lerp(ax - 18, now, go);
-      c.beginPath(); c.moveTo(ax - 18, yNear); c.lineTo(hx, yNear);
-      if (down > 0) c.lineTo(now, lerp(yNear, ySigners - 12, down));
-      c.stroke(); c.lineWidth = 1;
-      if (down < 1) dot(down > 0 ? now : hx, down > 0 ? lerp(yNear, ySigners - 12, down) : yNear);
-      c.globalAlpha = 1;
-    }
-
-    /* the MPC signers: eight nodes, each holding a share (an arc); five, drawn by lot each cycle, send theirs into the signature */
-    const step = narrow ? Math.min(24, (x1 - x0 - 24) / 8) : Math.max(24, Math.min(34, 0.036 * w));
-    const cx = narrow ? (x0 + x1) / 2 : now, sx = (i: number) => cx + (i - 3.5) * step;
-    const rank = (i: number) => { const r = hash(cycle, i + 3); return Array.from({ length: 8 }, (_, j) => hash(cycle, j + 3)).filter((v) => v < r).length; };
-    const segA = (i: number) => -Math.PI / 2 + (TAU / 5) * i, segLen = (TAU / 5) * 0.82, restA = (i: number) => -Math.PI / 2 + hash(i, 41) * TAU;
-    const nodeR = narrow ? 4 : 5, ringR = nodeR + 5;
-    let signed = 0;
-    if (!slim) {
-      c.globalAlpha = aMpc; c.strokeStyle = ink(0.16); c.strokeRect(x0 + 0.5, mpcTop + 0.5, x1 - x0 - 1, mpcH - 1);
-      c.strokeStyle = ink(0.22); line(c, sx(0) - step / 2, ySigners, sx(7) + step / 2, ySigners);
-      for (let i = 0; i < 8; i++) {
-        const r = rank(i), picked = r < 5 && ask > 0.02, at = T_SIGN + 0.3 * r;
-        const lit = picked ? smooth((ph - at) / 0.12) * live : 0;
-        if (picked && ph >= at + 0.35) signed++;
-        c.globalAlpha = aMpc; c.fillStyle = lit > 0.5 ? MINT : GROUND; c.strokeStyle = ink(0.9);
-        circle(c, sx(i), ySigners, nodeR); c.fill(); c.stroke();
-        const fly = picked ? smooth((ph - at) / 0.35) * live : 0;
-        if (fly < 0.98) {
-          c.strokeStyle = lit > 0.5 ? MINT : ink(0.55); c.lineWidth = 1.6;
-          c.beginPath(); c.arc(sx(i), ySigners, ringR, restA(i), restA(i) + 0.6 * segLen); c.stroke(); c.lineWidth = 1;
-        }
-        if (fly > 0.02) {
-          const x = lerp(sx(i), now, fly), y = lerp(ySigners, ySig, fly), rr = lerp(ringR, sigR, fly), a0 = lerp(restA(i), segA(r), fly), len = lerp(0.6 * segLen, segLen, fly);
-          c.globalAlpha = aMpc * (ph < T_FADE ? 1 : live); c.strokeStyle = MINT; c.lineWidth = 2;
-          c.beginPath(); c.arc(x, y, rr, a0, a0 + len); c.stroke(); c.lineWidth = 1;
-        }
-      }
-      // the signature: a dashed ring that fills mint with a check once five shares are in
-      const ok = smooth((ph - T_DONE) / 0.25) * live * (ask > 0.02 ? 1 : 0);
-      c.globalAlpha = aMpc; c.strokeStyle = ink(0.2); c.setLineDash([2, 3]); circle(c, now, ySig, sigR); c.stroke(); c.setLineDash([]);
-      if (ok > 0.01) {
-        c.globalAlpha = aMpc * ok; c.fillStyle = MINT; circle(c, now, ySig, sigR - 3); c.fill();
-        c.strokeStyle = GROUND; c.lineWidth = 1.6;
-        c.beginPath(); c.moveTo(now - 4, ySig + 0.5); c.lineTo(now - 1, ySig + 3.5); c.lineTo(now + 4.5, ySig - 3); c.stroke(); c.lineWidth = 1;
-      }
-      if (!narrow) {
-        const n = Math.min(5, signed);
-        c.globalAlpha = Math.max(0, aMpc * (ask * live * smooth((ph - T_SIGN + 0.1) / 0.2)));
-        font(c, 10); c.textAlign = "right"; c.textBaseline = "middle"; c.fillStyle = n >= 5 ? MINT_TEXT : ink(0.85);
-        c.fillText(`THRESHOLD SIGNATURE · ${n} OF 8`, sx(0) - step, ySig);
-      }
-      c.globalAlpha = 1;
-    }
-
-    /* the signature goes down to this cycle's chain */
-    const target = wrap(cycle), send = smooth((ph - T_SEND) / 0.5);
-    if (ask > 0.02 && send > 0 && send < 1) {
-      const y = lerp(ySig + sigR, rowY(firstChain + target), send);
-      c.globalAlpha = ask; c.strokeStyle = MINT; c.lineWidth = 1.5; line(c, now, ySig + sigR, now, y); c.lineWidth = 1;
-      dot(now, y); c.globalAlpha = 1;
-    }
-
-    /* the chains' blocks, each at its own pace; the block a signature lands in (and, once they land, many others) carries a mint mark */
-    const landAt = (n: number) => clock.req + CYCLE * n + T_SEND + 0.5;
-    CHAINS.forEach((ch, l) => {
-      const y = rowY(firstChain + l), every = ch.every, off = 0.37 * l, a = aChain(l);
-      const kLast = Math.floor((t - off) / every), kStart = Math.floor((t - span - off) / every) - 1;
-      const marks = new Path2D();
-      for (let k = kStart; k <= kLast; k++) {
-        const end = k * every + off, start = end - every;
-        const right = now - (t - end) * pxPerS - gap, left = now - (t - start) * pxPerS;
-        if (right < x0) continue;
-        const l0 = Math.max(left, x0), hh = laneH * smooth((t - end) / 0.25), fade = clamp01((left - x0) / 36 + 0.35);
-        const n = Math.floor((end - clock.req - T_SEND - 0.5) / CYCLE);
-        const ours = ask > 0.02 && wrap(n) === l && landAt(n) > start && landAt(n) <= end;
-        const native = p.land > 0.02 && hash(l + 60, k) < 0.4;
-        c.globalAlpha = fade * a; c.fillStyle = ours || native ? (paper ? "#fff" : "rgba(245,244,241,0.1)") : CELL;
-        c.fillRect(l0, y - hh / 2, right - l0, hh);
-        c.strokeStyle = ink(0.82); c.strokeRect(l0 + 0.5, y - hh / 2 + 0.5, right - l0 - 1, hh - 1);
-        const cnt = Math.min(2 * Math.floor((right - left - 6) / 5), Math.floor(hash(l + 20, k) * (every / BLOCK) * 4) + 2);
-        const per = Math.max(1, Math.floor((right - left - 6) / 5));
-        for (let e = 0; e < cnt; e++) { const xx = left + 3 + (e % per) * 5; if (xx > x0 + 1) marks.rect(xx, y - 3.3 + 5 * Math.floor(e / per), 1.6, 1.6); }
-        if (ours || native) { c.globalAlpha = fade * (ours ? Math.max(a, ask) : a * p.land); c.fillStyle = MINT; c.fillRect(right - 9, y - 3, 6, 6); }
-      }
-      c.globalAlpha = a; c.fillStyle = ink(0.62); c.fill(marks);
-      const formingC = (t - (kLast * every + off)) * pxPerS - gap;
-      if (formingC > 2) {
-        c.globalAlpha = 0.55 * a; c.strokeStyle = ink(0.45); c.setLineDash([1.5, 2.5]);
-        c.strokeRect(now - formingC + 0.5, y - laneH / 2 + 0.5, formingC - 1, laneH - 1); c.setLineDash([]);
-      }
-      // the signature waiting at NOW for the chain's next block, and its label once the transactions land natively
-      const last = cycle - (ph < T_SEND + 0.5 ? 1 : 0);
-      if (ask > 0.02 && wrap(last) === l && landAt(last) <= t && landAt(last) > kLast * every + off) { c.globalAlpha = ask; dot(now + 8, y, 3.2); }
-      if (!narrow && p.land > 0.02 && wrap(last) === l) {
-        c.globalAlpha = p.land * smooth((t - landAt(last)) / 0.35);
-        font(c, 10); c.textAlign = "left"; c.textBaseline = "middle"; c.fillStyle = MINT_TEXT; c.fillText("NATIVE TX · NO BRIDGE", now + 20, y);
-      }
-      c.globalAlpha = 1;
+    /* ── the lanes: a hairline each, short ticks drifting down it (its blocks), a tiny name under it ── */
+    c.font = `9px ${mono}`; if ("letterSpacing" in c) c.letterSpacing = "0.08em";
+    c.textAlign = "center"; c.textBaseline = "top";
+    LANES.forEach((ln, i) => {
+      const a = laneA(i);
+      if (a < 0.01) return;
+      const x = laneX(i);
+      c.globalAlpha = a; c.strokeStyle = ink(0.22); line(c, x, yTop, x, yBot);
+      const gap = 22, sp = 9 + 4 * i, off = (t * sp + 7 * i) % gap;
+      c.strokeStyle = ink(0.16); c.beginPath();
+      for (let y = yTop + off; y < yBot; y += gap) { c.moveTo(x - 3, y); c.lineTo(x + 3, y); }
+      c.stroke();
+      c.fillStyle = ink(0.4); c.fillText(ln.name, x, yBot + 8);
     });
-
-    /* the other networks (wide): thin blocks at their own paces, some lit once the signatures land */
-    if (!narrow) for (let i = 0; i < 6; i++) {
-      const y = otherY(i), every = 0.9 + 1.8 * hash(i, 77), off = hash(i, 78) * every, hh = Math.max(4, 0.22 * unit);
-      for (let k = Math.floor((t - span - off) / every) - 1; k <= Math.floor((t - off) / every); k++) {
-        const end = k * every + off, right = now - (t - end) * pxPerS - gap, left = now - (t - end + every) * pxPerS;
-        if (right < x0) continue;
-        const l0 = Math.max(left, x0);
-        c.globalAlpha = clamp01((left - x0) / 36 + 0.3) * aOther * 0.55; c.strokeStyle = ink(0.7);
-        c.strokeRect(l0 + 0.5, y - hh / 2 + 0.5, right - l0 - 1, hh - 1);
-        if (p.land > 0.02 && hash(i + 90, k) < 0.3) { c.globalAlpha = clamp01((left - x0) / 36 + 0.3) * p.land; c.fillStyle = MINT; c.fillRect(right - 6, y - 1.5, 3, 3); }
-      }
-    }
     c.globalAlpha = 1;
 
-    /* the bridge (lock and mint): a padlock on Ethereum, a dashed arc through BRIDGE, a wrapped copy on Solana; crossed out in the last step */
-    const bVis = clamp01(p.bridge), bA = Math.max(p.bridge, 0.25 * p.cross);
-    if (bA > 0.01) {
-      const bt = p.bridge > 0.02 ? (((t - clock.bridge) % CYCLE) + CYCLE) % CYCLE : 3.84;
-      const yA = rowY(firstChain + 1), yB = rowY(firstChain + 2), sz = Math.max(22, laneH + 10);
-      const xa = x0 + (now - x0) * (narrow ? 0.14 : 0.26), xb = x0 + (now - x0) * (narrow ? 0.86 : 0.7);
-      const mx = (xa + xb) / 2, my = (yA + yB) / 2;
-      const out = p.bridge > 0.02 ? 1 - smooth((bt - 4.4) / 0.4) : 1;
-      const lockIn = smooth(bt / 0.5), shut = smooth((bt - 0.5) / 0.5), travel = smooth((bt - 1) / 1.4), minted = smooth((bt - 2.4) / 0.5);
-      // the padlock
-      if (bVis > 0.02) { c.globalAlpha = bA * lockIn * bVis; c.fillStyle = GROUND; c.fillRect(xa - sz / 2 - 5, yA - sz / 2 - (narrow ? 12 : 22), sz + 10, sz + (narrow ? 17 : 27)); }
-      c.globalAlpha = bA * lockIn;
-      c.fillStyle = ink(0.92); c.fillRect(xa - sz / 2, yA - sz / 2, sz, sz);
-      c.fillStyle = GROUND; circle(c, xa, yA - 2, 3); c.fill(); c.fillRect(xa - 1.2, yA - 1, 2.4, 6);
-      c.strokeStyle = ink(0.92); c.lineWidth = 2;
-      c.beginPath(); c.arc(xa, yA - sz / 2 - 1 - 6 * (1 - shut), 6, Math.PI, 0); c.stroke(); c.lineWidth = 1;
-      if (!narrow) { font(c, 10); c.textAlign = "center"; c.textBaseline = "bottom"; c.fillStyle = ink(0.9 * shut * bVis); c.fillText("LOCK", xa, yA - sz / 2 - 20); }
-      // the token travelling over the bridge
-      c.globalAlpha = bA * out;
-      const bez = (u: number): [number, number] => {
-        const v = 1 - u, ax0 = xa + sz / 2 + 4, ax1 = xb - sz / 2 - 4;
-        return [v * v * v * ax0 + 3 * v * v * u * mx + 3 * v * u * u * mx + u * u * u * ax1, v * v * v * yA + 3 * v * v * u * yA + 3 * v * u * u * yB + u * u * u * yB];
-      };
-      if (travel > 0) {
-        c.strokeStyle = ink(0.95); c.lineWidth = 1.3; c.setLineDash([4, 3]); c.beginPath();
-        const n = Math.round(40 * travel);
-        for (let i = 0; i <= n; i++) { const [x, y] = bez(i / 40); if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+    /* ── 1 · lock and mint: the dot on the first lane hollows and is boxed in; a dashed arc crosses; a dashed dot appears on the second ── */
+    if (kv > 0.01) {
+      const bt = (((t - clock.bridge) % CYC_B) + CYC_B) % CYC_B;
+      const lock = smooth((bt - 0.3) / 0.6), cross = smooth((bt - 1.1) / 1.4), made = smooth((bt - 2.5) / 0.6), reset = smooth((bt - 4.7) / 0.5);
+      const xa = laneX(1), xb = laneX(2), held = lock * (1 - reset), span = xb - xa, arcH = Math.min(0.3 * span, 0.22 * h);
+      const arc = (u: number): [number, number] => [xa + span * u, yDot - 2.2 * r - arcH * 4 * u * (1 - u)];
+      c.globalAlpha = kv;
+      // the original: solid, then hollow in its box
+      c.fillStyle = GROUND; circle(c, xa, yDot, r); c.fill();
+      c.fillStyle = ink(0.9 * (1 - held)); c.fill();
+      c.strokeStyle = ink(lerp(0.9, 0.4, held)); c.stroke();
+      if (held > 0.01) { const s = lerp(4.2, 2.4, held) * r; c.globalAlpha = kv * held; c.strokeStyle = ink(0.45); c.strokeRect(xa - s / 2 + 0.5, yDot - s / 2 + 0.5, s - 1, s - 1); }
+      // the crossing
+      if (cross > 0) {
+        c.globalAlpha = kv * (1 - reset); c.strokeStyle = ink(0.5); c.setLineDash([3, 4]); c.beginPath();
+        for (let i = 0; i <= 48 * cross; i++) { const [x, y] = arc(i / 48); if (i) c.lineTo(x, y); else c.moveTo(x, y); }
         c.stroke(); c.setLineDash([]);
-        if (travel < 1) { const [x, y] = bez(travel); c.fillStyle = GROUND; c.strokeStyle = ink(0.95); circle(c, x, y, 4); c.fill(); c.stroke(); }
+        if (cross < 1) { const [x, y] = arc(cross); c.fillStyle = ink(0.9); circle(c, x, y, 2.2); c.fill(); }
       }
-      // the BRIDGE pill
-      font(c, 10);
-      const bw = c.measureText("BRIDGE").width + 20, bh = narrow ? 9 : 11;
-      c.globalAlpha = bA * smooth((bt - 0.9) / 0.3) * out;
-      c.fillStyle = GROUND; c.strokeStyle = ink(0.85); c.beginPath(); c.roundRect(mx - bw / 2, my - bh, bw, 2 * bh, bh); c.fill(); c.stroke();
-      c.fillStyle = ink(0.95); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("BRIDGE", mx, my + 0.5);
-      // the wrapped copy
-      if (bVis > 0.02) { c.globalAlpha = bA * minted * out * bVis; c.fillStyle = GROUND; c.fillRect(xb - sz / 2 - 5, yB - sz / 2 - 5, sz + 10, sz + 26); }
-      c.globalAlpha = bA * minted * out;
-      c.strokeStyle = ink(0.95); c.setLineDash([3, 2.5]);
-      c.strokeRect(xb - sz / 2 + 0.5, yB - sz / 2 + 0.5, sz - 1, sz - 1); c.strokeRect(xb - sz / 2 + 4.5, yB - sz / 2 + 4.5, sz - 9, sz - 9); c.setLineDash([]);
-      c.fillStyle = ink(0.9 * bVis); c.textAlign = "center"; c.textBaseline = "top"; c.fillText(narrow ? "COPY" : "COPY · WRAPPED", xb, yB + sz / 2 + 6);
-      // crossed out
-      if (p.cross > 0.02) {
-        c.globalAlpha = 0.45; c.strokeStyle = ink(0.95); c.lineWidth = 1.5;
-        const a1 = smooth(p.cross / 0.5), a2 = smooth((p.cross - 0.5) / 0.5), xl = mx - bw / 2 - 8, xr = mx + bw / 2 + 8;
-        line(c, xl, my + 13, lerp(xl, xr, a1), lerp(my + 13, my - 13, a1));
-        if (a2 > 0) line(c, xl, my - 13, lerp(xl, xr, a2), lerp(my - 13, my + 13, a2));
-        c.lineWidth = 1;
+      // the copy: a dashed dot drawn in on the second lane
+      const cv = made * (1 - reset);
+      if (cv > 0.01) {
+        c.globalAlpha = kv * Math.min(1, cv * 1.4); c.fillStyle = GROUND; circle(c, xb, yDot, r); c.fill();
+        c.strokeStyle = ink(0.9); c.setLineDash([2, 2.5]); c.beginPath(); c.arc(xb, yDot, r, -Math.PI / 2, -Math.PI / 2 + TAU * made); c.stroke(); c.setLineDash([]);
       }
       c.globalAlpha = 1;
     }
+
+    /* ── 2 and 3 · one green point reaches down every lane, and each lane's own dot lights where it is (nothing crosses between lanes);
+          at 3 the point is first made: shares on a ring, five of them, drawn by lot, close in and only together become it ── */
+    const since = t - clock.req, cyc = Math.floor(since / CYC_A), ph = since - CYC_A * cyc;
+    const live = 1 - smooth((ph - 4.6) / 0.5);
+    // the shares
+    const rank = (i: number) => { const v = hash(cyc, i + 3); return Array.from({ length: 8 }, (_, j) => hash(cyc, j + 3)).filter((x) => x < v).length; };
+    const formed = smooth((ph - 1.55) / 0.25);
+    if (km > 0.01) {
+      c.globalAlpha = km * ka * 0.5; c.strokeStyle = ink(0.16); c.setLineDash([2, 4]); circle(c, cx, yP, R); c.stroke(); c.setLineDash([]);
+      for (let i = 0; i < 8; i++) {
+        const a = -Math.PI / 2 + ((i + 0.5) / 8) * TAU, hx = cx + Math.cos(a) * R, hy = yP + Math.sin(a) * R;
+        const k = rank(i), picked = k < 5, mv = picked ? smooth((ph - 0.25 - 0.16 * k) / 0.6) : 0;
+        // its place on the ring: faint while it is away, whole again as the cycle ends
+        c.globalAlpha = km * ka * (picked ? Math.max(1 - 0.7 * mv, 1 - live) : 1);
+        c.fillStyle = GROUND; c.strokeStyle = ink(0.75); circle(c, hx, hy, 3); c.fill(); c.stroke();
+        if (picked && mv > 0.01 && live > 0.01) {
+          const near = 9, x = lerp(hx, cx + Math.cos(a) * near, mv), y = lerp(hy, yP + Math.sin(a) * near, mv), merge = smooth((ph - 1.55) / 0.3);
+          c.globalAlpha = km * ka * live * (1 - merge);
+          c.fillStyle = ink(0.85); circle(c, lerp(x, cx, merge), lerp(y, yP, merge), 3); c.fill();
+        }
+      }
+    }
+    // the point (always there at 2; at 3 only once the shares are in)
+    const pA = kaS * lerp(1, formed * live, km);
+    const pulse = clamp01((ph - lerp(0, 1.55, km)) / 0.8);
+    if (pA > 0.01) {
+      c.globalAlpha = pA; c.fillStyle = MINT; circle(c, cx, yP, lerp(5, 5 + 1.5 * (1 - formed), km)); c.fill();
+      if (pulse < 1) { c.globalAlpha = pA * (1 - pulse) * 0.8; c.strokeStyle = MINT; circle(c, cx, yP, 5 + 14 * pulse); c.stroke(); }
+    }
+    // the reach: down to the top of each lane, then down the lane to its dot
+    LANES.forEach((_, i) => {
+      const a = laneA(i);
+      if (a < 0.01 || kaS < 0.01) return;
+      const x = laneX(i), j = i === 3 ? 3 : i, s0 = lerp(0.35 + 0.4 * j, 1.8 + 0.35 * j, km);
+      const d1 = Math.hypot(x - cx, yTop - yP), d2 = yDot - r - 3 - yTop, L = d1 + d2;
+      const g = smooth((ph - s0) / 0.8) * L, lit = smooth((ph - s0 - 0.8) / 0.2) * live;
+      // the lane's own dot (solid, green once reached)
+      c.globalAlpha = a * kaS; c.fillStyle = GROUND; circle(c, x, yDot, r); c.fill();
+      c.fillStyle = lit > 0.5 ? MINT : ink(0.9); c.fill();
+      if (lit > 0.01) { const rp = clamp01((ph - s0 - 0.8) / 0.9); c.globalAlpha = a * kaS * live * (1 - rp); c.strokeStyle = MINT; circle(c, x, yDot, r + 3 + 10 * rp); c.stroke(); }
+      // the faint way, then the green drawn along it
+      c.globalAlpha = a * kaS * 0.6; c.strokeStyle = ink(0.12); line(c, cx, yP, x, yTop);
+      if (g > 0) {
+        c.globalAlpha = a * kaS * live; c.strokeStyle = MINT; c.lineWidth = 1.4; c.beginPath(); c.moveTo(cx, yP);
+        if (g <= d1) c.lineTo(lerp(cx, x, g / d1), lerp(yP, yTop, g / d1));
+        else { c.lineTo(x, yTop); c.lineTo(x, yTop + Math.min(d2, g - d1)); }
+        c.stroke(); c.lineWidth = 1;
+      }
+    });
     c.restore();
   };
 }
