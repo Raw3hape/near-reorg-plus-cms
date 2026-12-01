@@ -65,7 +65,9 @@ describe('messages: who may read them', () => {
 
   it('validates filters and changes', async () => {
     signIn(actor)
-    expect((await GET(request('messages?view=spam'), undefined)).status).toBe(400)
+    expect((await GET(request('messages?view=junk'), undefined)).status).toBe(400)
+    expect((await PATCH(request('messages/target', 'PATCH', { spam: 'yes' }), context())).status).toBe(400)
+    expect((await PATCH(request('messages/target', 'PATCH', { spamReason: 'links' }), context())).status).toBe(400)
     expect((await PATCH(request('messages/target', 'PATCH', {}), context())).status).toBe(400)
     expect((await PATCH(request('messages/target', 'PATCH', { read: 'yes' }), context())).status).toBe(400)
     expect((await PATCH(request('messages/target', 'PATCH', { message: 'rewritten' }), context())).status).toBe(400)
@@ -81,7 +83,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('messages: database', () => {
   let admin: SessionUser
   let ids: string[] = []
 
-  const make = async (name: string, data: { readAt?: Date; archivedAt?: Date; message?: string; createdAt?: Date } = {}) => {
+  const make = async (name: string, data: { readAt?: Date; archivedAt?: Date; message?: string; createdAt?: Date; spam?: boolean; spamReason?: string } = {}) => {
     const row = await db.contactMessage.create({ data: { name: `${prefix} ${name}`, email: `${name.toLowerCase()}@example.com`, topic: 'Press', message: data.message ?? `Hello from ${name}`, ...data }, select: { id: true } })
     ids.push(row.id)
     return row.id
@@ -89,7 +91,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('messages: database', () => {
   const list = async (query = '') => {
     const response = await GET(request(`messages?${query}`), undefined)
     expect(response.status).toBe(200)
-    return response.json() as Promise<{ messages: { id: string; name: string; readAt: string | null }[]; total: number; unread: number }>
+    return response.json() as Promise<{ messages: { id: string; name: string; readAt: string | null; spam: boolean; spamReason: string | null }[]; total: number; unread: number }>
   }
   const mine = (body: { messages: { name: string }[] }) => body.messages.filter((m) => m.name.startsWith(prefix)).map((m) => m.name.slice(prefix.length + 1))
 
@@ -163,7 +165,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('messages: database', () => {
     const bytes = new Uint8Array(await response.arrayBuffer())
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
     const csv = new TextDecoder().decode(bytes)
-    expect(csv.split('\r\n')[0]).toBe('"Received (UTC)","Name","Email","Topic","Message","Read","Archived"')
+    expect(csv.split('\r\n')[0]).toBe('"Received (UTC)","Name","Email","Topic","Message","Read","Archived","Spam"')
     expect(csv).toContain('"Line one\nLine two, ""quoted"""')
     expect(csv).toContain(`"'=HYPERLINK(""http://evil.example"",""click"")"`)
     expect(csv).not.toContain(`${prefix} Archived`)
@@ -176,6 +178,53 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('messages: database', () => {
     expect(said).not.toContain(prefix)
     expect(said).not.toContain('example.com')
     expect(said).not.toContain('HYPERLINK')
+  })
+
+  it('keeps spam in its own view, out of Inbox, Unread, Archived and the unread count', async () => {
+    const before = (await list()).unread
+    await make('Real')
+    await make('Junk', { spam: true, spamReason: 'honeypot,links' })
+    await make('OldJunk', { spam: true, spamReason: 'burst', archivedAt: new Date() })
+    const q = `q=${encodeURIComponent(prefix)}`
+    expect(mine(await list(q))).toEqual(['Real'])
+    expect(mine(await list(`view=unread&${q}`))).toEqual(['Real'])
+    expect(mine(await list(`view=archived&${q}`))).toEqual([])
+    const spam = await list(`view=spam&${q}`)
+    expect(mine(spam).sort()).toEqual(['Junk', 'OldJunk'])
+    expect(spam.messages.find((m) => m.name.endsWith('Junk') && !m.name.endsWith('OldJunk'))).toMatchObject({ spam: true, spamReason: 'honeypot,links' })
+    expect((await list()).unread).toBe(before + 1)
+  })
+
+  it('marks as spam and not spam, audited like archiving, without the message or address', async () => {
+    const id = await make('Flip', { message: 'secret flip text' })
+    let response = await PATCH(request(`messages/${id}`, 'PATCH', { spam: true }), context(id))
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ spam: true, spamReason: 'manual' })
+    expect(mine(await list(`view=spam&q=${encodeURIComponent(prefix)}`))).toEqual(['Flip'])
+    // the same again changes nothing and logs nothing
+    await PATCH(request(`messages/${id}`, 'PATCH', { spam: true }), context(id))
+    response = await PATCH(request(`messages/${id}`, 'PATCH', { spam: false }), context(id))
+    expect(await response.json()).toMatchObject({ spam: false, spamReason: null })
+    expect(mine(await list(`q=${encodeURIComponent(prefix)}`))).toEqual(['Flip'])
+
+    const logs = await db.auditLog.findMany({ where: { userId: admin.id }, orderBy: { createdAt: 'asc' } })
+    expect(logs.map((l) => [l.action, l.entityType, l.entityId, l.entityTitle])).toEqual([['MESSAGE_SPAM', 'MESSAGE', id, 'Press'], ['MESSAGE_NOT_SPAM', 'MESSAGE', id, 'Press']])
+    expect(JSON.stringify(logs)).not.toMatch(/secret flip text|flip@example\.com/)
+  })
+
+  it('exports the spam view, with the reason', async () => {
+    await make('Real')
+    await make('Junk', { spam: true, spamReason: 'links' })
+    const response = await EXPORT(request('messages/export', 'POST', { view: 'spam', q: prefix }), undefined)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-disposition')).toMatch(/filename="contact-messages-spam-/)
+    expect(response.headers.get('x-export-count')).toBe('1')
+    const csv = await response.text()
+    expect(csv).toContain(`${prefix} Junk`)
+    expect(csv).toContain('"yes (links)"')
+    expect(csv).not.toContain(`${prefix} Real`)
+    const logs = await db.auditLog.findMany({ where: { userId: admin.id, action: 'MESSAGE_EXPORT' } })
+    expect(logs[0].diff).toEqual({ view: 'spam', searched: true, count: 1, total: 1 })
   })
 
   it('cuts a big export to the newest rows and says so', async () => {

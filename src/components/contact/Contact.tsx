@@ -7,9 +7,12 @@
 //     about, form, social links.
 //   - the form: name, email, topic, message. Checked here first and again by the server, with the same rules (lib/contact/form.ts); errors inline under
 //     each field, focus to the first. Sent to /api/contact (app/(site)/api/contact/route.ts), which saves it in the database (ContactMessage).
-//     While it is sending the button stays focusable (aria-disabled, aria-busy); a failure (too many messages, no connection) shows under the button on
-//     a line that is always reserved, and keeps the fields. Success in place, over the fields (no layout shift). ?topic= presets the topic.
-//     A honeypot field (ct_extra) sits off screen: people never see it; a bot that fills it gets the same answer and nothing is saved.
+//     While it is sending the button stays focusable (aria-disabled, aria-busy). The server never limits people (no 429); if it fails (5xx),
+//     times out (408) or the connection does, it tries once more after a second, then keeps the fields and offers the same message by email instead (a mailto:
+//     with the topic and the text), under the button on a line that is always reserved. Success in place, over the fields (no layout shift).
+//     ?topic= presets the topic. A honeypot field (ct_extra) sits off screen: people never see it; what a bot sends with it is kept as spam.
+//     A page token (ct_token, GET /api/contact/token on mount, refreshed first if older than 90 minutes) tells the server a person loaded the
+//     page; without one the message is still saved (as spam), so a failed token request never blocks a send.
 //   - the social links: real, public accounts only; small line marks drawn here (not the brands' logos), each opens another site.
 // Motion: Blog J's (v3/blog/j/motion.ts): the heading rises word by word, blocks ([data-in]) fade and rise as they come in.
 // Reduced motion: no data-motion on the root, every block is simply there.
@@ -20,7 +23,7 @@ import { V3Header } from "@/components/v3/header/Header";
 import { V3Footer } from "@/components/v3/footer/Footer";
 import { Ext } from "@/components/v3/blog/parts";
 import { Button, TextLink } from "@/components/ui";
-import { LIMITS, TOPICS, checkContact, type Errors, type Field, type Topic } from "@/lib/contact/form";
+import { LIMITS, TOKEN_REFRESH_MS, TOPICS, checkContact, retryable, type Errors, type Field, type Topic } from "@/lib/contact/form";
 import { mount } from "@/components/v3/blog/j/motion";
 import "@/components/v3/buttons.css";
 import "@/components/v3/blog/blog.css";
@@ -47,7 +50,13 @@ const SOCIAL: { label: string; href: string; mark: ReactNode }[] = [
 /* ── the form's checks: checkContact in lib/contact/form.ts (the server runs the same) ── */
 const MAX = LIMITS.message;
 const ORDER: Field[] = ["name", "email", "message"];
-const FAILED = "Message not sent. Try again later.";
+// [[TBD: contact address]]: no public contact address is on the site yet; replace with the real one (e.g. a hello@ inbox) before launch.
+const CONTACT_EMAIL = "[[TBD: contact address]]";
+const FAILED = "Couldn’t send right now. Email it to us instead.";
+const RETRY_AFTER = 1000;
+/** the message as an email: subject "Contact: <topic>", the body their text */
+const mailHref = (topic: Topic, message: string) =>
+  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Contact: ${topic}`)}&body=${encodeURIComponent(message.trim())}`;
 
 const ErrIcon = () => (
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 4.5v4.5M8 11v.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
@@ -70,8 +79,9 @@ export function ContactBand() {
   const [said, setSaid] = useState("");
   const [sent, setSent] = useState<{ name: string; email: string; topic: Topic } | null>(null);
   const [sending, setSending] = useState(false);
-  const [failed, setFailed] = useState("");
+  const [failed, setFailed] = useState<string | null>(null); // the mailto: of the message that could not be sent
   const sendingRef = useRef(false);
+  const tokenRef = useRef<{ token: string; at: number } | null>(null);
   const refs: Record<Field, { current: HTMLInputElement | HTMLTextAreaElement | null }> = { name: nameRef, email: emailRef, message: msgRef };
 
   // ?topic=press (a link from elsewhere can preset it): read once after hydration
@@ -83,6 +93,17 @@ export function ContactBand() {
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
   useEffect(() => { if (sent) doneRef.current?.focus({ preventScroll: true }); }, [sent]);
+
+  // the page token: one on mount, a fresh one (keeping this page's start, ?prev=) when it is old; a failure just leaves it out
+  const fetchToken = async () => {
+    const prev = tokenRef.current?.token;
+    try {
+      const res = await fetch(`/api/contact/token${prev ? `?prev=${encodeURIComponent(prev)}` : ""}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+      const body = res.ok ? ((await res.json()) as { token?: unknown }) : null;
+      if (typeof body?.token === "string") tokenRef.current = { token: body.token, at: Date.now() };
+    } catch { /* sent without it: saved all the same */ }
+  };
+  useEffect(() => { void fetchToken(); }, []);
 
   const clear = (f: Field) => { if (errors[f]) setErrors((e) => ({ ...e, [f]: undefined })); };
   // the live region speaks only when its text changes: empty it, then set it on the next frame, so the same message is read again
@@ -100,32 +121,34 @@ export function ContactBand() {
     if (sendingRef.current) return; // a double click, or Enter while it is sending
     // .value, not FormData: a form submission would turn the message's \n into \r\n and change its length
     const v = { name: nameRef.current?.value ?? "", email: emailRef.current?.value ?? "", message: msgRef.current?.value ?? "" };
-    setFailed("");
+    setFailed(null);
     if (showErrors(checkContact(v))) return;
     sendingRef.current = true; setSending(true);
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...v, topic, ct_extra: trapRef.current?.value ?? "" }),
-        signal: AbortSignal.timeout(15000),
-      });
-      if (res.ok) {
+      if (!tokenRef.current || Date.now() - tokenRef.current.at > TOKEN_REFRESH_MS) await fetchToken();
+      const body = JSON.stringify({ ...v, topic, ct_extra: trapRef.current?.value ?? "", ct_token: tokenRef.current?.token ?? "" });
+      const post = () => fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(15000) });
+      // a server error or overload, a slow body (408), no connection or no answer in 15 s: once more after a second (the server drops a
+      // copy it already saved)
+      let res = await post().catch(() => null);
+      if (retryable(res?.status ?? null)) {
+        await new Promise((ok) => setTimeout(ok, RETRY_AFTER));
+        res = await post().catch(() => null);
+      }
+      if (res?.ok) {
         setSaid("");
         setSent({ name: v.name.trim(), email: v.email.trim(), topic });
         return;
       }
-      const body = res.status === 400 ? ((await res.json().catch(() => null)) as { errors?: Errors } | null) : null;
-      if (body?.errors && showErrors(body.errors)) return;
-      setFailed(FAILED); announce(FAILED);
-    } catch {
-      setFailed(FAILED); announce(FAILED); // no connection, or no answer in 15 s
+      const errs = res?.status === 400 ? ((await res.json().catch(() => null)) as { errors?: Errors } | null) : null;
+      if (errs?.errors && showErrors(errs.errors)) return;
+      setFailed(mailHref(topic, v.message)); announce(FAILED);
     } finally {
       sendingRef.current = false; setSending(false);
     }
   };
   const again = () => {
-    formRef.current?.reset(); setCount(0); setErrors({}); setSent(null); setTopic("General"); setFailed(""); setSaid("");
+    formRef.current?.reset(); setCount(0); setErrors({}); setSent(null); setTopic("General"); setFailed(null); setSaid("");
     requestAnimationFrame(() => nameRef.current?.focus());
   };
   const inv = (f: Field) => (errors[f] ? " is-invalid" : "");
@@ -198,7 +221,9 @@ export function ContactBand() {
                 <div className="ct-send">
                   <Button type="submit" aria-disabled={sending || undefined} aria-busy={sending || undefined}>Send message</Button>
                   <p className="bj-fine ct-fine">We use these details only to reply. See our <a href="https://www.near.org/privacy-policy">Privacy Policy</a>.</p>
-                  <p className="bj-err ct-err ct-send__err">{failed && <><ErrIcon /><span>{failed}</span></>}</p>
+                  <p className="bj-err ct-err ct-send__err">
+                    {failed && <><ErrIcon /><span>Couldn’t send right now — <a className="ct-send__mail" href={failed}>email it to us instead</a></span></>}
+                  </p>
                 </div>
               </div>
               <div role="status" className="ct-done-wrap">

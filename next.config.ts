@@ -8,11 +8,23 @@ const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
   // A confidential work in progress: until launch every response asks search engines not to index it (with app/robots.ts and the site layout's meta
   // robots). At launch (SITE_INDEXABLE=true, src/lib/site.ts) only the explorations, the CMS and the API keep the header (src/lib/site.ts NEVER_INDEXED).
+  // Security headers for the site's routes; /admin and /api/admin get theirs from src/proxy.ts, which stays the only source there. No
+  // Content-Security-Policy (embeds: YouTube, Luma, the films). X-Frame-Options only stops other sites framing ours.
   async headers() {
+    const security = {
+      source: "/:path((?!admin(?:/|$)|api/admin(?:/|$)).*)",
+      headers: [
+        { key: "Strict-Transport-Security", value: "max-age=31536000" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      ],
+    };
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
-    if (process.env.SITE_INDEXABLE !== "true") return [{ source: "/:path*", headers: noindex }];
-    return ["/admin/:path*", "/api/:path*", "/cms/:path*", "/extra", "/extra/:path*", "/index", "/home-v:n", "/post-:v(a|b|c|d|v)", "/blog-index-:v", "/analytics-:v", "/community-:v", "/history-:v", "/economics-:v", "/solutions-:v", "/research-:v", "/brand-:v", "/foundation-:v"]
-      .map((source) => ({ source, headers: noindex }));
+    if (process.env.SITE_INDEXABLE !== "true") return [security, { source: "/:path*", headers: noindex }];
+    return [security, ...["/admin/:path*", "/api/:path*", "/cms/:path*", "/extra", "/extra/:path*", "/index", "/home-v:n", "/post-:v(a|b|c|d|v)", "/blog-index-:v", "/analytics-:v", "/community-:v", "/history-:v", "/economics-:v", "/solutions-:v", "/research-:v", "/brand-:v", "/foundation-:v"]
+      .map((source) => ({ source, headers: noindex }))];
   },
   // Old addresses of pages that moved: Foundation E is the Foundation page now (/near-foundation; versions A–D and F were removed), the blog's directions A–L were removed (J is /blog), and so were homes v1–v6 (v7 is "/") and the first Analytics C; History was /about (A and B are /history-a, -b). Since Nov 19, 2026 the menu's Analytics, Economics, History, Community, Solutions and Research are the X versions at the plain addresses (/<page>-x leads there); the versions they replaced are back at their letters (Analytics C /analytics-c, Economics A /economics-a, History C /history-c, Community B /community-b)
   async redirects() {

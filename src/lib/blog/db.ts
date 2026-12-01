@@ -4,7 +4,7 @@ import { PrismaClient } from "@/generated/prisma/client";
 
 // The site's own client for the CMS database (it never imports src/cms; see src/cms/README.md, "The boundary with the site").
 // One per process; `next dev` reloads modules, so it is kept on globalThis there. A small pool: the blog only reads, and its reads are cached
-// (posts.ts); the only writes are the contact form's (lib/contact/store.ts: ContactMessage, and RateLimit rows named contact:*).
+// (posts.ts); the only writes are the contact form's (lib/contact/store.ts: ContactMessage, and deleting expired RateLimit rows).
 const globalForBlog = globalThis as unknown as { blogPrisma?: PrismaClient };
 
 function createClient() {

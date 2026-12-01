@@ -53,3 +53,12 @@ export function cleanContact(raw: unknown): { ok: true; value: ContactInput } | 
   if (Object.keys(errors).length) return { ok: false, errors };
   return { ok: true, value: { ...value, topic: hit! } };
 }
+
+/** the form asks for a fresh page token (GET /api/contact/token) before sending when its own is older than this: they last 2 hours */
+export const TOKEN_REFRESH_MS = 90 * 60_000;
+
+/**
+ * Whether a send is worth one more try (a second later) before offering email: no answer at all (null: no connection, or none in 15 s),
+ * the body too slow to arrive (408), or a server error or overload (5xx). Field errors (400) and the rest are not.
+ */
+export const retryable = (status: number | null) => status === null || status === 408 || status >= 500;

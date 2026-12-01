@@ -61,8 +61,11 @@
 /* the send row */
 .ct-send { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: var(--ct-pad); }
 .ct .ct-fine { margin-top: 0; max-width: 26em; }
-/* a failed send (too many messages, no connection): its own line under the button, always reserved like the fields' errors, so nothing moves */
+/* a failed send (the server or the connection, after one retry): its own line under the button, always reserved like the fields' errors, so
+   nothing moves; it offers the message by email */
 .ct .ct-send__err, .ct .ct-send__err:empty { width: 100%; min-height: 1.5em; margin-top: -6px; }
+.ct-send__mail { color: var(--ink); text-decoration: underline; text-decoration-thickness: var(--hair); text-underline-offset: 3px; }
+.ct-send__mail:hover { color: var(--emerald-deep); }
 /* the honeypot: off screen, not a cell of the grid (absolute inside .ct-slot) */
 .ct-trap { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; }
 
@@ -113,4 +116,6 @@
   .ct-panel { --ct-pad: 20px; }
   .ct-fields { grid-template-columns: minmax(0, 1fr); }
   .ct-send { flex-direction: column; align-items: flex-start; }
+  /* the failed-send line wraps to two here (it offers the email): both reserved */
+  .ct .ct-send__err, .ct .ct-send__err:empty { min-height: 2.6em; }
 }

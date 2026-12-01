@@ -386,9 +386,12 @@ model ContactMessage {
   email      String
   topic      String // one of src/lib/contact/form.ts TOPICS
   message    String
-  readAt     DateTime? // for the CMS view (later)
-  archivedAt DateTime? // for the CMS view (later)
+  readAt     DateTime?
+  archivedAt DateTime?
+  spam       Boolean   @default(false) // saved anyway, sorted into the CMS's Spam view (src/lib/contact/store.ts)
+  spamReason String? // short codes, comma separated (src/lib/contact/spam.ts SPAM_REASONS)
   createdAt  DateTime  @default(now())
 
   @@index([archivedAt, createdAt])
+  @@index([spam, archivedAt, createdAt])
 }
