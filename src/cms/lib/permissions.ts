@@ -16,13 +16,15 @@ export const PERMISSIONS = [
   'audit:read',
   'lock:override',
   'apitoken:manage',
+  // Contact form messages (Messages): personal data, so ADMIN only, never a PUBLISHER, an API token or Claude (not in TOKEN_CAP).
+  'message:manage',
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
 
 // Two roles. PUBLISHER runs the blog: writes, publishes and deletes posts, uploads and describes
 // media, manages categories and tags, and may create API tokens for Claude. ADMIN has everything,
-// plus people, the audit log, deleting media and taking over another editor's lock.
+// plus people, the audit log, deleting media, taking over another editor's lock and the contact form's messages.
 const PUBLISHER: Permission[] = [
   'admin:access',
   'content:read',

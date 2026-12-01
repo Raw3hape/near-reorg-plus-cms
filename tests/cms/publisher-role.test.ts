@@ -30,7 +30,7 @@ describe('PUBLISHER permissions', () => {
   it('has exactly the blog-focused set', () => {
     expect(PERMISSIONS.filter((p) => can('PUBLISHER', p))).toEqual(PUBLISHER)
   })
-  it.each(['media:delete', 'user:manage', 'audit:read', 'lock:override'] as const)('lacks %s', (permission) => {
+  it.each(['media:delete', 'user:manage', 'audit:read', 'lock:override', 'message:manage'] as const)('lacks %s', (permission) => {
     expect(can('PUBLISHER', permission)).toBe(false)
   })
   it('ADMIN has everything PUBLISHER has', () => {

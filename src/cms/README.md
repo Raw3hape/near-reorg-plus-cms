@@ -26,12 +26,12 @@ A future public blog reads posts straight from the database with `src/generated/
 - `body` is sanitized HTML. Title fallbacks for sharing: `metaTitle` → `title`; description: `metaDescription` → `excerpt`; image: `metaImage` → `featuredImage`.
 - Cached reads should use the tags `cms:posts`, `cms:post:<slug>` and `cms:categories`; the CMS expires them on every write (`src/cms/lib/cache-tags.ts`).
 
-The site writes in one place only: the contact form (`POST /api/contact`, `src/lib/contact`) saves `ContactMessage` rows and counts its rate limit in `RateLimit` rows named `contact:*`. No IP is stored (the rate-limit key is a keyed hash). The CMS has no screen for these messages yet; when it does, they are ADMIN only and never reachable through API tokens or Claude.
+The site writes in one place only: the contact form (`POST /api/contact`, `src/lib/contact`) saves `ContactMessage` rows and counts its rate limit in `RateLimit` rows named `contact:*`. No IP is stored (the rate-limit key is a keyed hash). The CMS reads them under **Messages** (below).
 
 ## Roles
 
 - **Publisher**: write, schedule, publish and delete posts; upload and describe media; categories and tags; their own API tokens.
-- **Admin**: everything, plus people, deleting media and taking over another editor's lock.
+- **Admin**: everything, plus people, deleting media, taking over another editor's lock and the contact form's messages.
 
 Permissions live in one place, `src/cms/lib/permissions.ts`. API tokens are capped further (`TOKEN_CAP`): no deletes, no people, no lock takeover, and a published post keeps its URL and visibility.
 
@@ -69,6 +69,13 @@ Besides the text, a post can carry the parts the public layouts draw:
 - **Videos, in parts** (`src/cms/lib/chunked-upload.ts`, `/api/admin/media/uploads`): MP4, WebM and MOV up to 100 MB go up in 6 MiB parts, one request each, so no body passes the proxy's limit and no request nears Railway's 5 minutes for a body. With a bucket the parts are an S3 multipart upload: nothing exists in the bucket until it is complete, and part 1 is checked by its bytes before it is stored. A failed part is sent again on its own; cancelling or leaving the page aborts the upload, and uploads left unfinished for a day are aborted in the background. Signed-in people only: Claude uploads images only. No change outside the repo (no CORS, no new variables).
 - **Video posters and length** (`Media.posterUrl`, `Media.duration`): while a video goes up, the browser reads its size and length and takes a frame about a second in (`src/cms/components/media/video-poster.ts`); after complete the frame is sent to `PUT /api/admin/media/uploads/poster`, re-encoded to WebP like an imported image, and stored as an image of the library (`<name> poster.webp`). Tiles show the poster and the length; a video without one (uploaded before, or one the browser could not decode) shows a frame of itself, loaded once its tile is on screen. The detail panel can choose or remove a poster; deleting the image removes it from the video. Choosing a video for a post without a cover makes its poster the cover.
 - Video keys are random (`cms/<32 hex>.<ext>`): the hash of a file sent in parts is not known up front, so the same video uploaded twice is stored twice.
+
+## Messages
+
+What people send from the site's contact form (`/contact`), at `/admin/messages` (`src/cms/lib/messages.ts`, `src/cms/components/messages`).
+- **Admins only** (permission `message:manage`): Publishers do not see it, and API tokens and Claude cannot reach it in any way (the routes take a session only, and the permission is outside `TOKEN_CAP`). The messages are personal data.
+- Views: Inbox (not archived), Unread and Archived; search on name, email and text. Opening a message shows it as plain text and marks it read; from there, Reply by email, Mark as unread, Archive / Move to inbox, and Delete (permanent, after a confirmation).
+- Archiving, moving back and deleting are in the audit log (`MESSAGE_*`), with the topic but never the text or the address. Reading is not logged.
 
 ## Claude
 
