@@ -11,6 +11,7 @@ import { scrub, type Mount, type MotionCtx } from "@/lib/motion/scroll";
 import { mount as gridMount } from "../../v3/proof-deeper/motion";
 import { buildTimeline, mountDraw, whileNear, along, tr, f, clamp01, seg, easeOut } from "../../community/b/kit";
 import { ROAD } from "./HeroRoad";
+import { HERO_FOLLOWS_POINTER } from "@/lib/motion/pointer";
 
 const $$ = <T extends Element>(el: ParentNode, s: string) => [...el.querySelectorAll<T>(s)];
 
@@ -36,7 +37,7 @@ function mountHero(root: HTMLElement, { gsap, reduced }: MotionCtx) {
   const RUN = 11, REST = 2.4;
   let mx = 0, my = 0, cx = 0, cy = 0;
   const onMove = (e: PointerEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
-  addEventListener("pointermove", onMove, { passive: true });
+  if (HERO_FOLLOWS_POINTER) { addEventListener("pointermove", onMove, { passive: true }); }
   const off = whileNear(gsap, hero, (t) => {
     cx += (mx - cx) * 0.05; cy += (my - cy) * 0.05;
     cam.style.transform = `translate3d(${f(cx * -14)}px, ${f(cy * -8)}px, 0)`;

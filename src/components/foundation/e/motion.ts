@@ -10,6 +10,7 @@ import { mount as gridMount } from "../../v3/proof-deeper/motion";
 import { mountGlass, mountReveals } from "../b/motion";
 import { mountOperateE } from "./operate-motion";
 import { LANES, PILLARS, pFaces } from "../c/hero-geo";
+import { HERO_FOLLOWS_POINTER } from "@/lib/motion/pointer";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
@@ -94,7 +95,7 @@ function mountHero(root: HTMLElement, { reduced, gsap, ScrollTrigger }: MotionCt
   // alive while the hero or the pillars (where the drawing settles) are on screen
   ScrollTrigger.create({ trigger: hero, start: "top bottom", endTrigger: root.querySelector(".ff-pillars") ?? hero, end: "bottom top", onToggle: (s) => { alive = s.isActive; } });
   const onMove = (e: PointerEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
-  addEventListener("pointermove", onMove, { passive: true });
+  if (HERO_FOLLOWS_POINTER) { addEventListener("pointermove", onMove, { passive: true }); }
   measure();
 
   const tick = (_t: number, dt: number) => {

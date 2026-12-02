@@ -123,7 +123,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
   return (
     <div className="bl be">
       <header className="be-head">
-        <h1 className="be-h1">The NEAR <span className="accent">blog</span></h1>
+        <h1 className="be-h1"><span className="accent">News</span> from NEAR</h1>
         <p className="be-aside">Customer stories from teams building with NEAR, reads on the agent economy and talks from Inside NEAR.</p>
       </header>
 

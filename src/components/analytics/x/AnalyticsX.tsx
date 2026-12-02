@@ -12,7 +12,7 @@
 import { useRef, useState } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button } from "@/components/ui";
-import { HERO, STATS, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL, SAMPLE_NOTE } from "../content";
+import { HERO, STATS, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL } from "../content";
 import { HeroPlinth } from "./HeroPlinth";
 import { ToolsHub } from "./ToolsHub";
 import { Arrow, Count, Delta, Ext, Words } from "./parts";
@@ -93,7 +93,6 @@ export function AnalyticsX() {
             </li>
           ))}
         </ul>
-        <div className="l-row anx-foot" data-row=""><p className="l-cell anx-note">{SAMPLE_NOTE}</p></div>
       </section>
 
       {/* ───────────── 3 · revenue | network status: two ruled cells */}
@@ -163,7 +162,7 @@ export function AnalyticsX() {
           <div className="l-cell"><h3 className="anx-svrn__h" data-rv="">{SVRN.h}</h3></div>
           <div className="l-cell anx-svrn__txt">
             <p className="anx-svrn__sub" data-rv="">{SVRN.sub}</p>
-            <p className="anx-svrn__cta" data-rv=""><Button href={SVRN.href} icon="ext" aria-label={`${SVRN.cta} about ${SVRN.h}`}>{SVRN.cta}</Button><span className="anx-svrn__d">{host(SVRN.href)}</span></p>
+            <p className="anx-svrn__cta" data-rv=""><Button href={SVRN.href} icon="ext" aria-label={`${SVRN.cta} about ${SVRN.h}`}>{SVRN.cta}</Button></p>
           </div>
         </div>
         <div className="l-row anx-etp-head" data-row="">
@@ -180,7 +179,7 @@ export function AnalyticsX() {
             </li>
           ))}
         </ul>
-        <div className="l-row anx-foot anx-ruled" data-row=""><p className="l-cell anx-legal">{LEGAL} {SAMPLE_NOTE}</p></div>
+        <div className="l-row anx-foot anx-ruled" data-row=""><p className="l-cell anx-legal">{LEGAL}</p></div>
       </section>
     </div>
   );

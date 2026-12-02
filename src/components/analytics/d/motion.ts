@@ -12,6 +12,7 @@ import { mount as gridMount } from "../../v3/proof-deeper/motion";
 import { buildTimeline, mountCount, mountDraw, whileNear, tr, f, P } from "./kit";
 import { COLS, LANES, colFaces, topAt, trend } from "./HeroPlinth";
 import { FLOW_A, FLOW_B, FLOW_N, toVault, alongW, SPOKES } from "./Scenes";
+import { HERO_FOLLOWS_POINTER } from "@/lib/motion/pointer";
 
 const $$ = <T extends Element>(el: ParentNode, s: string) => [...el.querySelectorAll<T>(s)];
 const env = (u: number) => Math.min(1, u * 7, (1 - u) * 7);
@@ -66,7 +67,7 @@ function mountHero(root: HTMLElement, { gsap, reduced }: MotionCtx) {
 
   let mx = 0, my = 0, cx = 0, cy = 0;
   const onMove = (e: PointerEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
-  addEventListener("pointermove", onMove, { passive: true });
+  if (HERO_FOLLOWS_POINTER) { addEventListener("pointermove", onMove, { passive: true }); }
   const off = whileNear(gsap, hero, (t) => {
     time = t;
     cx += (mx - cx) * 0.05; cy += (my - cy) * 0.05;

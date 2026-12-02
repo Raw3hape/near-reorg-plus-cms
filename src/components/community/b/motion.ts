@@ -13,6 +13,7 @@ import { ARCS, PEOPLE } from "./HeroCrews";
 import { cone } from "./EventStage";
 import { MEN, placeAt } from "./LegionFormation";
 import { collect, geo, paint } from "./WaysScene";
+import { HERO_FOLLOWS_POINTER } from "@/lib/motion/pointer";
 
 const $$ = <T extends Element>(el: ParentNode, s: string) => [...el.querySelectorAll<T>(s)];
 const env = (u: number) => Math.min(1, u * 8, (1 - u) * 8);
@@ -36,7 +37,7 @@ function mountHero(root: HTMLElement, { gsap, reduced }: MotionCtx) {
   const sigs = $$<SVGCircleElement>(svg, ".hc-sigs circle"), arcs = svg.querySelector<SVGGElement>(".hc-arcs");
   let mx = 0, my = 0, cx = 0, cy = 0;
   const onMove = (e: PointerEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
-  addEventListener("pointermove", onMove, { passive: true });
+  if (HERO_FOLLOWS_POINTER) { addEventListener("pointermove", onMove, { passive: true }); }
   const off = whileNear(gsap, hero, (t) => {
     cx += (mx - cx) * 0.05; cy += (my - cy) * 0.05;
     cam.style.transform = `translate3d(${f(cx * -16)}px, ${f(cy * -10)}px, 0) rotate(${f(cx * -0.7)}deg)`;

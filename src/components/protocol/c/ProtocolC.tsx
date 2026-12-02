@@ -249,7 +249,7 @@ export function ProtocolC() {
         <div className="l-row l-head pc-head" data-row="">
           <div className="l-cell l-head__cell">
             <div>
-              <h2 id="pc-gd-t" className="l-h2 pc-h2" data-split=""><Acc h={DEEPER.h} a="deeper" /></h2>
+              <h2 id="pc-gd-t" className="l-h2 pc-h2" data-split=""><Acc h={DEEPER.h} a="News" /></h2>
               <p className="pc-sub pc-head__sub" data-rv="">{DEEPER.sub}</p>
             </div>
           </div>

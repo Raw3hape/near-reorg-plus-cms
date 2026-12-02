@@ -11,7 +11,7 @@ export const HERO = {
   accent: "building",
   sub: "NEAR started as an AI company. Ten years later it is an integrated stack for the agent economy: a protocol, an intents network, AI and near.com. This is how it got here, from 2017 to now.",
   primary: { label: "See the roadmap", href: "https://roadmap.near.org/" },
-  secondary: { label: "Read the papers", href: "/blog" },
+  secondary: { label: "Read the papers", href: "/research" },
 };
 
 /** Where NEAR came from (Anthem Video beats, "Where NEAR came from") */

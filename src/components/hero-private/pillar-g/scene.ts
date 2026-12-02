@@ -21,6 +21,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { A, COLLAR, DOTS, GUIDES, PANES, SAT_Y, SATS, TUBE, YC, buildCollar, buildColumn, buildCore, buildFrame, buildPane, buildSat, fromDrawing, plugGeo, type Piece } from "./pillar";
 import { glowTexture, library, post, uniforms } from "./fx";
 import { type Glyph, data } from "./glass";
+import { HERO_FOLLOWS_POINTER } from "@/lib/motion/pointer";
 
 export type PillarScene = { setProgress(p: number): void; dispose(): void };
 export type Els = { hp: HTMLElement; art: HTMLElement; wrap: HTMLElement };
@@ -370,7 +371,7 @@ export function mount(canvas: HTMLCanvasElement, els: Els, opts: { reduced: bool
   };
   const onLeave = () => { tilt.tx = 0; tilt.ty = 0; };
   const parallax = !rm && !touch;
-  if (parallax) { window.addEventListener("pointermove", onPointer, { passive: true }); document.documentElement.addEventListener("pointerleave", onLeave); }
+  if (parallax && HERO_FOLLOWS_POINTER) { window.addEventListener("pointermove", onPointer, { passive: true }); document.documentElement.addEventListener("pointerleave", onLeave); }
 
   /* state */
   let prog = 0, shown = 0, loopT = 0, lastOpacity = "", lastOut = "";

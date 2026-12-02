@@ -232,7 +232,6 @@ export function OperateSection() {
         <div className="fe-op__fig">
           <div className="fe-op__sticky">
             <OperateArt stage={2} className="fe-op-art--main" />
-            <p className="fe-op__count" aria-hidden="true"><span className="fe-op__ci"><span>01</span><span>02</span><span>03</span></span><span>/ 03</span></p>
           </div>
         </div>
         <div className="fe-op__list">

@@ -15,7 +15,7 @@ export const mountOperateE: Mount = (root, { ScrollTrigger, gsap, reduced }) => 
   const list = sec?.querySelector<HTMLElement>(".fe-op__list"), main = sec?.querySelector<SVGSVGElement>(".fe-op-art--main");
   if (!sec || !list || !main) return;
   const steps = Array.from(sec.querySelectorAll<HTMLElement>(".fe-op__step")), nums = Array.from(sec.querySelectorAll<HTMLElement>(".fe-op__num"));
-  const fill = sec.querySelector<HTMLElement>(".fe-op__fill"), count = sec.querySelector<HTMLElement>(".fe-op__ci");
+  const fill = sec.querySelector<HTMLElement>(".fe-op__fill");
   const art = [{ svg: main, el: collect(main), fixed: NaN, on: true },
     ...Array.from(sec.querySelectorAll<SVGSVGElement>(".fe-op__mfig svg")).map((svg) => ({ svg, el: collect(svg), fixed: +(svg.dataset.stage || 0), on: false }))];
   sec.classList.add("is-story");
@@ -39,7 +39,6 @@ export const mountOperateE: Mount = (root, { ScrollTrigger, gsap, reduced }) => 
     if (i === on) return false;
     on = i;
     steps.forEach((s, k) => s.classList.toggle("is-on", k === i));
-    count?.style.setProperty("--ci", String(i));
     return true;
   };
   measure();

@@ -2,7 +2,7 @@ import "server-only";
 // The NEAR community calendar on Luma (luma.com/NEAR-community), read on the server for /community's events list. Two public sources, no key:
 //   1. Luma's calendar JSON (api.lu.ma/calendar/get-items): what luma.com itself reads; undocumented, so it may change without notice.
 //   2. the calendar's public iCal feed (api.lu.ma/ics/get): stable, but plain text (no cover, the place as one address line).
-// The JSON is tried first, the feed if it fails; the result is cached ("use cache") for about an hour under the "luma-events" tag. `null` when
+// [[TBD: API key]] Neither is the official API: a Luma API key (docs/sample-data.md) would make this reliable. The JSON is tried first, the feed if it fails; the result is cached ("use cache") for about an hour under the "luma-events" tag. `null` when
 // neither answers, so the page can fall back to its own listing.
 import { cacheLife, cacheTag } from "next/cache";
 import type { Event } from "@/components/community/content";

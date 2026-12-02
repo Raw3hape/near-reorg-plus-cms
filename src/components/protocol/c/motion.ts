@@ -17,6 +17,7 @@ import { createCloud, type CloudParams } from "./cloud";
 import { createPanel } from "./panels";
 import { createSpeed } from "./speed";
 import { createChains } from "./chains";
+import { HERO_FOLLOWS_POINTER } from "@/lib/motion/pointer";
 
 /** a panel's drawing on its own (phones): plays, holds the end, starts over */
 const loopU = (t: number) => { const tau = t % 11; return clamp01((tau - 0.8) / 7); };
@@ -71,7 +72,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
       if (matchMedia("(pointer: fine)").matches) {
         const move = (e: PointerEvent) => { tx = (e.clientX / innerWidth - 0.5) * 2; ty = (e.clientY / innerHeight - 0.5) * 2; };
         const leave = () => { tx = 0; ty = 0; };
-        hero.addEventListener("pointermove", move); hero.addEventListener("pointerleave", leave);
+        if (HERO_FOLLOWS_POINTER) { hero.addEventListener("pointermove", move); hero.addEventListener("pointerleave", leave); }
         offs.push(() => { hero.removeEventListener("pointermove", move); hero.removeEventListener("pointerleave", leave); });
       }
       ScrollTrigger.create({ trigger: hero, start: "top top", end: "bottom top", scrub: true, onUpdate: (s) => { hp.away = s.progress; } });

@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { HERO_FOLLOWS_POINTER } from "@/lib/motion/pointer";
 
 export type Scene = { step(i: number, last: number): void; dispose(): void };
 /** track: the pinned hero's tall wrapper (D, E, F): the scroll through it drives the scene's hand-off to the Stack */
@@ -121,7 +122,7 @@ export function stage(canvas: HTMLCanvasElement, section: HTMLElement,
   const f: Frame = { t: 0, dt: 0, px: 0, py: 0, p: 0, w: 1, h: 1, wide: true };
   let tx = 0, ty = 0;
   const move = (e: PointerEvent) => { if (rm || e.pointerType === "touch") return; tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; };
-  addEventListener("pointermove", move, { passive: true });
+  if (HERO_FOLLOWS_POINTER) { addEventListener("pointermove", move, { passive: true }); }
 
   const size = () => {
     const w = Math.max(1, section.clientWidth), h = Math.max(1, section.clientHeight);
