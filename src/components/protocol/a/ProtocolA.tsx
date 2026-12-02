@@ -217,7 +217,7 @@ export function ProtocolA() {
       <section className="l-sec pa-deep" aria-labelledby="pa-deep-t">
         <div className="l-row l-head pa-head" data-row="">
           <div className="l-cell l-head__cell">
-            <h2 id="pa-deep-t" className="l-h2 pa-h2" data-split=""><Acc h={DEEPER.h} a="deeper" /></h2>
+            <h2 id="pa-deep-t" className="l-h2 pa-h2" data-split=""><Acc h={DEEPER.h} a="News" /></h2>
             <p className="pa-sub" data-rv="">{DEEPER.sub}</p>
           </div>
         </div>

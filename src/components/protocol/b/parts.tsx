@@ -255,7 +255,7 @@ export function Deeper({ items }: { items?: readonly DeeperItem[] } = {}) {
       <div className="l-row l-head pb-head" data-row="">
         <div className="l-cell l-head__cell">
           <div>
-            <h2 id="pb-gd-t" className="l-h2 pb-h2" data-split=""><Acc h={DEEPER.h} a="deeper" /></h2>
+            <h2 id="pb-gd-t" className="l-h2 pb-h2" data-split=""><Acc h={DEEPER.h} a="News" /></h2>
             <p className="pb-sub pb-head__sub" data-rv="">{DEEPER.sub}</p>
           </div>
         </div>

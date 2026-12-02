@@ -125,8 +125,8 @@ export const BUILD = {
 
 /** Go deeper: static, as the reference shows it (two covers, three rows) */
 export const DEEPER = {
-  h: "Go deeper on NEAR",
-  accent: "deeper",
+  h: "News from NEAR",
+  accent: "News",
   covers: [
     { href: "https://www.near.org/blog/cross-chain-swaps-near-intents-ledger-wallet", img: "/images/home/deeper/home-deeper-ledger-v2.webp", meta: "Customer story", title: "Ledger Wallet integrates NEAR Intents to power seamless cross-chain swaps", src: "Ledger" },
     { href: "https://www.near.org/blog", img: "/images/home/deeper/home-deeper-zodl-v2.webp", meta: "Customer story", title: "Privacy-first Zcash wallet Zodl uses NEAR Intents to give users cross-chain access", src: "Zodl" },

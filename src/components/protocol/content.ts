@@ -137,7 +137,7 @@ export const SECURE = {
 
 /** 14. Content gallery */
 export const DEEPER = {
-  h: "Go deeper on NEAR",
+  h: "News from NEAR",
   sub: "Protocol deep dives, coverage, and more",
   items: [
     { title: "Introducing Dynamic Resharding", body: "how the network adds shards automatically.", href: "https://www.near.org/blog/introducing-dynamic-resharding" },

@@ -16,7 +16,7 @@ import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button, TextLink } from "@/components/ui";
 import { EVENTS, EVENTS_HEAD, LUMA, type Event, FAQ, HERO, LEGION, SOCIALS, SOCIALS_HEAD, STATS, WAYS, WAYS_HEAD } from "../content";
-import { Acc, Count, Ext, NewTab, Sample, WipeWords } from "./parts";
+import { Acc, Count, Ext, NewTab, WipeWords } from "./parts";
 import { mount } from "./motion";
 import { HeroWeb } from "./HeroWeb";
 import "./community-x.css";
@@ -35,7 +35,6 @@ const WAY_ICON: Record<string, string> = { host: "calendar", campus: "campus", c
 /** `events`: the Luma calendar (its next events, and its latest past ones when the next are few); null or left out, the page's placeholder listing */
 export function CommunityX({ events = null }: { events?: { upcoming: Event[]; past: Event[] } | null }) {
   const upcoming = events ? events.upcoming : EVENTS, past = events?.past ?? [];
-  const list = [...upcoming, ...past];
   // one event: the date, the title, then the place and the kind
   const row = (e: Event, i: number) => {
     const [mon, day] = e.date.split(" ");
@@ -84,9 +83,6 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
             </li>
           ))}
         </ul>
-        {STATS.some((s) => s.sample) && (
-          <p className="cmx-note" data-rv=""><Sample>Sample figures</Sample><span>Illustrative until the community team confirms the numbers.</span></p>
-        )}
       </section>
 
       {/* ───────────── 3 · events: the head held on the left, the dates on the right */}
@@ -109,7 +105,6 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
             <p className="cmx-ev__past-h" data-rv="">Past events</p>
             <ol className="cmx-ev cmx-ev--past">{past.map(row)}</ol>
           </>}
-          {list.some((e) => e.sample) && <p className="cmx-note" data-rv=""><Sample>Sample listings</Sample><span>Until the Luma calendar feeds this list.</span></p>}
         </div>
       </section>
 
@@ -121,7 +116,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
           <p className="cmx-legion__body" data-wipe=""><WipeWords text={LEGION.body} /></p>
           <p className="cmx-legion__support" data-rv="">{LEGION.support}</p>
           <div className="cmx-legion__foot" data-rv="">
-            <p className="cmx-legion__stat">{LEGION.stat.line}{LEGION.stat.sample && <Sample />}</p>
+            <p className="cmx-legion__stat">{LEGION.stat.line}</p>
             <Button href={LEGION.cta.href}>{LEGION.cta.label}</Button>
           </div>
         </div>
@@ -181,7 +176,6 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
       <section className="cmx-sec cmx-faq" id="faq" aria-labelledby="cmx-faq-t">
         <div className="cmx-faq__head">
           <h2 id="cmx-faq-t" className="cmx-h2" data-rise="">Frequently asked questions</h2>
-          {FAQ.some((f) => f.sample) && <p className="cmx-faq__note" data-rv=""><Sample>Sample answers</Sample><span>The questions are final; the answers are placeholders until the community team writes them.</span></p>}
         </div>
         <div className="cmx-faq__list">
           {FAQ.map((f, i) => (

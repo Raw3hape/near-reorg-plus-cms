@@ -251,7 +251,7 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
       <section className="l-sec l-deeper" id="deeper" aria-labelledby="l-deeper-t">
         <div className="l-row l-head l-deeper__head" data-row="">
           <div className="l-cell l-head__cell">
-            <h2 id="l-deeper-t" className="l-h2" data-rv="">Go <span className="accent">deeper</span></h2>
+            <h2 id="l-deeper-t" className="l-h2" data-rv=""><span className="accent">News</span> from NEAR</h2>
             <div className="l-tabs" role="tablist" aria-label="Filter by type" data-rv="">
               {FILTERS.map((f, i) => (
                 <button key={f.key} className="l-tab" type="button" role="tab" id={`l-deeper-tab-${f.key}`} aria-controls={`l-deeper-p-${f.key}`}
