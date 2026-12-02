@@ -30,8 +30,10 @@ const COLS: [string, Link[]][] = [
   ["Ecosystem", [{ name: "NEAR Foundation", href: "/near-foundation" }, { name: "Ecosystem", href: "/ecosystem" }, { name: "Community", href: "/community" }, { name: "Governance", href: "https://houseofstake.org/" }]],
 ];
 const LEGAL: Link[] = [{ name: "Terms of Use", href: "/terms" }, { name: "Privacy Policy", href: "/privacy" }, { name: "Cookie Policy", href: "/cookies" }, { name: "Official Rules", href: "/official-rules" }];
-const SOCIAL: [string, string][] = [["X", "https://x.com/nearprotocol"], ["YouTube", "https://www.youtube.com/@NEARProtocol"], ["GitHub", "https://github.com/near"],
-  ["Reddit", "https://www.reddit.com/r/nearprotocol/"], ["Telegram", "https://t.me/cryptonear"], ["Discord", "https://near.chat/"]];
+// NEAR Protocol's official accounts (the list from the social team, Dec 1, 2026), then GitHub (Reddit stays on /community: nine wrap the row)
+const SOCIAL: [string, string][] = [["X", "https://x.com/nearprotocol"], ["YouTube", "https://youtube.com/@nearprotocol"], ["LinkedIn", "https://www.linkedin.com/company/near-protocol-project"],
+  ["Instagram", "https://www.instagram.com/near_protocol"], ["TikTok", "https://www.tiktok.com/@near_protocol"], ["Telegram", "https://t.me/cryptonear"],
+  ["Discord", "https://discord.gg/nearprotocol"], ["GitHub", "https://github.com/near"]];
 const UI = { line: "Privacy for agents and assets.", cta: "Get started", ctaU: "https://near.com", copy: "© 2026 NEAR. All rights reserved.", top: "Back to top", ext: " (another NEAR site)" };
 
 const Sr = ({ h }: { h: string }) => (ext(h) ? <span className="sr-only">{UI.ext}</span> : null);

@@ -91,6 +91,7 @@
   background: linear-gradient(var(--j-line), var(--j-line)) 0 100% / 100% var(--hair) no-repeat; }
 .ct-soc__a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--hair); background: var(--ink); transform: scaleX(0); transform-origin: 0 50%;
   transition: transform 0.5s var(--ease-settle); pointer-events: none; }
+.ct-soc-h { margin-top: clamp(20px, 2.4vw, 32px); }
 .ct-soc__ic { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .ct-soc__l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-soc__a .bl-ext { margin-left: auto; color: var(--muted); transition: translate 0.24s var(--ease-tick), color 0.2s var(--ease-tick); }

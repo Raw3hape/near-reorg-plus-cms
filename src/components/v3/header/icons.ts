@@ -7,7 +7,7 @@ const BASE = "/nav/icons/";
 // the files in public/nav/icons (an unknown name is never fetched)
 const NAMES = ["near-com", "near-intents", "near-ai", "near-protocol", "chain-abstraction", "quantum-security", "docs", "solutions", "research", "blog",
   "analytics", "brand", "mail", "briefcase", "history", "roadmap", "economics", "foundation", "people", "governance",
-  "clock", "news", "quote", "video", "play", "x", "youtube", "github", "reddit", "telegram", "discord",
+  "clock", "news", "quote", "video", "play", "x", "youtube", "github", "reddit", "telegram", "discord", "linkedin", "instagram", "tiktok",
   "calendar", "campus", "code", "create"];
 const ALIAS: Record<string, string> = {
   account: "near-com", intents: "near-intents", enclave: "near-ai", ai: "near-ai", protocol: "near-protocol", quantum: "quantum-security",

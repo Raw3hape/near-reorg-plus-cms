@@ -51,18 +51,23 @@ export const LEGION = {
   stat: { line: "3,600 members across 100+ countries.", sample: false },
 };
 
-export const SOCIALS_HEAD = { h: "Join the conversation", sub: "Wherever you already hang out, NEAR is there." };
-export type Social = { key: string; name: string; line: string; cta: string; href: string };
+export const SOCIALS_HEAD = { h: "Join the conversation", sub: "Wherever you already hang out, NEAR is there: the protocol, NEAR AI and NEAR Intents." };
+/** `icon`: the dot icon when it differs from `key` (another brand's account on the same network) */
+export type Social = { key: string; name: string; line: string; cta: string; href: string; icon?: string };
 export const SOCIALS: Social[] = [
   { key: "x", name: "X / Twitter", line: "News, launches, and community signal.", cta: "@NEARProtocol", href: "https://x.com/nearprotocol" },
-  { key: "discord", name: "Discord", line: "Real-time chat, support, and dev help.", cta: "Join server", href: "https://near.chat/" },
+  { key: "discord", name: "Discord", line: "Real-time chat, support, and dev help.", cta: "Join server", href: "https://discord.gg/nearprotocol" },
   { key: "telegram", name: "Telegram", line: "Announcements and regional groups.", cta: "Join", href: "https://t.me/cryptonear" },
   { key: "github", name: "GitHub", line: "The code. Contribute and file issues.", cta: "View repos", href: "https://github.com/near" },
   { key: "reddit", name: "Reddit", line: "Long-form discussion and showcases.", cta: "r/nearprotocol", href: "https://www.reddit.com/r/nearprotocol/" },
-  { key: "youtube", name: "YouTube", line: "Talks, tutorials, and recordings.", cta: "Subscribe", href: "https://www.youtube.com/@NEARProtocol" },
-  // [[TBD: NEAR's Farcaster account]]
-  { key: "farcaster", name: "Farcaster", line: "Onchain-native community chatter.", cta: "Follow", href: "https://farcaster.xyz/near" },
-  { key: "linkedin", name: "LinkedIn", line: "Ecosystem and career updates.", cta: "Follow", href: "https://www.linkedin.com/company/near-protocol/" },
+  { key: "youtube", name: "YouTube", line: "Talks, tutorials, and recordings.", cta: "Subscribe", href: "https://youtube.com/@nearprotocol" },
+  { key: "linkedin", name: "LinkedIn", line: "Ecosystem and career updates.", cta: "Follow", href: "https://www.linkedin.com/company/near-protocol-project" },
+  { key: "instagram", name: "Instagram", line: "Moments from the ecosystem and events.", cta: "@near_protocol", href: "https://www.instagram.com/near_protocol" },
+  { key: "tiktok", name: "TikTok", line: "Short explainers and highlights.", cta: "@near_protocol", href: "https://www.tiktok.com/@near_protocol" },
+  // the product brands' own accounts, named by brand so they read apart from NEAR Protocol's
+  { key: "near-ai-x", icon: "x", name: "NEAR AI on X", line: "Private, verifiable AI and agents: launches and research.", cta: "@near_ai", href: "https://x.com/near_ai" },
+  { key: "near-ai-linkedin", icon: "linkedin", name: "NEAR AI on LinkedIn", line: "The NEAR AI team, its news and open roles.", cta: "Follow NEAR AI", href: "https://www.linkedin.com/company/near-ai" },
+  { key: "near-intents-x", icon: "x", name: "NEAR Intents on X", line: "Cross-chain swaps: launches, integrations and volume.", cta: "@near_intents", href: "https://x.com/near_intents" },
 ];
 
 // [[TBD: the host / campus / content links]]

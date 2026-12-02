@@ -25,9 +25,10 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 const isExt = (href: string) => /^https?:/.test(href);
 
 // the channels drawn with the site's dot icons (public/nav/icons); the ones the set has no icon for are listed after them as plain links
-const ICON: Record<string, string> = { x: "x", discord: "discord", telegram: "telegram", github: "github", reddit: "reddit", youtube: "youtube" };
-const WITH_ICON = SOCIALS.filter((s) => ICON[s.key]);
-const ALSO = SOCIALS.filter((s) => !ICON[s.key]);
+const ICON: Record<string, string> = { x: "x", discord: "discord", telegram: "telegram", github: "github", reddit: "reddit", youtube: "youtube", linkedin: "linkedin", instagram: "instagram", tiktok: "tiktok" };
+const iconOf = (s: (typeof SOCIALS)[number]) => ICON[s.icon ?? s.key];
+const WITH_ICON = SOCIALS.filter(iconOf);
+const ALSO = SOCIALS.filter((s) => !iconOf(s));
 // the ways to get involved, each with a dot icon (public/nav/icons): drawn as it arrives and again when its cell is hovered
 const WAY_ICON: Record<string, string> = { host: "calendar", campus: "campus", code: "code", content: "create" };
 
@@ -136,7 +137,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
           {WITH_ICON.map((s, i) => (
             <li key={s.key} className="cmx-cell">
               <a className="cmx-ch__a" href={s.href} {...ext} data-rv="" style={{ ["--rv" as string]: i % 3 }}>
-                <i className="cmx-ch__ic" data-icon={ICON[s.key]} aria-hidden="true" />
+                <i className="cmx-ch__ic" data-icon={iconOf(s)} aria-hidden="true" />
                 <span className="cmx-ch__name">{s.name}</span>
                 <span className="cmx-ch__line">{s.line}</span>
                 <span className="cmx-ch__cta"><span>{s.cta}</span><Ext /></span>

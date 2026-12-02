@@ -32,19 +32,29 @@ import "./contact.css";
 
 /* ── the topics: TOPICS in lib/contact/form.ts (the form's select; ?topic= can preset one) ── */
 
-/* ── the social links: real, public accounts only. Marks: the footer's line drawings (public/nav/icons: x, discord, telegram, github, youtube), inline
-   so they're there at once, and one for LinkedIn in the same hand (24 grid, stroke only; contact.css: .ct-soc__ic) ── */
+/* ── the social links: real, public accounts only. Marks: the footer's line drawings (public/nav/icons: x, discord, telegram, github, youtube, linkedin, instagram, tiktok), inline
+   so they're there at once, in the same hand (24 grid, stroke only; contact.css: .ct-soc__ic) ── */
 const SOCIAL: { label: string; href: string; mark: ReactNode }[] = [
   { label: "X", href: "https://x.com/nearprotocol", mark: <><path d="M4 4h4.5L20 20h-4.5z" /><path d="M19.5 4l-6.3 7.2M10.8 12.8L4.5 20" /></> },
-  { label: "Discord", href: "https://near.chat/",
+  { label: "Discord", href: "https://discord.gg/nearprotocol",
     mark: <><path d="M8.3 6.2C6.6 6.5 5.1 7 3.8 7.8 1.9 11.4 1.6 14.6 2 17.6c1.5 1.1 3.1 1.8 4.7 2.2l1.1-1.9" /><path d="M15.7 6.2c1.7.3 3.2.8 4.5 1.6 1.9 3.6 2.2 6.8 1.8 9.8-1.5 1.1-3.1 1.8-4.7 2.2l-1.1-1.9" />
       <path d="M8.3 6.2l.6 1.3c2-.4 4.2-.4 6.2 0l.6-1.3" /><path d="M6.5 16.8c3.5 1.6 7.5 1.6 11 0" /><circle cx="9" cy="12.8" r="1.4" /><circle cx="15" cy="12.8" r="1.4" /></> },
   { label: "Telegram", href: "https://t.me/cryptonear", mark: <><path d="M21 4L3 11.2l6 2.1 2 6.2 3.2-3.6 4.6 3.6z" /><path d="M9 13.3L21 4" /><path d="M11 19.5l1-5" /></> },
   { label: "GitHub", href: "https://github.com/near",
     mark: <><path d="M15 21v-3.5c0-1-.3-1.7-.8-2.2 2.7-.3 5.3-1.3 5.3-5.8 0-1.3-.4-2.3-1.2-3.2.1-.3.5-1.6-.1-3.2 0 0-1-.3-3.2 1.2a11 11 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1c-.6 1.6-.2 2.9-.1 3.2-.8.9-1.2 1.9-1.2 3.2 0 4.5 2.6 5.5 5.3 5.8-.5.4-.8 1.1-.8 1.9V21" /><path d="M9 18.5c-3 .9-3.5-1.3-5-1.8" /></> },
-  { label: "YouTube", href: "https://www.youtube.com/@NEARProtocol", mark: <><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9v6l5-3z" /></> },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/near-protocol/",
+  { label: "YouTube", href: "https://youtube.com/@nearprotocol", mark: <><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9v6l5-3z" /></> },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/near-protocol-project",
     mark: <><rect x="3" y="3" width="18" height="18" rx="3.5" /><path d="M8 10.5v6M12 16.5v-6M12 13.2c0-1.6 1-2.7 2.4-2.7s2.4 1.1 2.4 2.7v3.3" /><circle cx="8" cy="7.6" r=".6" /></> },
+  { label: "Instagram", href: "https://www.instagram.com/near_protocol",
+    mark: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".6" /></> },
+  { label: "TikTok", href: "https://www.tiktok.com/@near_protocol",
+    mark: <><path d="M13 3.5v11.25a3.25 3.25 0 1 1-3.25-3.25" /><path d="M13 3.5c.4 2.6 2.3 4.4 5 4.6" /></> },
+];
+// the product brands' own accounts, listed apart: the brand as the label, the network as the icon (and in the accessible name)
+const PRODUCTS: (typeof SOCIAL[number] & { net: string })[] = [
+  { label: "NEAR AI", net: "X", href: "https://x.com/near_ai", mark: <><path d="M4 4h4.5L20 20h-4.5z" /><path d="M19.5 4l-6.3 7.2M10.8 12.8L4.5 20" /></> },
+  { label: "NEAR AI", net: "LinkedIn", href: "https://www.linkedin.com/company/near-ai", mark: <><rect x="3" y="3" width="18" height="18" rx="3.5" /><path d="M8 10.5v6M12 16.5v-6M12 13.2c0-1.6 1-2.7 2.4-2.7s2.4 1.1 2.4 2.7v3.3" /><circle cx="8" cy="7.6" r=".6" /></> },
+  { label: "NEAR Intents", net: "X", href: "https://x.com/near_intents", mark: <><path d="M4 4h4.5L20 20h-4.5z" /><path d="M19.5 4l-6.3 7.2M10.8 12.8L4.5 20" /></> },
 ];
 
 /* ── the form's checks: checkContact in lib/contact/form.ts (the server runs the same) ── */
@@ -250,6 +260,18 @@ export function ContactBand() {
                 <a className="ct-soc__a" href={s.href} target="_blank" rel="me noopener">
                   <svg className="ct-soc__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{s.mark}</svg>
                   <span className="ct-soc__l">{s.label}</span>
+                  <Ext /><span className="sr-only"> (another site)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h3 className="t-label bj-lbl ct-soc-h">NEAR AI and NEAR Intents</h3>
+          <ul className="ct-soc">
+            {PRODUCTS.map((s) => (
+              <li key={s.href}>
+                <a className="ct-soc__a" href={s.href} target="_blank" rel="me noopener">
+                  <svg className="ct-soc__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{s.mark}</svg>
+                  <span className="ct-soc__l">{s.label}<span className="sr-only"> on {s.net}</span></span>
                   <Ext /><span className="sr-only"> (another site)</span>
                 </a>
               </li>
