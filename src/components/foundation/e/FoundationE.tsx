@@ -41,7 +41,7 @@ export function FoundationE() {
           <HeroColumns />
           <div className="fb-hero__copy">
             <p className="fb-kick t-label" data-hero-rv=""><i aria-hidden="true" />NEAR Foundation</p>
-            <h1 id="fb-h1" className="fb-h1"><Words text="Enabling community-driven innovation to benefit people around the world" accent="people" /></h1>
+            <h1 id="fb-h1" className="fb-h1"><Words text="Enabling community-driven innovation to benefit people around the world" accent="around the world" sq /></h1>
             <p className="fb-hero__sub" data-hero-rv="">NEAR Foundation is a Swiss nonprofit supporting the open infrastructure for the agent economy, where you own your assets, your intelligence, and your world. Our mandate is to place that infrastructure in the hands of the community it serves.</p>
           </div>
         </div>
@@ -54,7 +54,6 @@ export function FoundationE() {
           {PILLARS.map((p) => (
             <li key={p.t} className="l-cell ff-pillar">
               <img className="ff-pillar__ic" src={`/foundation/icon-${p.icon}.svg`} alt="" width={32} height={32} />
-              <p className="ff-k" data-rv="">{p.k}</p>
               <h3 className="ff-h3" data-rv="">{p.t}</h3>
               <p className="ff-body" data-rv="">{p.b}</p>
             </li>

@@ -23,7 +23,15 @@ Nothing below is wired to a feed except the Luma events.
 | The four figures: 2,000+ contributors, 80+ countries, 120+ builder groups, 300+ events / year | `STATS` (`sample: true`) | Sample | Signed-off numbers from the community / marketing team |
 | Events list | `lib/events/luma.ts` | **Live** (Luma calendar, cached hourly). `EVENTS` in `content.ts` (`sample: true`) only shows if Luma can't be read | — |
 | FAQ answers | `FAQ` (`sample: true`) | Placeholder answers; the questions are final | Final answers from the community team |
-| Legion line ("3,600 members across 100+ countries.") | `LEGION.stat` | Real, but out of date: the review asks for 3.6K+ active members, 126+ active countries | Confirmed figures (pending change) |
+| Legion line | `LEGION.stat` | "3.6K+ active members · 126+ active countries" (review, Dec 1) | — |
+
+### Luma: works today, but needs an API key
+
+The events list reads the NEAR community calendar without a key (`src/lib/events/luma.ts`): first Luma's calendar JSON
+(`api.lu.ma/calendar/get-items`, the endpoint luma.com itself uses: **undocumented**, it can change or be rate-limited without notice), then the
+public iCal feed as a fallback. It shows the real events today. To make it reliable, **request a Luma API key** for the calendar
+(Luma's official API needs a Luma Plus calendar; the key goes in the `x-luma-api-key` header) and keep it as a server-only env var; the reader would then use the
+official API first and keep the current sources as fallbacks.
 
 ## Static figures from the copy doc (not sample, not live)
 

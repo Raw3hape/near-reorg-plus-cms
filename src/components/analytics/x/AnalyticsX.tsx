@@ -162,7 +162,7 @@ export function AnalyticsX() {
           <div className="l-cell"><h3 className="anx-svrn__h" data-rv="">{SVRN.h}</h3></div>
           <div className="l-cell anx-svrn__txt">
             <p className="anx-svrn__sub" data-rv="">{SVRN.sub}</p>
-            <p className="anx-svrn__cta" data-rv=""><Button href={SVRN.href} icon="ext" aria-label={`${SVRN.cta} about ${SVRN.h}`}>{SVRN.cta}</Button><span className="anx-svrn__d">{host(SVRN.href)}</span></p>
+            <p className="anx-svrn__cta" data-rv=""><Button href={SVRN.href} icon="ext" aria-label={`${SVRN.cta} about ${SVRN.h}`}>{SVRN.cta}</Button></p>
           </div>
         </div>
         <div className="l-row anx-etp-head" data-row="">

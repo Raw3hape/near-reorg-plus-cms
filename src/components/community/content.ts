@@ -48,7 +48,7 @@ export const LEGION = {
   support: "Get support, resources and a direct line to the Foundation.",
   cta: { label: "Join the Legion", href: "https://nearlegion.com/" },
   /** "Supporting stat line (optional): {X} members across {X} countries." */
-  stat: { line: "3,600 members across 100+ countries.", sample: false },
+  stat: { line: "3.6K+ active members · 126+ active countries", sample: false },
 };
 
 export const SOCIALS_HEAD = { h: "Join the conversation", sub: "Wherever you already hang out, NEAR is there: the protocol, NEAR AI and NEAR Intents." };

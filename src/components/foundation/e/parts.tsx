@@ -13,12 +13,17 @@ export const idx = (i: number) => String(i + 1).padStart(2, "0");
 export const Arrow = () => (
   <svg className="l-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10.5M9 3.5 13.5 8 9 12.5" /></svg>
 );
-/** a line of words, each in its own window (the hero's words rise out of them); `accent` names the word set in Kepler */
-export function Words({ text, accent }: { text: string; accent?: string }) {
+/** a line of words, each in its own window (the hero's words rise out of them); `accent` names the words set in Kepler (one word or a phrase,
+ *  its last occurrence); `sq`: the green square after the last word */
+export function Words({ text, accent, sq = false }: { text: string; accent?: string; sq?: boolean }) {
   const out: ReactNode[] = [];
-  text.split(" ").forEach((w, i) => {
+  const words = text.split(" "), acc = accent ? accent.split(" ") : [];
+  let from = -1;
+  for (let i = words.length - acc.length; acc.length && i >= 0 && from < 0; i--) if (acc.every((a, j) => words[i + j] === a)) from = i;
+  words.forEach((w, i) => {
     if (i) out.push(" ");
-    out.push(<span key={i} className="fb-w"><span className={`fb-wi${w === accent ? " accent" : ""}`}>{w}</span></span>);
+    const on = from >= 0 && i >= from && i < from + acc.length, last = i === words.length - 1;
+    out.push(<span key={i} className="fb-w"><span className={`fb-wi${on ? " accent" : ""}`}>{w}{sq && last && <span className="fe-small__sq" aria-hidden="true" />}</span></span>);
   });
   return <>{out}</>;
 }
