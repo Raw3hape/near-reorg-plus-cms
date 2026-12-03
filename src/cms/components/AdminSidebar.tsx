@@ -10,6 +10,7 @@ import {
   Image as ImageIcon,
   Inbox,
   LayoutDashboard,
+  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -37,6 +38,7 @@ const NAV: NavItem[] = [
   { href: '/admin/categories', label: 'Categories & Tags', icon: <Tag className={ICON} />, permission: 'taxonomy:manage', exact: true },
   { href: '/admin/users', label: 'People', icon: <Users className={ICON} />, permission: 'user:manage', exact: true },
   { href: '/admin/messages', label: 'Messages', icon: <Inbox className={ICON} />, permission: 'message:manage', exact: true },
+  { href: '/admin/comments', label: 'Comments', icon: <MessageSquare className={ICON} />, permission: 'review:manage', exact: true },
   { href: '/admin/settings', label: 'Settings', icon: <Settings className={ICON} />, permission: 'admin:access' },
 ]
 

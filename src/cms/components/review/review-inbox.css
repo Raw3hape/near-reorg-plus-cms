@@ -1,0 +1,24 @@
+/* Comments › the SitePing inbox, in the CMS's colours and type (admin.css tokens, light and dark). The package sets its defaults on
+   .spd-root and .spd-root[data-theme=…] at runtime; the wrapper's class and the attribute selector outrank both. Statuses keep
+   their meaning (open: brand green, in progress: amber, resolved: muted green, won't fix: grey). */
+.review-inbox .spd-root[data-theme] {
+  --spd-font: var(--font-sans);
+  --spd-accent: var(--primary);
+  --spd-bg: var(--background);
+  --spd-surface: var(--card);
+  --spd-raised: var(--muted);
+  --spd-border: var(--border);
+  --spd-border-strong: var(--border-strong);
+  --spd-text: var(--foreground);
+  --spd-text-2: var(--text-secondary);
+  --spd-text-3: var(--muted-foreground);
+  --spd-danger: var(--destructive);
+  --spd-radius: var(--radius);
+  --spd-st-open: var(--primary);
+  --spd-st-progress: #b45309;
+  --spd-st-resolved: var(--status-published);
+  --spd-st-wontfix: var(--status-draft);
+}
+.dark .review-inbox .spd-root[data-theme] {
+  --spd-st-progress: #f59e0b;
+}

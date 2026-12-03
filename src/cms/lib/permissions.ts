@@ -18,12 +18,16 @@ export const PERMISSIONS = [
   'apitoken:manage',
   // Contact form messages (Messages): personal data, so ADMIN only, never a PUBLISHER, an API token or Claude (not in TOKEN_CAP).
   'message:manage',
+  // Comments (review links and the comments left through them): ADMIN and PUBLISHER, never an API token or Claude
+  // (not in TOKEN_CAP nor any OAuth scope). Deleting every comment at once stays ADMIN only (src/cms/lib/review/access.ts).
+  'review:manage',
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
 
 // Two roles. PUBLISHER runs the blog: writes, publishes and deletes posts, uploads and describes
-// media, manages categories and tags, and may create API tokens for Claude. ADMIN has everything,
+// media, manages categories and tags, may create API tokens for Claude, and shares review links and
+// triages the comments left through them. ADMIN has everything,
 // plus people, the audit log, deleting media, taking over another editor's lock and the contact form's messages.
 const PUBLISHER: Permission[] = [
   'admin:access',
@@ -35,6 +39,7 @@ const PUBLISHER: Permission[] = [
   'media:edit',
   'taxonomy:manage',
   'apitoken:manage',
+  'review:manage',
 ]
 
 const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {

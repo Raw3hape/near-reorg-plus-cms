@@ -25,6 +25,7 @@ The new near.org: the site's pages and the NEAR CMS (the blog's back office) in 
 | any unknown address | **404**: A, "Lost in the mist". | `src/components/notfound/a` |
 | `/index`, `/extra` | The two lists of pages (see below). | `src/app/(site)/index`, `src/app/(site)/extra` |
 | `/admin` | The CMS. | `src/cms`, `src/app/(cms)` |
+| `/r/<code>` | A **review link** from the CMS (Comments): opens the site with the comments widget for whoever holds it. Never indexed. | `src/cms/lib/review`, `src/components/review` |
 
 Explorations that still have their own routes are listed at `/extra`:
 - the blog post layouts `/post-a`, `/post-b`, `/post-c` and `/post-d` (D: the October 2026 Figma's blog look; the CMS picker still offers A–C only), and `/post-v`, the video post layout (a CMS post with Format: Video always opens in it);

@@ -11,13 +11,13 @@ Ported from `near/near-org-website-primary` (commit `5133bfd`) and trimmed to th
 | `src/cms/lib` | Server logic: auth, sessions, permissions, posts, media, audit log, rate limits, sanitizing |
 | `src/cms/components` | Admin UI (shadcn-style `ui/`, editor, media, posts, users) |
 | `src/cms/mcp` | MCP server (stdio) for Claude Code; an HTTP client of `/api/admin/*` |
-| `src/app/(cms)` | Routes: its own root layout, `/admin/*` pages, `/api/admin/*` handlers, `/cms/*` media |
+| `src/app/(cms)` | Routes: its own root layout, `/admin/*` pages, `/api/admin/*` handlers, `/cms/*` media, and the public review routes `/r/<code>` and `/api/review` (Comments) |
 | `src/proxy.ts` | Early sign-in check and no-store headers for `/admin` and `/api/admin` only |
 | `prisma/schema.prisma` | The database, shared with the site; client generated into `src/generated/prisma` |
 
 ## The boundary with the site
 
-The site (`src/app/(site)`, `src/components`, `src/lib`, `src/styles`) and the CMS share only the npm project and the database. Neither imports the other (ESLint `no-restricted-imports` in `eslint.config.mjs`), they have separate root layouts and stylesheets, and they do not call each other over HTTP.
+The site (`src/app/(site)`, `src/components`, `src/lib`, `src/styles`) and the CMS share only the npm project and the database. Neither imports the other (ESLint `no-restricted-imports` in `eslint.config.mjs`), they have separate root layouts and stylesheets, and they do not call each other over HTTP, with one exception: the comments widget (`src/components/review/ReviewWidget.tsx`, whose SitePing code loads only in review mode) calls the CMS's `/api/review` from the browser (see **Comments**).
 
 A future public blog reads posts straight from the database with `src/generated/prisma`. The contract:
 
@@ -26,7 +26,7 @@ A future public blog reads posts straight from the database with `src/generated/
 - `body` is sanitized HTML. Title fallbacks for sharing: `metaTitle` → `title`; description: `metaDescription` → `excerpt`; image: `metaImage` → `featuredImage`.
 - Cached reads should use the tags `cms:posts`, `cms:post:<slug>` and `cms:categories`; the CMS expires them on every write (`src/cms/lib/cache-tags.ts`).
 
-The site writes in one place only: the contact form (`POST /api/contact`, `src/lib/contact`) saves `ContactMessage` rows and counts its rate limit in `RateLimit` rows named `contact:*`. No IP is stored (the rate-limit key is a keyed hash). The CMS reads them under **Messages** (below).
+Besides the comments widget (which writes through the CMS's `/api/review`, not on its own), the site writes in one place only: the contact form (`POST /api/contact`, `src/lib/contact`) saves `ContactMessage` rows and counts its rate limit in `RateLimit` rows named `contact:*`. No IP is stored (the rate-limit key is a keyed hash). The CMS reads them under **Messages** (below).
 
 ## Roles
 
@@ -78,6 +78,17 @@ What people send from the site's contact form (`/contact`), at `/admin/messages`
 - **Spam is never refused, only sorted.** The site saves every valid message and marks spam (`spam`, `spamReason`: `src/lib/contact/store.ts`, `spam.ts`): the honeypot filled, no valid page token (`ct_token`, `src/lib/contact/token.ts`) or one sent under 2 s after the page opened, more than 5 from one address in 10 minutes, more than 100 an hour, more than 3 links, HTML/BBCode links, a link in the name. Spam stays out of Inbox, Unread, Archived and the unread count; its reason shows as a badge. Under a flood (60 a minute from one address, more than 600 writes a minute on one instance) only messages that look like a person (first from the address, a good token, no spam signal) are written; the rest are answered as sent and not written, as is the same message again within an hour. Past 1,800 writes a minute nothing is written, and a person's message gets 503 (the form offers to send it by email).
 - **Export CSV** downloads the current view and search (newest first, at most 5,000 a file; the screen says when it is cut). It is a `POST` (`/api/admin/messages/export`), so it passes the same-origin check and there is no URL to share or cache; 10 exports a minute per admin. Every cell is quoted, and a cell that starts like a formula (`= + - @`, tab, return) gets a leading apostrophe, so a message from the public form can never run in Excel or Sheets (`src/cms/lib/csv.ts`). The file is personal data: keep it private.
 - Archiving, moving back, spam / not spam, deleting and exporting are in the audit log (`MESSAGE_*`), with the topic (or, for an export, the view, whether a search was used and the count) but never the text, the addresses or the search. Reading is not logged.
+
+## Comments
+
+Review links let anyone comment on the site's pages, pinned to the spot they mean, with no CMS account: `/admin/comments` (`src/cms/lib/review`, `src/cms/components/review`). It is the core of [SitePing](https://github.com/siteping/siteping) (`@siteping/widget`, `@siteping/adapter-prisma`, `@siteping/dashboard`, at exact versions; their `@siteping/server` is held by the lockfile), as the old near-org CMS ran it.
+- **Who:** ADMIN and PUBLISHER (permission `review:manage`). API tokens and Claude never (outside `TOKEN_CAP` and every OAuth scope). Deleting every comment at once is ADMIN only.
+- **Share links.** A link has a name (who or what it is for) and lasts 7, 30 or 90 days or until revoked: `https://<cms>/r/<code>`, 10 random letters and digits (`ReviewLink`). Opening it sets two cookies for as long as the link lasts (at most 90 days): `near_review` (the code, httpOnly) and `near_review_ui=1` (readable, only tells the site to load the widget), then goes to `/` (or `?to=/a/page`, same site only). An unknown, expired or revoked code gets a plain 404 page. `/r/off` leaves review mode. **Revoke** works at once, also for whoever already opened the link: every call they make gets 401. The widget goes away on their next page load (it asks first) or when they next send a comment; their comments stay. The code is stored as is (not hashed, unlike sessions and tokens) so the list can show it again: it only allows commenting.
+- **The widget.** The site's root layout mounts `ReviewWidget`, which renders nothing; only with `near_review_ui=1` does it load SitePing's widget (a separate chunk, so other visitors download nothing). The first comment asks for a name and email, remembered in that browser; that is how a comment says who left it.
+- **The API.** `/api/review` (`src/cms/lib/review/handler.ts`, `access.ts`) is SitePing's handler with our policy: a CMS session with `review:manage` is staff (everything; their comments and replies are signed with their CMS name and email), a valid link cookie is a reviewer (create comments, list them without anyone's email, reply), anyone else 401. Writes must be same-origin; a reviewer's writes are limited to 60 per 10 minutes per link and 120 per address; opening links to 30 per 10 minutes per address. A comment's page is kept as a path on this site (`/` when it was anything else). Anyone holding a link sees every comment (names, text, screenshots; never emails). Responses are `no-store` and `noindex`, and `/r` is never indexed.
+- **Inbox.** SitePing's inbox under the links: filters, status (open, in progress, resolved, won't fix), replies as the team, delete. "Open on page" shows the comment on the site (opening Comments puts the CMS user in review mode for 12 hours; so does **Open site in review mode**).
+- **Screenshots** are re-encoded to WebP (sharp, like uploads) and stored at `cms/review/<random>.webp` in the bucket (served from `/cms/...`), deleted with their comment. Without a bucket in production the comment is kept without its screenshot. Pictures from another origin can show up blank in a screenshot.
+- Creating and revoking links are in the audit log (`REVIEW_LINK_*`, with the link's name, never its code). Comments themselves are not audited.
 
 ## Claude
 

@@ -16,7 +16,7 @@ import { inviteSchema } from '@/cms/lib/people/users'
 
 const PUBLISHER = [
   'admin:access', 'content:read', 'post:write', 'post:publish', 'post:delete', 'media:upload', 'media:edit',
-  'taxonomy:manage', 'apitoken:manage',
+  'taxonomy:manage', 'apitoken:manage', 'review:manage',
 ]
 
 const origin = 'http://localhost:3056'

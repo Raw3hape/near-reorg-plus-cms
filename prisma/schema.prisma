@@ -48,6 +48,7 @@ model User {
   revokedTokens   ApiToken[]               @relation("ApiTokenRevoker")
   oauthGrants     OAuthGrant[]             @relation("OAuthGrantOwner")
   revokedGrants   OAuthGrant[]             @relation("OAuthGrantRevoker")
+  reviewLinks     ReviewLink[]
 }
 
 /// Personal API tokens (Claude MCP). The token is shown once; only its SHA-256 is stored.
@@ -394,4 +395,100 @@ model ContactMessage {
 
   @@index([archivedAt, createdAt])
   @@index([spam, archivedAt, createdAt])
+}
+
+// ── Comments (review links + SitePing). See "Comments" in src/cms/README.md. ──
+
+/// A shareable review link (/r/<code>): whoever opens it may comment on the site's pages through the
+/// SitePing widget, until it expires or is revoked. Created and revoked in the CMS (Comments).
+/// The code is stored as is, unlike session and API token secrets (SHA-256 only): it grants commenting
+/// only, and the CMS shows the link again so it can be copied. Never log it; audits name the row's id.
+model ReviewLink {
+  id          String    @id @default(cuid())
+  /// 10 characters, A–Z a–z 0–9, random (about 59 bits).
+  code        String    @unique
+  /// Who or what the link is for ("Design review, Lawrence").
+  label       String
+  createdById String?
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  /// Null: never expires (until revoked).
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([revokedAt, createdAt])
+}
+
+// The three models below are SitePing's (@siteping/adapter-prisma 0.7), verbatim from
+// `npx @siteping/cli@0.6.2 sync`: the adapter reads and writes them, so do not rename or reshape them.
+// Comments are filed under one project, src/cms/lib/review/config.ts REVIEW_PROJECT.
+
+model SitepingFeedback {
+  id               String               @id @default(cuid())
+  projectName      String
+  type             String
+  message          String               @db.Text
+  status           String               @default("open")
+  url              String
+  urlPattern       String?
+  screenshotUrl    String?              @db.Text
+  screenshotRegion Json?
+  diagnostics      Json?
+  viewport         String
+  userAgent        String
+  authorName       String
+  authorEmail      String
+  clientId         String               @unique
+  resolvedAt       DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  annotations      SitepingAnnotation[]
+  comments         SitepingComment[]
+
+  @@index([projectName])
+  @@index([projectName, status, createdAt])
+  @@index([projectName, url])
+}
+
+model SitepingAnnotation {
+  id               String           @id @default(cuid())
+  feedbackId       String
+  feedback         SitepingFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  cssSelector      String           @db.Text
+  xpath            String           @db.Text
+  textSnippet      String           @db.Text
+  elementTag       String
+  elementId        String?
+  textPrefix       String           @db.Text
+  textSuffix       String           @db.Text
+  fingerprint      String
+  neighborText     String           @db.Text
+  anchorKey        String?
+  xPct             Float
+  yPct             Float
+  wPct             Float
+  hPct             Float
+  scrollX          Float
+  scrollY          Float
+  viewportW        Int
+  viewportH        Int
+  devicePixelRatio Float            @default(1)
+  createdAt        DateTime         @default(now())
+
+  @@index([feedbackId])
+}
+
+model SitepingComment {
+  id          String           @id @default(cuid())
+  feedbackId  String
+  feedback    SitepingFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  body        String           @db.Text
+  authorName  String
+  authorEmail String
+  authorRole  String           @default("client")
+  clientId    String           @unique
+  createdAt   DateTime         @default(now())
+
+  @@index([feedbackId, createdAt])
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { fontVariables } from "@/styles/fonts";
 import { InlineScript } from "@/components/InlineScript";
 import { VERSION_HEAD } from "@/components/shared/version";
+import { ReviewWidget } from "@/components/review/ReviewWidget";
 import { indexable, siteOrigin } from "@/lib/site";
 import "../globals.css";
 import "@/styles/view-transitions.css";
@@ -45,7 +46,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       {/* suppressHydrationWarning: browser extensions set attributes on <body> before React loads (contenteditable="false" seen on /); it covers
           the body's own attributes only, not its children */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        {/* the comments widget, only for whoever opened a review link (Comments in the CMS); nothing for everyone else */}
+        <ReviewWidget />
+      </body>
     </html>
   );
 }

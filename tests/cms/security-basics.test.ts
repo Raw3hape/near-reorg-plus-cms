@@ -31,7 +31,7 @@ describe('permissions', () => {
     for (const p of ['media:delete', 'user:manage', 'audit:read', 'lock:override', 'message:manage'] as const) {
       expect(can('PUBLISHER', p)).toBe(false)
     }
-    for (const p of ['post:write', 'post:publish', 'post:delete', 'taxonomy:manage', 'media:upload'] as const) {
+    for (const p of ['post:write', 'post:publish', 'post:delete', 'taxonomy:manage', 'media:upload', 'review:manage'] as const) {
       expect(can('PUBLISHER', p)).toBe(true)
     }
   })
