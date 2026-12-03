@@ -1,12 +1,9 @@
 /* /quantum-security (QuantumSecurity.tsx): the reference page's own rules (.qs-*), as it ships them, on top of the homepage's ruled grid
    (v3/proof-deeper), protocol B's (.pr-b) and final's (.pr-f) styles. Scoped under .qs; the close's ground under .r43c (QsClose.tsx). */
 
-/* ---------------------------------------------------------------- hero: the plate, its ring's dashes running once drawn */
-.qs .qs-art--hero { max-width:520px}
+/* ---------------------------------------------------------------- hero (the drawing: HeroLattice.tsx, in protocol final's .pf-art--hero box) */
 /* the hero's button goes down the page (to the roadmap): its arrow points down */
 .qs .qs-hero__cta .ui-swap { rotate: 90deg; }
-.qs [data-art=hero].is-run .orbit { animation:7s linear infinite qs-orbit}
-@keyframes qs-orbit{to{stroke-dashoffset:-64px}}
 
 /* ---------------------------------------------------------------- the proof row, the chapter, the light run, the press band, the FAQ */
 .qs .qs-proof .l-fig__v.qs-fig__v { white-space:normal; font-size:var(--t-h4); line-height:var(--t-h4-lh); letter-spacing:var(--t-h4-tr); text-wrap:balance; display:block}

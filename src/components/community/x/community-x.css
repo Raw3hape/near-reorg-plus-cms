@@ -7,7 +7,7 @@
   --paper-0: #f5f4f1; --paper-1: #edece8; --paper-2: #e2e1de; --band: #262626;
   --line: rgb(38 38 38 / 0.12); --line-strong: rgb(38 38 38 / 0.24); --hair: 1px;
   --margin: clamp(20px, 5.56vw, 96px);
-  --gut: max(var(--margin), calc(50% - 820px));     /* the page's side gutter: the margin, or wider past a 1640 px column */
+  --gut: var(--margin);     /* the page's side gutter: the site's margin, as on every other page (l-row) and the footer; no column cap (Dec 3) */
   --sans: var(--font-montreal-nav, var(--font-montreal)), ui-sans-serif, system-ui, sans-serif;
   --text: var(--font-text);                          /* Montreal Book */
   --acc: var(--font-acc);                            /* Kepler Medium Condensed Italic Display */

@@ -2,7 +2,8 @@
 // near.org/history, version X · "MVP" (design review, Nov 19 2026): built from A (the homepage's ruled grid) and made to sit beside the homepage: mostly
 // copy, the grid where it earns its place, no eyebrows or decorative numbers. From the top:
 //   1 the hero, on bare paper like the homepage's (no grid, no crosshair near the header): the H1 with its Kepler word, the subhead, the two actions |
-//     beside them (under them on phones), a small isometric drawing, decorative: a flight of steps from 2017 to 2026, the top one green (HeroIso.tsx);
+//     beside them (under them on phones), the isometric drawing, decorative: the pieces built from 2017 along a timeline, going into the green glass box
+//     (the Figma art, it arrives after the page transition and loops: HeroIso.tsx);
 //   2 Origin, plain text: the heading | the two paragraphs (no stat block, no photo);
 //   3 the milestones as a short story, after the homepage's rail (simpler): the heading row, then one ruled cell the years travel through sideways while
 //     the section is pinned, three at a time: the year on show at the centre with its title and text (its marker green), the others faint (their text

@@ -30,27 +30,10 @@
 .hs-x .hx-hero__sub { max-width: 32em; margin-top: clamp(28px, 4vh, 44px); font-size: var(--t-body-l); line-height: 1.4; letter-spacing: -0.008em; color: var(--graphite);
   text-wrap: pretty; }
 .hs-x .hx-hero .hx-acts { margin-top: clamp(28px, 4vh, 40px); }
-/* the drawing, in the site's isometric hand: white tops, light grey sides, 1 px ink hairlines, the one green on 2026's top; the dotted floor fades out */
+/* the drawing (HeroIso.tsx, the Figma art): its box holds its final size from the first paint (the svg's width and viewBox ratio), the art arrives in it
+   after the page transition (shared/iso/ArrivingIso.tsx) */
 .hs-x .hx-hero__art { justify-self: center; width: min(100%, 600px); margin: 0; pointer-events: none; }
-.hs-x .hx-iso { display: block; width: 100%; height: auto; overflow: visible; }
-/* the hero drawing waits, hidden, until its motion has set every starting state (motion.ts adds .is-ready), so the finished frame never flashes before
-   the build (a page reached through a page transition shows it first otherwise); if the script never runs, it shows after 3 s */
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-js] .hs-x .hx-hero__art:not(.is-ready) { opacity: 0; animation: hx-art-safe 0.4s 3s forwards; }
-}
-@keyframes hx-art-safe { to { opacity: 1; } }
-.hs-x .hx-iso * { vector-effect: non-scaling-stroke; }
-.hs-x .hx-iso .sl polygon { stroke: #111; stroke-width: 1; stroke-linejoin: round; }
-.hs-x .hx-iso .sl__t { fill: #fff; } .hs-x .hx-iso .sl__l { fill: #f2f2f0; } .hs-x .hx-iso .sl__r { fill: #e8e8e6; }
-/* the edges draw in by their dash offset (pathLength 1): plain strokes, Chrome measures dashes in screen space under non-scaling-stroke (the faces'
-   own 1 px outlines hold the hairline once they are in) */
-.hs-x .hx-iso .sl__e { fill: none; stroke: #111; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: none; }
-.hs-x .hx-iso__now { fill: var(--emerald); stroke: #111; stroke-width: 1; stroke-linejoin: round; }
-.hs-x .hx-iso__ripple { fill: none; stroke: var(--emerald); stroke-width: 1.5; stroke-linejoin: round; opacity: 0; }
-.hs-x .hx-iso__floor { fill: none; stroke: #111; stroke-opacity: 0.3; stroke-width: 2.2; stroke-linecap: round; }
-.hs-x .hx-iso__yr { font-family: var(--font-text); font-size: 13px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; fill: #111; fill-opacity: 0.55; }
-.hs-x .hx-iso .pw__b { fill: #e8e8e6; stroke: #111; stroke-width: 1; stroke-linejoin: round; }
-.hs-x .hx-iso :is(.pw__t, .pw__h) { fill: #fff; stroke: #111; stroke-width: 1; }
+.hs-x .hx-hero__art svg { display: block; width: 100%; height: auto; overflow: visible; }
 
 /* ---------------------------------------------------------------- 2 · Origin: the heading | the two paragraphs */
 .hs-x .hx-origin__body { display: flex; flex-direction: column; gap: 18px; max-width: 34em; padding-top: 10px; }
@@ -98,7 +81,7 @@
 @media (max-width: 859px) {
   .hs-x .hx-sec { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .hs-x .hx-hero { grid-template-columns: minmax(0, 1fr); padding-left: 0; padding-right: 0; }
-  .hs-x .hx-hero__art { justify-self: start; width: min(80%, 340px); }
+  .hs-x .hx-hero__art { justify-self: start; width: min(100%, 460px); }   /* the drawing is wide (1404 × 1128): the column's full width */
   .hs-x .hx-rail { padding: 32px 0 32px 16px; }
   .hs-x .hx-st { width: min(80vw, 340px); scroll-margin-left: 16px; }
   .hs-x .hx-st__y { padding-bottom: 16px; }

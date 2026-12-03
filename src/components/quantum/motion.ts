@@ -1,7 +1,7 @@
 // /quantum-security's motion (the reference page's, on our pieces):
-//   - the homepage's ruled grid does the arrivals (../v3/proof-deeper/motion.ts) and protocol/final's drawings build as they arrive (art.ts);
+//   - the homepage's ruled grid does the arrivals (../v3/proof-deeper/motion.ts);
 //   - the h1 rises word by word on load, each [data-split] heading as it arrives (SplitText); the hero's [data-in] lines follow; [data-up] rises;
-//   - the hero's plate: once drawn and while in view, its mint disc orbits the dashed ring (16 s a turn) and the ring's dashes run (CSS, .is-run);
+//   - the hero's drawing is not here: it arrives after the page transition, draws itself in and runs its own loop (./HeroLattice.tsx, ./hero-live.ts);
 //   - the chapter (desktop, motion on): the stage pins for 0.9 screen per step and the scroll drives one scene (scenes.ts) through the threat, the
 //     rotation and mainnet; the step's copy and the index follow, a hairline shows how far along it is; a click on an index item scrolls to its step.
 //     Phones and short screens: the steps stacked, each scene looping its own step. Reduced motion: each step's finished frame;
@@ -10,18 +10,16 @@ import { SplitText } from "gsap/SplitText";
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { smooth as smoothScroll } from "@/lib/motion/smooth";
 import { mount as gridMount } from "../v3/proof-deeper/motion";
-import { mountArt } from "../protocol/final/art";
 import { faces, stage, type Stage } from "../protocol/b/stage";
 import { atProgress, createChapter, createLayers, createRoadmap, loopU, stepParams } from "./scenes";
 
 export function mount(root: HTMLElement, ctx: MotionCtx) {
   const { reduced, gsap, ScrollTrigger } = ctx;
   const grid = gridMount(root, ctx);
-  const art = mountArt(root, ctx);
   const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<T>(s);
   const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = root) => [...el.querySelectorAll<T>(s)];
   const { mono, sans } = faces(root);
-  const stages: Stage[] = [], offs: (() => void)[] = [], splits: SplitText[] = [];
+  const stages: Stage[] = [], splits: SplitText[] = [];
   let dead = false;
 
   /* ── the headings and the hero's lines ── */
@@ -38,35 +36,6 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
       requestAnimationFrame(() => requestAnimationFrame(() => { if (!dead) el.classList.add("is-in"); }));
     });
     $$("[data-up]").forEach((el) => ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => el.classList.add("is-in") }));
-  }
-
-  /* ── 1 · the hero's orbit ── */
-  const hero = $("figure[data-art='hero']"), orbit = hero?.querySelector<SVGElement>("[data-orbit]"), disc = hero?.querySelector<SVGElement>("[data-disc]");
-  if (hero && orbit && disc && !reduced) {
-    const d = orbit.dataset, rx = +(d.rx ?? 0), ry = +(d.ry ?? 0), a0 = +(d.a0 ?? 0);
-    let raf = 0, t0 = 0, running = false, seen = false;
-    const frame = (now: number) => {
-      if (!t0) t0 = now;
-      const a = a0 + ((now - t0) / 16000) * Math.PI * 2;
-      // the disc is drawn at angle a0: move it by the difference
-      disc.setAttribute("transform", `translate(${(rx * Math.cos(a) - rx * Math.cos(a0)).toFixed(2)} ${(ry * Math.sin(a) - ry * Math.sin(a0)).toFixed(2)})`);
-      raf = requestAnimationFrame(frame);
-    };
-    const sync = () => {
-      const on = seen && hero.dataset.m === "done" && !document.hidden;
-      if (on === running) return;
-      running = on;
-      hero.classList.toggle("is-run", on);
-      if (on) { t0 = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
-    };
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); });
-    io.observe(hero);
-    hero.addEventListener("art:drawn", sync);
-    document.addEventListener("visibilitychange", sync);
-    offs.push(() => {
-      io.disconnect(); hero.removeEventListener("art:drawn", sync); document.removeEventListener("visibilitychange", sync);
-      cancelAnimationFrame(raf); disc.removeAttribute("transform"); hero.classList.remove("is-run");
-    });
   }
 
   /* ── 2 · the chapter ── */
@@ -139,9 +108,8 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
 
   return () => {
     dead = true;
-    stages.forEach((s) => s.destroy()); offs.forEach((o) => o()); splits.forEach((s) => s.revert()); mm?.revert();
+    stages.forEach((s) => s.destroy()); splits.forEach((s) => s.revert()); mm?.revert();
     $$("[data-in], [data-up]").forEach((el) => el.classList.remove("is-in"));
-    art();
     if (typeof grid === "function") grid();
   };
 }

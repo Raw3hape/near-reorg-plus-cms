@@ -10,7 +10,6 @@
 .ca .ca-lead { font-family:var(--font-text,var(--sans)); font-weight:400; font-size:var(--t-h4); line-height:var(--t-h4-lh); letter-spacing:var(--t-h4-tr); color:var(--ink); text-wrap:balance; }
 .ca .ca-h1 { white-space:nowrap; max-width:none; font-size:min(var(--text-page-h1), 6.6vw); }
 .ca .ca-hero__h { max-width:12.5em; }
-.ca .ca-art--hero { max-width:520px; }
 .ca .ca-why__row { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .ca .ca-card { flex-direction:column; align-items:flex-start; gap:0; padding-top:clamp(32px,5vh,48px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
 .ca .ca-card__art { width:min(300px,100%); margin:0 auto clamp(28px,4vh,40px); }

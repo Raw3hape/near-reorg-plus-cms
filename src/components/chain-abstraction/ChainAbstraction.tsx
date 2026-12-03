@@ -2,7 +2,8 @@
 // closes with ./CaClose). It is built from the Protocol page's pieces (the hero, the plates and their build: ../protocol/final; the dark pinned chapter,
 // the buttons and links, Go deeper's markup: ../protocol/b; the ruled grid: v3/proof-deeper), plus its own sections (.ca-*, ./chain-abstraction.css).
 // From the top:
-//   1 hero: the h1 (the small label), the headline (an h2 at display size), the line and the button | the isometric plate;
+//   1 hero: the h1 (the small label), the headline (an h2 at display size), the line and the button | the Figma isometric (./HeroIso.tsx: it arrives
+//     after the page transition, draws in, then loops);
 //   2 why: three cards, each a small plate over its heading and line;
 //   3 Unlocks (light gray): the heading | a photo; then the plate pinned (sticky) beside the three capabilities, the plate changing state with the step
 //     nearest the view's 60 % line;
@@ -15,8 +16,9 @@
 import { Acc, Arrow, Btn, ext, isExt, More, Spacer } from "../protocol/b/parts";
 import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
 import type { DeeperEntry } from "@/lib/blog/deeper";
-import { HERO as HERO_ART, SYSTEM as SYSTEM_ART, UNLOCKS as UNLOCKS_ART, WHY_1, WHY_2, WHY_3 } from "./drawings";
+import { SYSTEM as SYSTEM_ART, UNLOCKS as UNLOCKS_ART, WHY_1, WHY_2, WHY_3 } from "./drawings";
 import { CaRoot } from "./CaRoot";
+import { HeroIso } from "./HeroIso";
 import { FitTiles } from "../v3/proof-deeper/FitTiles";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
@@ -55,7 +57,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
             <p data-in=""><Btn l={HERO.cta} /></p>
           </div>
         </div>
-        <div className="pf-hero__art"><Art id="hero" d={HERO_ART} className="pf-art--hero ca-art--hero" /></div>
+        <div className="pf-hero__art"><HeroIso /></div>
       </section>
 
       {/* ───────────── 2 · why */}
