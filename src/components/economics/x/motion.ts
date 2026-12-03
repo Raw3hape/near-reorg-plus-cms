@@ -2,7 +2,8 @@
 // land where the lines meet, [data-rv] rises, the dot icons draw from dots as they come in); on top of it:
 //   - the h1 rises word by word on load, each h2 ([data-split]) as it comes in (SplitText, no masks: the Kepler word's overhang is never clipped);
 //     the hero's [data-in] lines follow the h1;
-//   - (the hero's drawing, HeroIso.tsx, runs its own ambient loop: src/lib/motion/loop.ts)
+//   - (the hero's drawing is not animated here: HeroIso.tsx loads it after the page transition and the h1's words, draws it in and loops it on its own,
+//     shared/iso/ArrivingIso.tsx)
 //   - the loop (LoopIso.tsx): one station on show at a time (data-step on the row: its station green, its name at full ink, the side out of it solid, the
 //     step itself at full ink beside it). Wide screens: the step crossing 60 % of the view is the one on show, and a dot runs the side out of it with the
 //     step's scroll. Past the last step all four stations are on show (data-done) and the dot runs the whole loop, only while the drawing is near the

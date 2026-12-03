@@ -13,6 +13,7 @@
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { smooth } from "@/lib/motion/smooth";
 import { mountIcons } from "./icons";
+import { afterTransition } from "@/lib/motion/arrival";
 
 const GAP = 8;                                   // px between the pill and the panel
 const OPEN_MS = 60, CLOSE_MS = 180, ZPAD = 6;    // hover intent
@@ -346,7 +347,9 @@ export function mount(header: HTMLElement, { reduced }: MotionCtx) {
   const wake = () => { until = performance.now() + 1500; if (!raf && !dead) raf = requestAnimationFrame(loop); };
   for (const t of ["scroll", "resize", "wheel", "touchmove", "keydown", "pointerdown", "click", "focusin"]) addEventListener(t, wake, { signal: ac.signal, passive: true, capture: true });
   header.addEventListener("pointerover", wake, on);
-  wake();
+  /* its first 1.5 s of frames (the tone under the pill: elementsFromPoint, the footer's place) wait for the page transition to end: they cost 90–150 ms
+     of frames under the rising curtain (Dec 3, 2026). The frame() above has already set the bar right for the first paint; any input wakes it sooner */
+  void afterTransition().then(() => { if (!dead) wake(); });
   addEventListener("resize", () => { placePop(true); fitMap(); measureSpread(); if (!isMob() && st.map) setMap(false); }, on);
   measureSpread();
   addEventListener("load", () => { placePop(true); fixStarts(); }, on);

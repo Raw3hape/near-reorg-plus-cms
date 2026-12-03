@@ -59,7 +59,8 @@
 .cmx-h1 { font-size: var(--text-page-h1); line-height: 0.98; letter-spacing: -0.034em; max-width: 10.5em; }
 .cmx-h1 .accent { font-size: 1.3em; letter-spacing: -0.035em; }
 .cmx-hero__sub { max-width: 31em; font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.006em; color: var(--graphite); text-wrap: pretty; }
-/* the drawing (./HeroWeb.tsx: Figma 1237:62419, inlined, on its own ambient loop): wide, so it fills the hero's right half, centred beside the text */
+/* the drawing (./HeroWeb.tsx: Figma 1237:62419, loaded after the page transition into an empty svg whose viewBox holds the box, then drawn in and on its own
+   ambient loop; no [data-rv] reveal, its intro is its own): wide, so it fills the hero's right half, centred beside the text */
 .cmx-hero__art { justify-self: center; width: min(100%, 680px); margin: 0; }
 .cmx-hero__art svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* the contact shadows tighten round their own middle as the spheres lift */

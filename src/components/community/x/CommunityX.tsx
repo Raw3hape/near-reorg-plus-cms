@@ -2,7 +2,8 @@
 // near.org/community, version X · MVP (the design review of Nov 19, 2026): C ("Editorial") made more typographic. Mostly copy, one drawing in the hero's right half, no
 // eyebrows, no decorative numerals, no ruled grid near the header (the homepage's grid frames the figures, the channels and the ways), no photos. The sections, in the doc's order:
 //   1 the hero: the H1 (Montreal Book, its Kepler word, the green square) with the subhead and the two actions on the left; one isometric drawing
-//     on the right, filling its half of the hero (./HeroWeb.tsx: Figma 1237:62419, communities trading people over bridges to the hub, on a loop);
+//     on the right, filling its half of the hero (./HeroWeb.tsx: Figma 1237:62419, communities trading people over bridges to the hub; it arrives after
+//     the transition and the words, draws in, then loops; no reveal of its own);
 //   2 the community in four figures, set large on the paper (sample values, tagged);
 //   3 events: the heading and its links held on the left, the gatherings as a list of dates on the right (date, title, city, kind);
 //   4 the Legion: the dark band. Its heading, its statement set large and wiped from faint to paper as it is read, the members line and the action;
@@ -67,7 +68,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
             <TextLink href={HERO.secondary.href}>{HERO.secondary.label}</TextLink>
           </p>
         </div>
-        <figure className="cmx-hero__art" data-rv="" style={{ ["--rv" as string]: 4 }} aria-hidden="true"><HeroWeb /></figure>
+        <figure className="cmx-hero__art" aria-hidden="true"><HeroWeb /></figure>
       </header>
 
       {/* ───────────── 2 · the community in four figures */}

@@ -4,7 +4,6 @@
 /* ================================================================ 1 · the hero: one screen, no pin; the drawing can travel over the section below */
 .fe-page .fe-hero { position: relative; z-index: 3; height: auto !important; }
 .fe-page .fe-hero .fb-hero__stage { position: relative !important; overflow: visible; }
-:root[data-js] .fe-page .fe-hero:not(.is-ready) .fe-art { opacity: 0; }
 .fe-art { position: absolute; z-index: 1; right: calc(var(--margin) - 2vw); top: clamp(230px, 28vh, 280px); width: min(50vw, 820px); height: min(70vh, 640px);
   pointer-events: none; }
 /* the Figma orbit (HeroOrbit.tsx): the art keeps its own strokes and fills; the loop moves its parts with transforms (no CSS transitions on them) */

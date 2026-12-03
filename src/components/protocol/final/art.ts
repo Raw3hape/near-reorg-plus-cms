@@ -1,6 +1,6 @@
 // The final Protocol page: the motion of the Vercel page's drawings (stack-kit r41, js/motion/motion.js §4, ported to the page's markup). Look:
-// protocol-final.css (under .pr-f[data-motion], set by the grid's motion unless reduced motion). The hero's drawing is not one of these: it runs its
-// own ambient loop (./HeroShards.tsx).
+// protocol-final.css (under .pr-f[data-motion], set by the grid's motion unless reduced motion). The hero's drawing is not one of these: it arrives
+// after the page transition, draws itself in and runs its own ambient loop (./HeroShards.tsx, ./hero-shards-live.ts).
 //   - the build: as a drawing arrives (its top past 90 % of the view) its outlines draw on (pathLength 1), the floor and the dashed grid fade in, the
 //     details and faces follow, the dots last; the mint marks (.hi) are there from the first frame. A drawing already above the view (a reload
 //     mid-page) is simply finished;

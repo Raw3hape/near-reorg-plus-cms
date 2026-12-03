@@ -15,23 +15,20 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const f = (n: number) => n.toFixed(3);
 
 /* ==================================================================== the hero */
-// The headline's words rise, the line under them follows, the drawing fades up. The drawing then keeps itself alive (HeroOrbit.tsx, its own loop).
+// The headline's words rise, the line under them follows. The drawing comes after, on its own (HeroOrbit.tsx: it loads, draws in and loops once they have).
 function mountHero(root: HTMLElement, { reduced, gsap }: MotionCtx) {
   const hero = root.querySelector<HTMLElement>(".fe-hero");
-  const art = hero?.querySelector<HTMLElement>(".fe-art");
-  if (!hero || !art) return;
+  if (!hero) return;
   const words = Array.from(hero.querySelectorAll<HTMLElement>(".fb-wi")), after = Array.from(hero.querySelectorAll<HTMLElement>("[data-hero-rv]"));
   if (reduced) { hero.classList.add("is-ready"); return () => hero.classList.remove("is-ready"); }
 
   gsap.set(words, { yPercent: 40, autoAlpha: 0 });   /* unmasked: the words rise a little and fade in, so no letter is ever clipped */
   gsap.set(after, { autoAlpha: 0, y: 18 });
-  gsap.set(art, { autoAlpha: 0, y: 24 });
   hero.classList.add("is-ready");
   const tl = gsap.timeline({ delay: 0.1 });
   tl.to(words, { yPercent: 0, autoAlpha: 1, duration: 1.1, ease: "power4.out", stagger: 0.04 }, 0)
-    .to(after, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.1 }, 0.45)
-    .to(art, { autoAlpha: 1, y: 0, duration: 1.4, ease: "power3.out" }, 0.2);
-  return () => { tl.kill(); gsap.set(art, { clearProps: "all" }); hero.classList.remove("is-ready"); };
+    .to(after, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.1 }, 0.45);
+  return () => { tl.kill(); hero.classList.remove("is-ready"); };
 }
 
 /* ==================================================================== smaller */

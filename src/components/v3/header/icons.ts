@@ -2,6 +2,7 @@
 // Every <i data-icon="name"> under the root renders as inline SVG from public/nav/icons/<name>.svg (one file per icon).
 // Hairline ink, one green element. Motion: an icon rests as dots along its paths and draws into lines when it first enters the view,
 // when its panel opens (draw(root)) and on hover / focus of its link; the green comes last. Reduced motion: drawn, no motion.
+import { afterTransition } from "@/lib/motion/arrival";
 const NS = "http://www.w3.org/2000/svg";
 const BASE = "/nav/icons/";
 // the files in public/nav/icons (an unknown name is never fetched)
@@ -219,10 +220,15 @@ export function mountIcons(root: HTMLElement, reduced: boolean) {
     });
   }
 
-  root.querySelectorAll<HTMLElement>("i[data-icon]").forEach((i) => {
-    const name = resolve(i.getAttribute("data-icon") || "");
-    if (!NAMES.includes(name)) { console.warn('[icons] unknown icon "' + name + '"'); return; }
-    load(name).then((txt) => build(i, txt), () => { /* offline: the slot stays empty */ });
+  /* built once the page transition has ended (lib/motion/arrival.ts afterTransition; at once without one): building and laying out every icon on the page
+     (parsing, inserting, getTotalLength along every path) cost 115–140 ms of frames while the curtain rose (Dec 3, 2026). They draw in from dots anyway */
+  void afterTransition().then(() => {
+    if (dead) return;
+    root.querySelectorAll<HTMLElement>("i[data-icon]").forEach((i) => {
+      const name = resolve(i.getAttribute("data-icon") || "");
+      if (!NAMES.includes(name)) { console.warn('[icons] unknown icon "' + name + '"'); return; }
+      load(name).then((txt) => build(i, txt), () => { /* offline: the slot stays empty */ });
+    });
   });
 
   let rt = 0;

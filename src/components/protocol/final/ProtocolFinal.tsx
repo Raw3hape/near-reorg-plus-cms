@@ -3,7 +3,8 @@
 //   B = our version B (../b, now at /protocol-b): the live lanes on canvas, the pinned chapter.
 // From the top:
 //   1 hero (V, bare paper): the h1 "Protocol" (the small label), the headline (an h2 at display size), the line and the button | the shards drawing
-//     (Figma 1279:9272: lanes of cubes settling into one chain; ./HeroShards.tsx, its own ambient loop);
+//     (Figma 1279:9272: lanes of cubes settling into one chain; ./HeroShards.tsx: it arrives after the transition and the words,
+//     draws in, then runs its own ambient loop);
 //   2 the proof (V): the green rule and six figures, the ruled grid's first row, sitting right on the dark band;
 //   3 the chapter (B): the dark band, "Built for AI scale from day one", the three properties, the pinned lanes through Nightshade 3.0, dynamic
 //     resharding and the private shard (B's band without its quantum step: quantum is V's section below, and the index links to it);

@@ -40,8 +40,21 @@ function watchVisibility() {
   document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; last = 0; } else wake(); });
 }
 
-const reduced = () =>
+const reduced = () => prefersReducedMotion();
+
+export const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-rm");
+
+/** runs `loop` on `el` (from its frame(0)) while `el` is on screen; returns the stop. ArrivingIso starts its loop with it once the drawing has drawn in. */
+export function runLoop(el: Element, loop: Loop): () => void {
+  watchVisibility();
+  const e: Entry = { loop, el, on: false, t: 0 };
+  live.add(e);
+  loop.frame(0);
+  const io = new IntersectionObserver(([en]) => { e.on = en.isIntersecting; if (e.on) wake(); }, { rootMargin: "120px 0px" });
+  io.observe(el);
+  return () => { io.disconnect(); live.delete(e); loop.reset?.(); };
+}
 
 /** runs `make(root)`'s loop while `ref`'s element is on screen. `make` is called once, after mount, with the element (query your groups in it). */
 export function useLoop<E extends Element>(ref: RefObject<E | null>, make: (root: E) => Loop | null) {
@@ -50,13 +63,7 @@ export function useLoop<E extends Element>(ref: RefObject<E | null>, make: (root
     if (!el || reduced()) return;
     const loop = make(el);
     if (!loop) return;
-    watchVisibility();
-    const e: Entry = { loop, el, on: false, t: 0 };
-    live.add(e);
-    loop.frame(0);
-    const io = new IntersectionObserver(([en]) => { e.on = en.isIntersecting; if (e.on) wake(); }, { rootMargin: "120px 0px" });
-    io.observe(el);
-    return () => { io.disconnect(); live.delete(e); loop.reset?.(); };
+    return runLoop(el, loop);
     // `make` is a module-level function in every caller; it never changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
