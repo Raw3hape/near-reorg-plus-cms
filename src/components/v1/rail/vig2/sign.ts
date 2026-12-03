@@ -1,7 +1,7 @@
 /* Home v7 · "Own your identity." (D189): the signed account. Your coin (the account) signs the document above; the signed document acts on three places on
  * the board below. Behind the vignette contract (./index.ts): create(host) -> { el, set(a), idle(t, w), dispose() }, in place of ./identity.ts wherever the
  * rail's section carries data-identity="sign" (RailV4 identity="sign": home v7 only).
- * The art: public/v1/vig2/sign.svg, the Figma "P5 · editable" (TJ38G7245lEghviUBaCTFJ 918:299) regrouped so its parts can move; at rest it is the export:
+ * The art: public/v1/vig2/sign.svg, the Figma "P5 · editable" (TJ38G7245lEghviUBaCTFJ 973:1267, was 918:299) regrouped so its parts can move; at rest it is the export:
  *   .s-base (the lower plate: faces .s-bf, the grid's outline .s-gln, 33 dots .s-dot, three green places: halo .s-tr, dot .s-td) · 3 × .s-ar (line .s-al,
  *   head .s-ah) · 3 × .s-dl (the dotted verticals) · .s-doc (faces, its outline .s-fln, the folded corner, three text lines .s-tx, the box .s-box, the
  *   signature .s-sig, the check .s-chk) · .s-car (the coin's arrow: .s-cal, .s-cah) · .s-coin.
@@ -10,7 +10,7 @@
  *   A .02-.30  the lower plate lands (26 units, out3, fading in), its grid's outline draws (.08-.30), the dots pop from the back to the front (.12-.38)
  *   A .22-.42  the dotted verticals draw up from the lower plate
  *   A .26-.50  the document lands (34 units); its outline draws (.40-.54), the text lines draw one after another (.44-.60), the box draws (.46-.60)
- *   A .42-.62  the coin drops in (60 units) to just above the card (it rests 30 units lower than in the Figma, closer to the card), then its arrow draws
+ *   A .42-.62  the coin drops in (60 units) to its place above the card (the Figma height again, Dec 2; it had rested 30 units lower), then its arrow draws
  *              down onto the document (.58-.70) and the head lands
  *   A .60-.70  the signature is written in ink, left to right; as the coin settles it wipes to green, left to right (.70-.82), and stays green; the
  *              check is ticked (.78-.84)
@@ -18,13 +18,14 @@
  *              way to the green one, the halo opens round it); everything is home by a = 1
  *   L .00-.80  the leave, quicker, roughly the reverse: the places go grey and the arrows retract into them; the check and the signature go; the coin's arrow
  *              pulls back up and the coin lifts away; the document lifts and fades; the verticals; the lower plate. a = 2: hidden.
- *   At a = 1 every transform is the identity, every opacity 1, every mask removed: the dom is the art (Figma's, with Lawrence's two changes: the coin
- *   30 units lower, the signature green); the idle's added nodes sit at opacity 0.
+ *   At a = 1 every transform is the identity, every opacity 1, every mask removed: the dom is the art (Figma's, with one change: the signature
+ *   green); the idle's added nodes sit at opacity 0.
  *
  * idle(t, w), additive on set(a)'s values, all along the iso vertical, out of phase; v4's rail (.layer--v4, as home v7) the LIVE amplitudes, else small ones:
  *   the coin floats (5.8 s) and the document breathes (4.6 s), every line between them stretching so it still meets both ends; and every 7.2 s the act again:
- *   a green bead runs down the coin's arrow and the check flashes green, then a bead drops down each arrow to its place
- *   (.35 s apart) and the place's halo pings out. At w = 0 the offsets are written back to zero once and idle goes dormant.
+ *   a green bead runs down the coin's arrow while the green signature fades to ink and is signed again, left to right; the check flashes green, then a bead
+ *   drops down each arrow to its place (.35 s apart), the place's halo pings out and a ripple runs from it across the board, the dots swelling as it passes.
+ *   At w = 0 the offsets are written back to zero once and idle goes dormant.
  */
 import type { Vignette } from "./index";
 import { mountArt, liveTf, q } from "./art";
@@ -87,7 +88,7 @@ export function create(host: HTMLElement): Vignette {
     /* ── the parts ── */
     const base = part($(".s-base"));
     const gln = line($(".s-gln"));
-    const dots = $$(".s-dot").map((n) => ({ ...part(n), cx: +n.getAttribute("cx")!, cy: +n.getAttribute("cy")! }));
+    const dots = $$(".s-dot").map((n) => ({ ...part(n), cx: +n.getAttribute("cx")!, cy: +n.getAttribute("cy")!, k: 1 }));
     /* the dots pop from the back of the plate to the front: by their depth (cy) */
     const DY0 = Math.min(...dots.map((d) => d.cy)), DY1 = Math.max(...dots.map((d) => d.cy));
     const tds = $$(".s-td"), trs = $$(".s-tr");
@@ -160,7 +161,7 @@ export function create(host: HTMLElement): Vignette {
       /* the lower plate, its grid, its dots */
       { const p = o3(seg(A, 0.02, 0.24)), q = seg(L, 0.45, 0.8); tr(base, 0, -26 * (1 - p) - 20 * q * q); op(base, seg(A, 0.02, 0.13) * (1 - q)); }
       draw(gln, o3(seg(A, 0.08, 0.3)));
-      for (const D of dots) { const t0 = 0.12 + 0.18 * (D.cy - DY0) / (DY1 - DY0), k = o3(seg(A, t0, t0 + 0.08)); sc(D, k < 0.001 ? 0.001 : k, D.cx, D.cy); op(D, k > 0.001 ? 1 : 0); }
+      for (const D of dots) { const t0 = 0.12 + 0.18 * (D.cy - DY0) / (DY1 - DY0), k = o3(seg(A, t0, t0 + 0.08)); D.k = k < 0.001 ? 0.001 : k; sc(D, D.k, D.cx, D.cy); op(D, k > 0.001 ? 1 : 0); }
 
       /* the verticals */
       { let done = 1; dls.forEach((D, i) => { const p = io(seg(A, 0.22 + 0.03 * i, 0.38 + 0.03 * i)); if (p < 1) done = 0; draw(dlM[i], p); }); dlMaskOn(done ? 0 : 1);
@@ -199,6 +200,8 @@ export function create(host: HTMLElement): Vignette {
       wDoc(); wCoin();
     }
 
+    let sigIdle = 0, ripOn = 0;
+    const RIP = 1.7;                                          /* the ripple's run (s) */
     /* the idle: amplitudes in css px, periods in s */
     const AD = LIVE ? 2.2 : 1.0, AC = LIVE ? 3.0 : 1.0;
     let dormant = 1;
@@ -224,6 +227,10 @@ export function create(host: HTMLElement): Vignette {
         else { if (w === 0) tr(cBead, 0, 0); op(cBead, 0); }
       }
       if (gChk) { const p = seg(c, 2.1, 2.25), f = 1 - seg(c, 2.5, 3.2); op(gChk, w * p * f); }
+      /* the signature signs again: its green fades back to ink as the coin's bead runs (.5 - 1.0), then is rewritten left to right (1.0 - 1.8) */
+      { const on = c >= 0.5 && c < 1.8;
+        if (on && w > 0) { const p = c < 1.0 ? 1 : io(seg(c, 1.0, 1.8)), o = c < 1.0 ? 1 - seg(c, 0.5, 1.0) : 1; draw(gSig, 1 - w * (1 - p), 1 - w * (1 - o)); sigIdle = 1; }
+        else if (sigIdle) { draw(gSig, 1); sigIdle = 0; } }
       for (let k = 0; k < 3; k++) {
         const Ar = arrows[k], d = c - (2.6 + 0.35 * k), B = aBeads[k];
         if (d >= 0 && d < 0.9 && w > 0) { const p = d / 0.9, e = p * p * (3 - 2 * p), ya = Ar.y0 + 4 + docY + offDoc, yb = Ar.y1 - 6;
@@ -232,6 +239,20 @@ export function create(host: HTMLElement): Vignette {
         const Pg = pings[k], f = d - 0.9;
         if (f >= 0 && f < 1.1 && w > 0) { const e = o2(f / 1.1); sc(Pg.P, 1 + 1.4 * e, Pg.cx, Pg.cy); op(Pg.P, 0.9 * (1 - e) * w); }
         else { if (w === 0) sc(Pg.P, 1, Pg.cx, Pg.cy); op(Pg.P, 0); }
+      }
+      /* the ripple: from each place, as its bead lands, a wave runs out across the board and the dots it passes swell and settle (iso distance) */
+      const live = w > 0 && c >= 3.5 && c < 3.5 + 0.7 + RIP;
+      if (live || ripOn) {
+        for (const D of dots) {
+          let b = 0;
+          if (live) for (let k = 0; k < 3; k++) {
+            const f = c - (3.5 + 0.35 * k); if (f < 0 || f > RIP) continue;
+            const Pl = places[k], dx = D.cx - Pl.cx, dy = (D.cy - Pl.cy) * 1.733, z = (f * 95 - Math.sqrt(dx * dx + dy * dy)) / 13;
+            b = Math.max(b, Math.exp(-z * z) * (1 - f / RIP));
+          }
+          sc(D, D.k * (1 + 0.9 * b * w), D.cx, D.cy);
+        }
+        ripOn = live ? 1 : 0;
       }
     }
     return { set, idle };
