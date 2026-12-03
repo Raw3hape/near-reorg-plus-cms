@@ -15,11 +15,13 @@ const TAG = { posts: "cms:posts", post: (slug: string) => `cms:post:${slug}`, ca
 
 export type Pic = { src: string; w: number | null; h: number | null; alt: string };
 export type Term = { name: string; slug: string };
+/** the cover's cuts (16:9, 1:1, 9:16) when the post has them; a missing one means the site crops `image` from its centre (docs/news-image-ratios.md) */
+export type Cuts = { wide: Pic | null; square: Pic | null; tall: Pic | null };
 /** `video`: a video post's video (lib/blog/video.ts), null for an article */
 /** every post's public author: NEAR (Nov 20, 2026). The CMS keeps who wrote it (permissions, history); the site never reads or shows that person */
 export const PUBLIC_AUTHOR = "NEAR";
 
-export type PostCard = { slug: string; title: string; excerpt: string | null; image: Pic | null; publishedAt: string; author: string; category: Term | null; tags: Term[]; video: Video | null };
+export type PostCard = { slug: string; title: string; excerpt: string | null; image: Pic | null; cuts?: Cuts; publishedAt: string; author: string; category: Term | null; tags: Term[]; video: Video | null };
 export type LivePost = PostCard & {
   visibility: "PUBLIC" | "UNLISTED";
   updatedAt: string;
@@ -52,7 +54,7 @@ const pic = (src: string | null, media: Record<string, MediaInfo>): Pic | null =
 };
 
 const cardSelect = {
-  slug: true, title: true, excerpt: true, featuredImage: true, publishedAt: true, createdAt: true, video: true,
+  slug: true, title: true, excerpt: true, featuredImage: true, imageWide: true, imageSquare: true, imageTall: true, publishedAt: true, createdAt: true, video: true,
   categories: { orderBy: { position: "asc" }, select: { category: { select: { name: true, slug: true } } } },
   tags: { orderBy: { name: "asc" }, select: { name: true, slug: true } },   // the index filters by them (D244)
 } satisfies Prisma.PostSelect;
@@ -66,6 +68,7 @@ const videoOf = (value: string | null, media: Record<string, MediaInfo>): Video 
 
 const toCard = (p: CardRow, media: Record<string, MediaInfo>): PostCard => ({
   slug: p.slug, title: p.title, excerpt: p.excerpt, image: pic(p.featuredImage, media),
+  cuts: { wide: pic(p.imageWide, media), square: pic(p.imageSquare, media), tall: pic(p.imageTall, media) },
   publishedAt: (p.publishedAt ?? p.createdAt).toISOString(), author: PUBLIC_AUTHOR, category: p.categories[0]?.category ?? null, tags: p.tags,
   video: videoOf(p.video, media),
 });
@@ -80,7 +83,7 @@ export async function getLivePosts(): Promise<PostCard[]> {
     db.post.findFirst({ where: { status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { gt: now } }, orderBy: { publishedAt: "asc" }, select: { publishedAt: true } }),
   ]);
   lifeUntil(next?.publishedAt);
-  const media = await mediaFor(rows.flatMap((r) => [r.featuredImage, r.video].filter((u): u is string => !!u)));
+  const media = await mediaFor(rows.flatMap((r) => [r.featuredImage, r.imageWide, r.imageSquare, r.imageTall, r.video].filter((u): u is string => !!u)));
   return rows.map((r) => toCard(r, media));
 }
 

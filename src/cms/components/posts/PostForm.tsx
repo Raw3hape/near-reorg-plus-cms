@@ -8,6 +8,9 @@ import { DropdownMenu } from 'radix-ui'
 import { toast } from 'sonner'
 import BlockEditor from '@/cms/components/editor/BlockEditor'
 import MediaPickerModal from '@/cms/components/media/MediaPickerModal'
+import { CoverCuts } from './cover/CoverCuts'
+import { CropDialog } from './cover/CropDialog'
+import { CUT_INFO, type CutField, type CutKind } from './cover/cuts'
 import { useNavigationGuard } from '@/cms/components/NavigationGuardProvider'
 import { Button } from '@/cms/components/ui/button'
 import { Input } from '@/cms/components/ui/input'
@@ -31,6 +34,8 @@ type Status = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
 type Visibility = 'PUBLIC' | 'UNLISTED'
 type Form = {
   title: string; slug: string; excerpt: string; featuredImage: string; metaTitle: string; metaDescription: string
+  /** the cover's cuts (16:9, 1:1, 9:16): '' = Auto, the site crops the cover from its centre (cover/CoverCuts.tsx) */
+  imageWide: string; imageSquare: string; imageTall: string
   metaImage: string; visibility: Visibility; categoryIds: string[]; tagIds: string[]; body: string
   takeaways: string[]; layout: PostLayout | null
   /** The video field as typed or chosen (a /cms file or a YouTube/Vimeo link); sent normalized (videoToSend). */
@@ -46,6 +51,7 @@ const AUTOSAVE_MS = 2000
 function formFromPost(post: PostRecord | null): Form {
   return {
     title: post?.title ?? '', slug: post?.slug ?? '', excerpt: post?.excerpt ?? '', featuredImage: post?.featuredImage ?? '',
+    imageWide: post?.imageWide ?? '', imageSquare: post?.imageSquare ?? '', imageTall: post?.imageTall ?? '',
     metaTitle: post?.metaTitle ?? '', metaDescription: post?.metaDescription ?? '', metaImage: post?.metaImage ?? '',
     visibility: post?.visibility ?? 'PUBLIC',
     categoryIds: post?.categories.map((join) => join.categoryId) ?? [], tagIds: post?.tags.map((tag) => tag.id) ?? [],
@@ -107,7 +113,8 @@ export default function PostForm({ initialPost, categories, tags, permissions }:
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
   const [gone, setGone] = useState(false)
-  const [mediaField, setMediaField] = useState<'featuredImage' | 'metaImage' | 'video' | null>(null)
+  const [mediaField, setMediaField] = useState<'featuredImage' | 'metaImage' | 'video' | CutField | null>(null)
+  const [cropping, setCropping] = useState<CutKind | null>(null)
   // Article or Video: the editor's own state, so choosing Video before adding the video does not flip back on save.
   const [format, setFormat] = useState<PostFormat>(() => initialPost?.video ? 'video' : 'article')
   const [videoBroken, setVideoBroken] = useState(false)
@@ -574,6 +581,10 @@ export default function PostForm({ initialPost, categories, tags, permissions }:
           </div>}
         </div> : <div className="pt-10">{editable && <Button type="button" variant="ghost" size="sm" className="cms-press -ml-2 h-7 text-xs text-muted-foreground" onClick={() => setMediaField('featuredImage')}><ImagePlus />Add cover</Button>}</div>}
 
+        <CoverCuts editable={editable} cover={cover}
+          values={{ wide: safeUrl(form.imageWide), square: safeUrl(form.imageSquare), tall: safeUrl(form.imageTall) }}
+          onCrop={setCropping} onChoose={(cut) => setMediaField(CUT_INFO[cut].field)} onAuto={(cut) => update(CUT_INFO[cut].field, '')} />
+
         <AutoTextarea ref={titleRef} aria-label="Post title" placeholder="Untitled" value={form.title} maxLength={500} disabled={!editable}
           onChange={(event) => {
             const title = event.target.value.replace(/\n/g, ' ')
@@ -649,12 +660,16 @@ export default function PostForm({ initialPost, categories, tags, permissions }:
           afterPublishClose.current = null
           requestAnimationFrame(run) } }} />}
     {post && <RevisionsPanel open={revisionsOpen} onOpenChange={setRevisionsOpen} postId={post.id} expectedUpdatedAt={post.updatedAt} canRestore={editable} onRestore={acceptPost} onRestoreBusyChange={setBusy} />}
+    {cover && cropping && <CropDialog open cut={cropping} src={cover} onClose={() => setCropping(null)} onSaved={(url) => update(CUT_INFO[cropping].field, url)} />}
     <MediaPickerModal open={!!mediaField} kind={mediaField === 'video' ? 'video' : 'image'} onClose={() => setMediaField(null)} onSelect={(selected, items) => { const url = safeUrl(Array.isArray(selected) ? selected[0] : selected)
       if (mediaField === 'video' && url) { setVideoBroken(false)
         update('video', url)
         // A post without a cover takes the video's poster: the picture of its card in the blog and of the player before play.
         const poster = safeUrl(items[0]?.posterUrl ?? '')
         if (poster && !form.featuredImage) { update('featuredImage', poster); toast.success("Cover set from the video's poster") } }
+      else if (mediaField === 'featuredImage' && url) { update('featuredImage', url)
+        // custom cuts keep their own images: say so, they may show the old cover
+        if (url !== form.featuredImage && (form.imageWide || form.imageSquare || form.imageTall)) toast.info('New cover. Its custom sizes still show their own images: crop them again or set them to Auto.') }
       else if (mediaField && url) update(mediaField, url)
       setMediaField(null) }} />
   </div>

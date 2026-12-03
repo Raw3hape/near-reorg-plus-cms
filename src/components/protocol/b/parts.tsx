@@ -44,7 +44,8 @@ const COVERS: Record<string, string> = {
   "https://www.near.org/blog/making-near-protocol-post-quantum-safe": "/images/home/deeper/home-deeper-quantum-readiness-v2.webp",
 };
 /** a Go deeper item: its link, title, one line, and a cover (null: none) */
-export type DeeperItem = { href: string; title: string; body: string; img: string | null; label?: string };
+/** `imgWide` / `imgSquare`: the post's own 16:9 and 1:1 cuts of its cover (first and second cover); missing, `img` is cropped from its centre */
+export type DeeperItem = { href: string; title: string; body: string; img: string | null; imgWide?: string | null; imgSquare?: string | null; label?: string };
 /** the doc's Go deeper items (near.org posts), their lines capitalised, the two with the homepage's photos carrying them */
 export const DEEPER_ITEMS: DeeperItem[] = DEEPER.items.map((it) => ({ href: it.href, title: it.title, body: it.body.charAt(0).toUpperCase() + it.body.slice(1), img: COVERS[it.href] ?? null }));
 
@@ -248,7 +249,7 @@ export function Secure() {
  *  homepage's photos); none: the doc's, the two with photos as covers */
 export function Deeper({ items }: { items?: readonly DeeperItem[] } = {}) {
   if (items && !items.length) return null;   // no CMS posts: no section (nothing hard-coded fills it, Dec 3)
-  const featured = items ? items.slice(0, 2) : DEEPER_ITEMS.filter((it) => it.img);
+  const featured = items ? items.slice(0, 2).map((it, i) => ({ ...it, img: (i === 0 ? it.imgWide : it.imgSquare) ?? it.img })) : DEEPER_ITEMS.filter((it) => it.img);
   const rows = items ? items.slice(2) : DEEPER_ITEMS.filter((it) => !it.img);
   return (
     <section className="l-sec pb-deeper" aria-labelledby="pb-gd-t">

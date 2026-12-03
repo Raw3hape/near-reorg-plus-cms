@@ -1,6 +1,6 @@
 # News from NEAR: covers per aspect ratio (option C, to pick up later)
 
-Status: **not built**. Option A is live (Dec 3, 2026); this is the follow-up agreed on the same day.
+Status: **built** (Dec 3, 2026, branch feat/cover-ratios): the CMS keeps the three cuts and the site uses them; option A's centre crop stays the fallback. See "Writing a post" in `src/cms/README.md`.
 
 ## Where we are (option A)
 
@@ -21,7 +21,9 @@ sides only, and the section fits one screen.)
 A 16:9 image shows whole in the first cover; in the square one it loses its sides (it keeps the middle 56 %), so a subject off-centre can be cut.
 Going back to 1:1 + 9:16 (a taller section, more posts beside it) only makes sense with option C, since a 9:16 crop of a 16:9 image keeps a third of it.
 
-## Option C: the CMS keeps a cut per ratio
+## Option C: the CMS keeps a cut per ratio (built)
+
+As built: three fields (`imageWide`, `imageSquare`, `imageTall`; the 16:9 too, so a cover that is not 16:9 can be cut for the wide slots), a crop tool in the editor that cuts on the server (no canvas, full resolution, a new library item), Upload / Auto per cut, the MCP tools and guide, the media references. The plan as first written follows.
 
 Each post carries its cover in the three ratios the site uses, composed for each one, so nothing is cropped by the browser:
 

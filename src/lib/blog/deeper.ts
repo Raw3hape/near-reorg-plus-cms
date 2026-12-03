@@ -19,7 +19,7 @@ export async function latestPosts(n: number, where = "Go deeper"): Promise<Deepe
   try {
     return (await getLivePosts()).slice(0, n).map((p) => {
       const type = cardType(p);
-      return { href: postHref(p.slug), title: p.title, body: p.excerpt?.trim() ?? "", img: p.image?.src ?? null, type, label: LABEL[type], date: longDate(p.publishedAt) };
+      return { href: postHref(p.slug), title: p.title, body: p.excerpt?.trim() ?? "", img: p.image?.src ?? null, imgWide: p.cuts?.wide?.src ?? null, imgSquare: p.cuts?.square?.src ?? null, type, label: LABEL[type], date: longDate(p.publishedAt) };
     });
   } catch (e) {
     console.error(`[${where}] Go deeper: the CMS posts could not be read; showing the page's own items`, e);

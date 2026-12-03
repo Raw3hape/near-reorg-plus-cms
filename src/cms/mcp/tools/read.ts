@@ -4,7 +4,7 @@ import { isLive, ok, postUrls, type Ctx, type Def } from './shared'
 export type RawPost = {
   id: string; slug: string; title: string; status: string; visibility: string; body: string
   publishedAt: string | null; updatedAt: string
-  excerpt?: string | null; featuredImage?: string | null; metaTitle?: string | null
+  excerpt?: string | null; featuredImage?: string | null; imageWide?: string | null; imageSquare?: string | null; imageTall?: string | null; metaTitle?: string | null
   metaDescription?: string | null; metaImage?: string | null
   categories?: { category: { id: string; name: string; slug: string } }[]; tags?: { id: string; name: string; slug: string }[]
   author?: { name: string | null } | null
@@ -16,6 +16,7 @@ export function shapePost(origin: string, p: RawPost, withBody = false) {
     id: p.id, slug: p.slug, title: p.title, status: p.status, visibility: p.visibility,
     publishedAt: p.publishedAt, updatedAt: p.updatedAt, live: isLive(p),
     excerpt: p.excerpt ?? null, featuredImage: p.featuredImage ?? null,
+    imageWide: p.imageWide ?? null, imageSquare: p.imageSquare ?? null, imageTall: p.imageTall ?? null,
     metaTitle: p.metaTitle ?? null, metaDescription: p.metaDescription ?? null, metaImage: p.metaImage ?? null,
     categories: p.categories?.map((c) => c.category), tags: p.tags, author: p.author?.name ?? null,
     takeaways: p.takeaways ?? [], layout: p.layout ?? null, video: p.video ?? null,

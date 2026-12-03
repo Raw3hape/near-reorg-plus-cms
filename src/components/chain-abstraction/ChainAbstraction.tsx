@@ -41,7 +41,7 @@ const WHY_ART = [WHY_1, WHY_2, WHY_3];
 /** `deeper`: Go deeper's items, the first two as covers (one without a photo takes the reference's) and the rest as rows (the route reads them:
  *  lib/blog/deeper.ts); none: the reference's own */
 export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntry[] }) {
-  const covers = deeper.slice(0, 2);
+  const covers = deeper.slice(0, 2).map((it, i) => ({ ...it, img: (i === 0 ? it.imgWide : it.imgSquare) ?? it.img }));   // the post's 16:9 / 1:1 cut, else its cover
   const rows = deeper.slice(2);
   return (
     <CaRoot>

@@ -20,7 +20,7 @@ type Store = Prisma.TransactionClient
 
 
 // Posts are the only content that holds media URLs.
-const REFERENCE_FIELDS = ['body', 'featuredImage', 'metaImage', 'excerpt', 'video'] as const satisfies readonly (keyof typeof postSelect)[]
+const REFERENCE_FIELDS = ['body', 'featuredImage', 'imageWide', 'imageSquare', 'imageTall', 'metaImage', 'excerpt', 'video'] as const satisfies readonly (keyof typeof postSelect)[]
 
 async function scanReferences(store: Store, oldUrl: string, newUrl = oldUrl): Promise<ReferenceRecord[]> {
   const found: ReferenceRecord[] = []
@@ -56,7 +56,7 @@ export async function findMediaReferences(url: string): Promise<MediaReference[]
 export async function mediaUsageByUrl(): Promise<Map<string, number>> {
   const usage = new Map<string, number>()
   for (let skip = 0; ; skip += 200) {
-    const rows = await db.post.findMany({ select: { id: true, body: true, featuredImage: true, metaImage: true, excerpt: true, video: true }, orderBy: { id: 'asc' }, skip, take: 200 })
+    const rows = await db.post.findMany({ select: { id: true, body: true, featuredImage: true, imageWide: true, imageSquare: true, imageTall: true, metaImage: true, excerpt: true, video: true }, orderBy: { id: 'asc' }, skip, take: 200 })
     for (const row of rows) {
       const urls = extractCmsUrls(REFERENCE_FIELDS.map((field) => row[field] ?? null))
       for (const url of urls) usage.set(url, (usage.get(url) ?? 0) + 1)
@@ -171,7 +171,8 @@ const OUR_KEY = /^cms\/([0-9a-f]{16})\.([a-z0-9]+)$/
 
 export const countUnoptimizedMedia = () => db.media.count({ where: unoptimized })
 
-async function readObject(key: string) {
+/** A stored object's bytes: the bucket, or public/ in development without one. */
+export async function readObject(key: string) {
   if (bucketEnabled) return getMediaObject(key)
   if (process.env.NODE_ENV === 'production') throw new Error('Media storage is not configured')
   return readFile(path.join(process.cwd(), 'public', key))

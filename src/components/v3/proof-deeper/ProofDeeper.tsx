@@ -31,7 +31,7 @@ const FIGURES: Figure[] = [
 
 // go-deeper/content.ts
 type Type = "story" | "read" | "watch";
-type Item = { id: string; type: Type; title: string; source: string; url?: string; note?: string; pic?: string | null };   // pic: a CMS post's own photo (null: none)
+type Item = { id: string; type: Type; title: string; source: string; url?: string; note?: string; pic?: string | null; wide?: string | null; square?: string | null };   // pic: a CMS post's own photo (null: none); wide / square: its 16:9 and 1:1 cuts
 // /blog's categories (blog/e/BlogE.tsx: All, Blog, Press, Watch); a category's tab shows only while it has posts (with the CMS's posts: a live one of
 // that type, as /blog does), All always
 const FILTERS: { key: "all" | Type; label: string }[] = [{ key: "all", label: "All" }, { key: "read", label: "Blog" }, { key: "story", label: "Press" }, { key: "watch", label: "Watch" }];
@@ -111,7 +111,7 @@ const select = (items: readonly Item[], f: string) => { const l = items.filter((
 /** the CMS's posts (posts.tsx, provided by the route), each to its /blog page, its date as the source line */
 const withPosts = (posts: readonly DeeperPost[]): Item[] => {
   return [
-    ...posts.map((p): Item => ({ id: `cms-${p.href}`, type: p.type, title: p.title, source: p.date, url: p.href, pic: p.img })),
+    ...posts.map((p): Item => ({ id: `cms-${p.href}`, type: p.type, title: p.title, source: p.date, url: p.href, pic: p.img, wide: p.imgWide, square: p.imgSquare })),
   ];
 };
 const href = (it: Item) => it.url || BLOG;
@@ -135,7 +135,7 @@ const Photo = ({ src, cls }: { src: string | null; cls: string }) => {
 
 function Featured({ it, i, wide, photos }: { it: Item; i: number; wide: boolean; photos?: string }) {
   // a static item (an old version's page) has its own photo; a CMS post its own or none
-  const src = it.pic === undefined ? img(it.id, photos) : it.pic;
+  const src = it.pic === undefined ? img(it.id, photos) : ((i === 0 ? it.wide : it.square) ?? it.pic);   // the first cover's 16:9 cut, the second's 1:1, else the photo
   return (
     <article className={`l-feat${wide ? " is-wide" : ""}`} data-i={i}>
       <a className="l-feat__a" href={href(it)}>

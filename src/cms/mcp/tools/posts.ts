@@ -8,6 +8,9 @@ const ids = z.array(z.string().min(1).max(100)).max(100)
 const meta = {
   excerpt: z.string().max(10_000).optional(),
   featuredImage: z.string().max(2048).optional().describe('URL of an uploaded image'),
+  imageWide: z.string().max(2048).nullable().optional().describe('The cover in 16:9 (an uploaded image\'s URL): News\' first cover and the blog\'s cards. null: the site crops featuredImage from its centre'),
+  imageSquare: z.string().max(2048).nullable().optional().describe('The cover in 1:1 (an uploaded image\'s URL): News\' second cover. null: centre crop of featuredImage'),
+  imageTall: z.string().max(2048).nullable().optional().describe('The cover in 9:16 (an uploaded image\'s URL), kept for tall layouts. null: centre crop of featuredImage'),
   metaTitle: z.string().max(500).optional(),
   metaDescription: z.string().max(5000).optional(),
   metaImage: z.string().max(2048).optional().describe('Social share image URL; defaults to featuredImage'),

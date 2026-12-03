@@ -277,6 +277,12 @@ model Post {
   body            String         @default("")
   excerpt         String?
   featuredImage   String?
+  /// The cover's cuts (Dec 3, 2026), Media URLs like featuredImage: a crop of it made in the editor, or an image of their own.
+  /// null = the site crops featuredImage from its centre. imageWide 16:9 (News' first cover, the blog's cards), imageSquare 1:1
+  /// (News' second cover), imageTall 9:16 (kept for a taller layout and phone backgrounds). docs/news-image-ratios.md.
+  imageWide       String?
+  imageSquare     String?
+  imageTall       String?
   metaTitle       String?
   metaDescription String?
   /// Social share image (Open Graph / X). Falls back to featuredImage.

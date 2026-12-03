@@ -36,6 +36,7 @@ Publishing and live edits are public at once, so:
 Run it before publishing or handing over a draft, and say what is missing:
 - Categories and tags come from list_categories and list_tags. Reuse existing ones; create new ones only when asked.
 - A featured image is set (featuredImage, uploaded with upload_media).
+- Optional: the cover's cuts (imageWide 16:9, imageSquare 1:1, imageTall 9:16), images of their own; without them the site crops featuredImage from its centre. The person can crop them in the editor.
 - Every image in the body and the featured image has meaningful alt text.
 - Links are absolute (https://) or site-relative (/blog/...); no links to local files.
 - The body has no leftover [image: ...] markers or placeholders.

@@ -27,6 +27,10 @@ export const postFields = {
   body: z.string().max(1_500_000).optional(),
   excerpt: nullableText(10_000),
   featuredImage: url,
+  /** the cover's cuts (16:9, 1:1, 9:16); null: the site crops featuredImage from its centre */
+  imageWide: url,
+  imageSquare: url,
+  imageTall: url,
   metaTitle: nullableText(500, true),
   metaDescription: nullableText(5000),
   metaImage: url,

@@ -4,13 +4,15 @@
 export const POST_TABS = ['all', 'draft', 'scheduled', 'published', 'archived'] as const
 export type PostTab = (typeof POST_TABS)[number]
 
+// The first one is the list's default (Dec 3, 2026: Publish date; drafts, which have none, come last)
 export const POST_SORTS = {
+  publishedAt: 'Publish date',
   updatedAt: 'Last edited',
   createdAt: 'Created',
   title: 'Title',
-  publishedAt: 'Publish date',
 } as const
 export type PostSort = keyof typeof POST_SORTS
+export const DEFAULT_POST_SORT: PostSort = 'publishedAt'
 
 export type PostsQuery = {
   q: string
@@ -41,7 +43,7 @@ export function parsePostsQuery(params: Params): PostsQuery {
     categoryId: read('categoryId').slice(0, 100),
     tagId: read('tagId').slice(0, 100),
     authorId: read('authorId').slice(0, 100),
-    sort: sort in POST_SORTS ? sort as PostSort : 'updatedAt',
+    sort: sort in POST_SORTS ? sort as PostSort : DEFAULT_POST_SORT,
     page: Math.min(MAX_PAGE, Math.max(1, Number.parseInt(read('page') || '1', 10) || 1)),
   }
 }
@@ -56,7 +58,7 @@ export function postsHref(query: PostsQuery, changes: Partial<PostsQuery> = {}) 
   if (next.categoryId) params.set('categoryId', next.categoryId)
   if (next.tagId) params.set('tagId', next.tagId)
   if (next.authorId) params.set('authorId', next.authorId)
-  if (next.sort !== 'updatedAt') params.set('sort', next.sort)
+  if (next.sort !== DEFAULT_POST_SORT) params.set('sort', next.sort)
   if (next.page > 1) params.set('page', String(next.page))
   const search = params.toString()
   return search ? `/admin/posts?${search}` : '/admin/posts'
