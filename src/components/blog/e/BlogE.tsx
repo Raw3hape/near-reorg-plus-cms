@@ -14,7 +14,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { BlogItem } from "@/components/blog/live";
 import { Button } from "@/components/ui";
-import { POSTS, href, isExt, type FilterKey, type Type } from "@/components/v3/blog/data";
+import { href, isExt, type FilterKey, type Type } from "@/components/v3/blog/data";
 import { DEEPER_TAGS, tagKey, tagList } from "./tags";
 import "./blog-e.css";
 
@@ -57,7 +57,7 @@ function Tags({ p, on, names }: { p: BlogItem; on: Set<string>; names: Map<strin
 
 /** `live`: the CMS's published posts, listed before data.ts's */
 export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
-  const all: BlogItem[] = [...live, ...POSTS];
+  const all: BlogItem[] = live;   // the CMS's posts only: nothing hard-coded (Dec 3)
   const lead = all[0];
   const tags = tagList(all.map(tagsOf));
   const names = new Map(tags.map((t) => [tagKey(t), t]));

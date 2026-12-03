@@ -59,28 +59,11 @@
 .cmx-h1 { font-size: var(--text-page-h1); line-height: 0.98; letter-spacing: -0.034em; max-width: 10.5em; }
 .cmx-h1 .accent { font-size: 1.3em; letter-spacing: -0.035em; }
 .cmx-hero__sub { max-width: 31em; font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.006em; color: var(--graphite); text-wrap: pretty; }
-/* [[TBD: graphic by Ali]] the crews drawing (./HeroWeb.tsx) in B's hand (white tops, light grey sides, ink hairlines, one green): big enough to fill the
-   hero's right half (centred in it, beside the text), still under the headline's weight */
-.cmx-hero__art { justify-self: center; width: min(100%, 640px); margin: 0; }
+/* the drawing (./HeroWeb.tsx: Figma 1237:62419, inlined, on its own ambient loop): wide, so it fills the hero's right half, centred beside the text */
+.cmx-hero__art { justify-self: center; width: min(100%, 680px); margin: 0; }
 .cmx-hero__art svg { display: block; width: 100%; height: auto; overflow: visible; }
-/* the hero drawing waits, hidden, until its motion has set every starting state (motion.ts adds .is-ready), so the finished frame never flashes before
-   the build (a page reached through a page transition shows it first otherwise); if the script never runs, it shows after 3 s */
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-js] .cmx .cmx-hero__art:not(.is-ready) { opacity: 0; animation: cmx-art-safe 0.4s 3s forwards; }
-}
-@keyframes cmx-art-safe { to { opacity: 1; } }
-.cmx-hero__art svg * { vector-effect: non-scaling-stroke; }
-.cmx-hero__art .sl polygon { stroke: #111; stroke-width: 1; stroke-linejoin: round; }
-.cmx-hero__art .sl__t { fill: #fff; } .cmx-hero__art .sl__l { fill: #f2f2f0; } .cmx-hero__art .sl__r { fill: #e8e8e6; }
-.cmx-hero__art .sl__e { fill: none; stroke: #111; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
-.cmx-hero__art .pw__b { fill: #e8e8e6; stroke: #111; stroke-width: 1; stroke-linejoin: round; }
-.cmx-hero__art :is(.pw__t, .pw__h) { fill: #fff; stroke: #111; stroke-width: 1; }
-.cmx-hero__art .pw--g .pw__h { fill: var(--emerald); }
-.cmx-hero__art .cmx-web__floor { fill: none; stroke: #111; stroke-opacity: 0.32; stroke-width: 2.2; stroke-linecap: round; }
-.cmx-hero__art .cmx-web__links path { fill: none; stroke: #111; stroke-opacity: 0.45; stroke-width: 1; stroke-dasharray: 2 4; stroke-linecap: round; }
-.cmx-hero__art .cmx-web__links .is-hub { stroke-opacity: 0.7; stroke-dasharray: none; }
-.cmx-hero__art .cmx-web__sig circle { fill: #111; stroke: none; }
-.cmx-hero__art .cmx-web__ring { fill: none; stroke: var(--emerald); stroke-width: 1.25; transform-box: fill-box; transform-origin: 50% 50%; }
+/* the contact shadows tighten round their own middle as the spheres lift */
+.cmx-hero__art [data-n^="shd-"] { transform-box: fill-box; transform-origin: 50% 50%; }
 
 /* ================================================================ the homepage's grid (proof-deeper.css .l-row / .l-cell / .l-x), drawn in CSS:
    a frame on the side gutters, a rule over every cell and between cells, a 9 px ink + at each cell's top corners (the shared ones overlap) */
@@ -204,7 +187,7 @@
 /* ================================================================ phones and portrait tablets */
 @media (max-width: 859px) {
   .cmx-hero { grid-template-columns: minmax(0, 1fr); }
-  .cmx-hero__art { justify-self: start; width: min(80%, 340px); }
+  .cmx-hero__art { justify-self: center; width: min(100%, 520px); }
   .cmx-stats__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cmx-stat { padding: 24px 16px; }
   .cmx-way { padding: 24px 16px 28px; }
@@ -247,4 +230,18 @@
 /* ================================================================ narrow phones: one channel per row (two leave the line and the handle too narrow) */
 @media (max-width: 599px) {
   .cmx-ch { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ================================================================ 4 · the Legion's badge (./LegionBadge.tsx, Figma 1226:110): on the band's right, beside the heading and the
+   statement, about a fifth of the band; the text keeps its own measure, only stopping short of the badge. On phones it sits above the heading. */
+.cmx-legion__in { --lb-w: clamp(260px, 22vw, 440px); position: relative; }
+.cmx-legion__badge { display: block; width: var(--lb-w); height: auto; aspect-ratio: 958 / 864; pointer-events: none; }
+@media (min-width: 900px) {
+  .cmx-legion__badge { position: absolute; top: clamp(96px, 15vh, 184px); right: var(--gut); }
+  .cmx-legion__in > :is(.cmx-legion__h, .cmx-legion__sub, .cmx-legion__body, .cmx-legion__support) { max-width: min(var(--mw, 100%), calc(100% - var(--lb-w) - 40px)); }
+  .cmx-legion__body { --mw: 25em; }
+  .cmx-legion__support { --mw: 32em; }
+}
+@media (max-width: 899.98px) {
+  .cmx-legion__badge { width: min(62vw, 300px); margin: calc(-1 * clamp(24px, 6vh, 64px)) 0 4px -8px; }
 }

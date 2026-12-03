@@ -67,7 +67,7 @@ export const AHEAD = {
 };
 
 export const BEYOND = {
-  h: "Beyond accounts: wallets, cross-chain, and research", a: "Beyond",
+  h: "Beyond accounts: wallets, cross-chain, and research", a: "",   // Montreal only (Dec 3 review)
   body: "Account-level protection is the first step. NEAR is also extending quantum safety across the surfaces that hold and move assets.",
   items: [
     { t: "Wallets.", b: "NEAR is working with software and hardware wallet builders, such as Ledger, on post-quantum support." },
@@ -78,7 +78,7 @@ export const BEYOND = {
 };
 
 export const CONTRAST = {
-  h: "How is NEAR different from other quantum-safe chains?", a: "different",
+  h: "How is NEAR different from other quantum-safe chains?", a: "",   // Montreal only (Dec 3 review)
   body: "Most post-quantum protection in production today is narrower than it sounds. On NEAR, quantum safety is a default account-level property, live in production, not an opt-in tool or a roadmap item.",
   img: "/r43/qs/qs-vs.webp",
   head: ["Alternatives", "On NEAR"],
@@ -131,13 +131,6 @@ export const FAQ = {
 
 export const UPGRADE = { h: "Upgrade to a quantum-safe account", a: "quantum-safe", cta: { label: "Rotate your keys", href: CLI } };
 
-/** Go deeper: the reference's four static items (the first two as covers, the rest as rows) */
-export const DEEPER = [
-  { href: POST, title: "Preparing NEAR for the Quantum Computing Era", body: "The post-quantum roadmap.", img: "/images/home/deeper/home-deeper-quantum-readiness-v2.webp" },
-  { href: RESEARCH, title: "Follow the research", body: "Near One publishes ongoing technical detail on this work as it ships.", img: "/images/home/deeper/home-deeper-ledger-v2.webp" },
-  { href: ACCOUNTS, title: "How the NEAR account model works", body: "", img: null },
-  { href: CLI, title: "Rotate your keys with the NEAR CLI", body: "", img: null },
-];
 
 export const CLOSE = {
   sub: "Post-quantum signing is live on NEAR mainnet. Rotate your keys today, and read how NEAR is securing the ecosystem for the quantum era.",

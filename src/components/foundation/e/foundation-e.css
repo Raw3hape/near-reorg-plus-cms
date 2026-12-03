@@ -5,26 +5,10 @@
 .fe-page .fe-hero { position: relative; z-index: 3; height: auto !important; }
 .fe-page .fe-hero .fb-hero__stage { position: relative !important; overflow: visible; }
 :root[data-js] .fe-page .fe-hero:not(.is-ready) .fe-art { opacity: 0; }
-.fe-art { position: absolute; z-index: 1; right: calc(var(--margin) - 2vw); top: clamp(280px, 35vh, 350px); width: min(50vw, 820px); height: min(66vh, 660px);
-  pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
-.fe-art__cam { width: 100%; height: 100%; will-change: transform; }
-.fe-art .fc-hiso { display: block; width: 100%; height: 100%; overflow: visible; }
-.fe-art .fc-hiso * { vector-effect: non-scaling-stroke; }
-/* C's drawing in B's hand: white tops, light grey sides, ink hairlines; C's greens stay */
-.fe-art .fc-h-ground path { fill: none; stroke: rgb(28 25 23 / 0.32); stroke-width: 0.8; stroke-dasharray: 1 4.4; stroke-linecap: round; }
-.fe-art .fc-h-fill { stroke-width: 0.6; stroke-linejoin: round; }
-.fe-art .fc-h-base .fc-h-t { fill: #fbfbfa; stroke: #fbfbfa; } .fe-art .fc-h-base .fc-h-l { fill: #ecebe8; stroke: #ecebe8; } .fe-art .fc-h-base .fc-h-r { fill: #e2e1dd; stroke: #e2e1dd; }
-.fe-art .fc-h-top .fc-h-t { fill: #ffffff; stroke: #ffffff; } .fe-art .fc-h-top .fc-h-l { fill: #f2f2f0; stroke: #f2f2f0; } .fe-art .fc-h-top .fc-h-r { fill: #e8e8e6; stroke: #e8e8e6; }
-.fe-art .fc-h-edge { fill: none; stroke: #111; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
-.fe-art .fc-h-grid path { fill: none; stroke: rgb(17 17 17 / 0.28); stroke-width: 0.8; stroke-dasharray: 1 3.6; stroke-linecap: round; }
-.fe-art .fc-h-sig polygon { fill: var(--emerald); }
-.fe-art .fc-col__s polygon { stroke-width: 0.5; stroke-linejoin: round; }
-.fe-art .fc-col__w { fill: none; stroke: #0b8f5d; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; opacity: 0; }
-.fe-art .fc-col.is-ghost .fc-col__w { stroke: rgb(17 17 17 / 0.4); stroke-dasharray: 3 3; opacity: 1; }
-.fe-art .fc-h-lead path { fill: none; stroke: rgb(17 17 17 / 0.55); stroke-width: 1; stroke-dasharray: 1 3.4; stroke-linecap: round; }
-.fe-art .fc-chip rect { fill: #111; }
-.fe-art .fc-chip text { fill: #f5f5f5; font: 500 11.5px/1 var(--fb-mono); letter-spacing: 0.06em; }
-.fe-art .fc-chip__dot { fill: var(--emerald); }
+.fe-art { position: absolute; z-index: 1; right: calc(var(--margin) - 2vw); top: clamp(230px, 28vh, 280px); width: min(50vw, 820px); height: min(70vh, 640px);
+  pointer-events: none; }
+/* the Figma orbit (HeroOrbit.tsx): the art keeps its own strokes and fills; the loop moves its parts with transforms (no CSS transitions on them) */
+.fe-orbit__svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @media (max-width: 859px) {
   .fe-art { position: relative; right: auto; top: auto; width: auto; height: min(96vw, 480px); margin: 8px calc(var(--margin) * 0.5) 0; }
   .fe-page .fe-hero .fb-hero__stage { padding-bottom: 24px; }

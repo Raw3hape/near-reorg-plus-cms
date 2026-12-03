@@ -3,8 +3,7 @@ import { connection } from "next/server";
 import { og } from "@/lib/site";
 import { BlogShell } from "@/components/v3/blog/BlogShell";
 import { ProtocolFinal } from "@/components/protocol/final/ProtocolFinal";
-import { deeperPosts } from "@/lib/blog/deeper";
-import { DEEPER_ITEMS } from "@/components/protocol/b/parts";
+import { latestPosts } from "@/lib/blog/deeper";
 import { CLOSE, META } from "@/components/protocol/content";
 import { CloseScene } from "@/components/shared/CloseScene";
 
@@ -23,6 +22,6 @@ export const metadata: Metadata = {
 
 export default async function ProtocolPage() {
   await connection();
-  const deeper = await deeperPosts(5, DEEPER_ITEMS, "protocol");   // B's Go deeper: two covers and three rows
+  const deeper = await latestPosts(8, "protocol");   // two covers and up to six rows, as many as fit beside them (FitTiles)
   return <BlogShell home="/"><ProtocolFinal deeper={deeper} /><CloseScene sub={CLOSE.sub} primary={CLOSE.primary} ruled /></BlogShell>;
 }

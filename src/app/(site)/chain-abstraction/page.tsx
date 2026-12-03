@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { og } from "@/lib/site";
-import { deeperPosts } from "@/lib/blog/deeper";
+import { latestPosts } from "@/lib/blog/deeper";
 import { BlogShell } from "@/components/v3/blog/BlogShell";
 import { ChainAbstraction } from "@/components/chain-abstraction/ChainAbstraction";
 import { CaClose } from "@/components/chain-abstraction/CaClose";
-import { CLOSE, DEEPER_ITEMS, META } from "@/components/chain-abstraction/content";
+import { CLOSE, META } from "@/components/chain-abstraction/content";
 
 // near.org/chain-abstraction: the reference page (near-homepage-directions.vercel.app/chain-abstraction) ported onto v3's shell, closing with the
 // homepage's scene over its own ground. Copy: components/chain-abstraction/content.ts. Go deeper lists the CMS's newest posts (the reference's items
@@ -21,6 +21,6 @@ export const metadata: Metadata = {
 
 export default async function ChainAbstractionPage() {
   await connection();
-  const deeper = await deeperPosts(5, DEEPER_ITEMS, "chain-abstraction");   // two covers and three rows, as the reference's
+  const deeper = await latestPosts(8, "chain-abstraction");   // two covers and up to six rows, as many as fit beside them (FitTiles)
   return <BlogShell home="/"><ChainAbstraction deeper={deeper} /><CaClose sub={CLOSE.sub} primary={CLOSE.primary} /></BlogShell>;
 }

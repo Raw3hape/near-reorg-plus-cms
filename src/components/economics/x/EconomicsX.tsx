@@ -1,8 +1,8 @@
 "use client";
-// near.org/economics, version X · "MVP": A (Ruled grid) made calm, after the Nov 19 2026 review. Mostly copy; two isometric drawings (the hero's plinth, the
-// loop), both placeholders; the dot icons only where they name something (the two products, the three jobs). No eyebrows, no step or index numbers, no rules
+// near.org/economics, version X · "MVP": A (Ruled grid) made calm, after the Nov 19 2026 review. Mostly copy; two isometric drawings (the hero's plinth, from
+// Figma; the loop, a placeholder); the dot icons only where they name something (the two products, the three jobs). No eyebrows, no step or index numbers, no rules
 // near the header: the hero sits on bare paper, the homepage's ruled grid (proof-deeper.css, at its own weight) starts with the second section. From the top:
-//   1 hero: the H1, the subhead, the two actions | the plinth (HeroIso.tsx: NEAR's economy, fees running into the network's stack), off the grid;
+//   1 hero: the H1, the subhead, the two actions | the plinth (HeroIso.tsx: the Figma art, NEAR's economy, fees running into the network's stack), off the grid;
 //   2 mature, on the grid: the head row (the heading | the lede), then the four structural facts in one ruled row (figure, what it measures, the fact);
 //   3 the loop, on the grid: the head row; the loop (LoopIso.tsx: four stations on a slab, the path round them) sticking beside the four steps; the
 //     flywheel line in the row under them;
@@ -53,7 +53,7 @@ export function EconomicsX() {
               <TextLink href={HERO.secondary.href} className="ex-down">{HERO.secondary.label}</TextLink>
             </p>
           </div>
-          {/* [[TBD: graphic by Ali]] the hero's drawing: NEAR's economy on a plinth (a placeholder in the site's isometric hand) */}
+          {/* the hero's drawing: NEAR's economy on a plinth (Figma 1237:56079, its own loop) */}
           <div className="l-cell ex-hero__art"><HeroIso /></div>
         </div>
       </section>

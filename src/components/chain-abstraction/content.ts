@@ -1,5 +1,4 @@
 // Chain Abstraction's copy (near-homepage-directions.vercel.app/chain-abstraction, verbatim). Read by ChainAbstraction.tsx and the route.
-import type { DeeperEntry } from "@/lib/blog/deeper";
 
 export type Link = { label: string; href: string };
 
@@ -106,7 +105,7 @@ export const RAILS = {
 
 export const NEXT = {
   h: "Built for what transacts next",
-  accent: "next",
+  accent: "",   // Montreal only (Dec 3 review)
   lede: "Today, people use this. They swap, move, and hold across chains from one account without touching a bridge.",
   body: [
     "But the harder problem chain abstraction solves isn't convenience, it's continuity. As software begins to act on our behalf, discovering, deciding, and transacting across networks without us, it needs an identity that persists and authority that travels with it. Not asset mobility. Economic agency: the ability to act anywhere, from one account, over time.",
@@ -117,31 +116,14 @@ export const NEXT = {
 
 export const BUILD = {
   h: "For builders: write once, reach everywhere",
-  accent: "everywhere",
+  accent: "",   // Montreal only (Dec 3 review)
   lede: "Your logic lives on NEAR. Your reach doesn't stop there.",
   body: "A single smart contract can manage Bitcoin liquidity, execute Ethereum transactions, and coordinate assets across Solana, XRP, and 30+ other networks, from one execution environment, without deploying separately to each.",
   photo: { src: "/r43/ca/ca-build.webp", alt: "A small green glass cube on pale gray, fine glass threads fanning out from it, each tipped with green" },
 };
 
-/** Go deeper: static, as the reference shows it (two covers, three rows) */
-export const DEEPER = {
-  h: "News from NEAR",
-  accent: "News",
-  covers: [
-    { href: "https://www.near.org/blog/cross-chain-swaps-near-intents-ledger-wallet", img: "/images/home/deeper/home-deeper-ledger-v2.webp", meta: "Customer story", title: "Ledger Wallet integrates NEAR Intents to power seamless cross-chain swaps", src: "Ledger" },
-    { href: "https://www.near.org/blog", img: "/images/home/deeper/home-deeper-zodl-v2.webp", meta: "Customer story", title: "Privacy-first Zcash wallet Zodl uses NEAR Intents to give users cross-chain access", src: "Zodl" },
-  ],
-  rows: [
-    { href: "https://www.near.org/blog/announcing-general-availability-confidential-intents", title: "Confidential Intents: Now Open to All", src: "Confidential execution, generally available." },
-    { href: "https://docs.near.org/chain-abstraction/chain-signatures", title: "Chain Signatures overview", src: "" },
-    { href: "https://docs.near.org/chain-abstraction/omnibridge/overview", title: "Omnibridge overview", src: "" },
-  ],
-};
-/** the reference's items as one list (the covers, then the rows): what Go deeper shows without the CMS, and what fills it when it has fewer posts */
-export const DEEPER_ITEMS: DeeperEntry[] = [
-  ...DEEPER.covers.map((it) => ({ href: it.href, title: it.title, body: it.src, img: it.img, label: it.meta })),
-  ...DEEPER.rows.map((it) => ({ href: it.href, title: it.title, body: it.src, img: null, label: "Read" })),
-];
+/** Go deeper's heading; its posts are the CMS's (the route reads them: lib/blog/deeper.ts), nothing hard-coded */
+export const DEEPER = { h: "News from NEAR", accent: "News" };
 
 export const CLOSE = {
   sub: "The complexity moves off the user and onto the infrastructure, which is exactly where it belongs.",

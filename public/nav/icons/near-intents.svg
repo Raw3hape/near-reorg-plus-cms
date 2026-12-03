@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-  <!-- NEAR Intents: three arcs, three different starting places, all bending into one point (the green settlement). -->
+  <!-- NEAR Intents (Figma TJ38G7245lEghviUBaCTFJ 1324:4879, the Dec 2 review: "three arcs converging to a point"): three intents start at three
+       places (the rings, bottom right), each bends round on its own arc, and all three meet in one point (the green settlement, top). Redrawn
+       from the 14 x 26 frame at 0.86, centred, in the set's stroke. -->
   <style>.g{fill:#00dc8d;stroke:none}.f{fill:#262626;stroke:none}</style>
-  <path d="M5.6 5.2C10.6 5 14.4 7.6 16.85 10.75"/>
-  <path d="M5.6 11.6C9.4 9.4 13.4 9.5 16.65 11.4"/>
-  <path d="M5.6 18.8C10.6 19 14.4 16.4 16.85 13.25"/>
-  <circle cx="4.1" cy="5.25" r="1.5"/>
-  <circle cx="4.1" cy="12.35" r="1.5"/>
-  <circle cx="4.1" cy="18.75" r="1.5"/>
-  <circle class="g" cx="18.4" cy="12" r="1.9"/>
+  <path d="M15.27 21.72C10.3 21.72 6.27 17.43 6.27 12.14C6.27 6.85 10.3 2.56 15.27 2.56"/>
+  <path d="M15.38 18.8C11.41 18.56 8.26 15.02 8.26 10.69C8.26 6.2 11.64 2.56 15.81 2.56"/>
+  <path d="M15.29 15.28C12.42 14.9 10.19 12.18 10.19 8.89C10.19 5.75 12.21 3.13 14.89 2.56"/>
+  <circle cx="16.27" cy="15.28" r="1"/>
+  <circle cx="16.27" cy="18.56" r="1"/>
+  <circle cx="16.27" cy="21.84" r="1"/>
+  <circle class="g" cx="16.14" cy="2.56" r="1.74"/>
 </svg>

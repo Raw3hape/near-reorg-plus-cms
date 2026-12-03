@@ -2,26 +2,22 @@
 // land where the lines meet, [data-rv] rises, the dot icons draw from dots as they come in); on top of it:
 //   - the h1 rises word by word on load, each h2 ([data-split]) as it comes in (SplitText, no masks: the Kepler word's overhang is never clipped);
 //     the hero's [data-in] lines follow the h1;
-//   - the hero's plinth (HeroIso.tsx) builds once as the page opens (the floor, the plinth, the blocks rising onto it, the green stack coin by coin, the lanes
-//     last; whole pieces, nothing half drawn); then, only while it is near the screen, fees run the lanes into the stack;
+//   - (the hero's drawing, HeroIso.tsx, runs its own ambient loop: src/lib/motion/loop.ts)
 //   - the loop (LoopIso.tsx): one station on show at a time (data-step on the row: its station green, its name at full ink, the side out of it solid, the
 //     step itself at full ink beside it). Wide screens: the step crossing 60 % of the view is the one on show, and a dot runs the side out of it with the
 //     step's scroll. Past the last step all four stations are on show (data-done) and the dot runs the whole loop, only while the drawing is near the
 //     screen; back into the steps, one station and the scroll's dot again (each change a short fade, never a jump). Phones (the drawing sits above the
 //     steps): the stations take turns slowly, only while the drawing is near the screen.
-// Reduced motion: no split, no build, no fees, no dot, no cycle; on wide screens the station on show still follows the scroll, without transitions, and
+// Reduced motion: no split, no dot, no cycle; on wide screens the station on show still follows the scroll, without transitions, and
 // past the last step all four stations are on show (the dot at rest).
 import { SplitText } from "gsap/SplitText";
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { mount as gridMount } from "../../v3/proof-deeper/motion";
-import { feeAt } from "./HeroIso";
 import { along } from "./LoopIso";
-import { f, tr, type V } from "./iso";
+import { f, type V } from "./iso";
 
 type G = MotionCtx["gsap"];
 const $$ = <T extends Element = SVGElement>(el: ParentNode, s: string) => [...el.querySelectorAll<T>(s)];
-const frac = (v: number) => v - Math.floor(v);
-const env = (u: number) => Math.min(1, u * 6, (1 - u) * 6);
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 /** a loop on gsap's ticker that runs only while `el` is near the screen */
@@ -32,43 +28,6 @@ function whileNear(gsap: G, el: Element, tick: (t: number) => void, margin = "10
   const fn = (_t: number, dt: number) => { if (!on) return; time += Math.min(dt, 64) / 1000; tick(time); };
   gsap.ticker.add(fn);
   return () => { io.disconnect(); gsap.ticker.remove(fn); };
-}
-
-/* ==================================================================== the hero's plinth */
-function mountHero(root: HTMLElement, { gsap, reduced }: MotionCtx) {
-  const art = root.querySelector<HTMLElement>(".ex-hx-art"), svg = art?.querySelector<SVGSVGElement>("svg");
-  if (!art || !svg) return;
-  if (reduced) { art.classList.add("is-ready"); return () => art.classList.remove("is-ready"); }
-  // built from nothing on a firm base, whole pieces only (no half-drawn edges: a dash draw breaks under the 1 px non-scaling strokes): the floor, then the
-  // plinth's two slabs and the pad, then the blocks rising onto it, then the stack coin by coin, the lanes and fees last
-  const floor = $$(svg, ".d-floor"), accents = $$(svg, ".d-o"), coins = $$(svg, ".ex-hx-stack .ex-cn");
-  const slabs = $$(svg, ".ex-sl"), base = slabs.filter((g) => !g.classList.contains("ex-hx-blk")), blocks = slabs.filter((g) => g.classList.contains("ex-hx-blk"));
-  const fees = $$<SVGGElement>(svg, "[data-fee]");
-  gsap.set(floor, { opacity: 0 });
-  gsap.set(base, { opacity: 0, y: 10 });
-  gsap.set(blocks, { opacity: 0, y: 22 });
-  gsap.set(coins, { opacity: 0, y: -14 });
-  gsap.set(accents, { opacity: 0 });
-  fees.forEach((g) => { g.style.opacity = "0"; });
-  art.classList.add("is-ready");
-  const tl = gsap.timeline({ delay: 0.35 });
-  tl.to(floor, { opacity: 1, duration: 0.8, ease: "power2.out" }, 0)
-    .to(base, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.12 }, 0.15)
-    .to(blocks, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.08 }, 0.6)
-    .to(coins, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.06 }, 1.15)
-    .to(accents, { opacity: 1, duration: 0.6, ease: "power2.out" }, 1.75);
-  let t0 = -1;
-  const off = whileNear(gsap, art, (t) => {
-    if (tl.isActive()) return;
-    if (t0 < 0) t0 = t;
-    const s = t - t0;
-    fees.forEach((g, i) => {
-      const u = frac(s * 0.16 + (i * 0.618) % 1);   // each lane its own phase: never two fees in step
-      const p = feeAt(+(g.dataset.fee ?? i), u);
-      g.setAttribute("transform", tr(p)); g.style.opacity = f(env(u));
-    });
-  });
-  return () => { off(); tl.kill(); art.classList.remove("is-ready"); fees.forEach((g) => { g.style.opacity = ""; }); };
 }
 
 /* ==================================================================== the loop */
@@ -171,6 +130,6 @@ function mountType(root: HTMLElement, { gsap, reduced }: MotionCtx) {
 }
 
 export function mount(root: HTMLElement, ctx: MotionCtx) {
-  const offs = [gridMount(root, ctx), mountHero(root, ctx), mountLoop(root, ctx), mountType(root, ctx)];
+  const offs = [gridMount(root, ctx), mountLoop(root, ctx), mountType(root, ctx)];
   return () => offs.forEach((o) => { if (typeof o === "function") o(); });
 }

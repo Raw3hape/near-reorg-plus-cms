@@ -1,6 +1,6 @@
 // 404, proposal A: "Lost in the mist". Home v5's hero (the misty forest, flipped, its paper veil on the left and the fade to paper at the foot) as a
-// full-screen 404: a huge "404" in the mist's grey that a slow fog drifts across, the headline in the hero's voice ("Lost in the mist." with the Kepler
-// accent and the green square of "world."), one line of sub, the site's pill back home and two ways out as the site's text links (components/ui).
+// full-screen 404: a huge "404" in the mist's grey that a slow fog drifts across, the headline in the hero's voice ("Lost in the mist." all in Montreal, Dec 3
+// review, with the green square of "world."), one line of sub, the site's pill back home and two ways out as the site's text links (components/ui).
 // A slim footer line closes the screen (no big footer). Its own small shell (v3's values, v5's header); styles: ./notfound-a.css.
 import type { CSSProperties } from "react";
 import { FixVersion } from "@/components/shared/version";
@@ -44,7 +44,7 @@ export function NotFoundAHero() {
           <h1 className="h1 nfa__h nfa-in" id="nfa-h" style={i(1)}>
             <span className="sr-only">Error 404. </span>
             <span className="ln">{COPY.h1a}</span>{" "}
-            <span className="ln">{COPY.h1b} <span className="ln--key"><em>{COPY.key}</em><span className="sq" aria-hidden="true" /><span className="sr-only">.</span></span></span>
+            <span className="ln">{COPY.h1b} <span className="ln--key">{COPY.key}<span className="sq" aria-hidden="true" /><span className="sr-only">.</span></span></span>
           </h1>
           <p className="nfa__sub nfa-in" style={i(2)}>{COPY.sub.map((l) => <span className="bl" key={l}>{l} </span>)}</p>
           <div className="nfa__go nfa-in" style={i(3)}>

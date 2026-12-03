@@ -68,6 +68,8 @@
 /* the headline: hero A's (world.css .h1 / .ln--key / .sq), on one line here, on two on phones */
 .nfa__h { position: relative; z-index: 3; margin: 0; text-wrap: nowrap; }
 .nfa .ln { display: inline; }
+/* "mist" in Montreal like the rest of the line (the Dec 3 review): hero A's Kepler key word undone, the green square kept */
+.nfa .ln--key { font-family: inherit; font-style: normal; font-weight: inherit; font-size: inherit; letter-spacing: inherit; top: 0; }
 .nfa .sq { margin-left: calc(var(--h1) * .058); }
 .nfa__sub .bl { display: inline; }
 .nfa__sub {

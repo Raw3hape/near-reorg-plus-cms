@@ -8,7 +8,7 @@ export const REV = {
   monthly: [284, 658, 284, 523, 419, 374, 389, 807, 942, 643, 867, 2210, 2510, 568],
   axisL: [725, 1400, 2200, 2900],          // the bars' scale, $K (top = the last tick)
   axisR: [3, 6, 9, 12],                    // the cumulative line's scale, $M (top = the last tick)
-  href: "/economics",  // [[TBD: the dashboard's URL]] the doc names the button, not its link
+  href: "/economics",  // the dashboard is /economics (confirmed Dec 3)
 };
 
 export const fmtK = (k: number) => (k >= 1000 ? `$${(k / 1000).toFixed(1)}M` : `$${Math.round(k)}K`);

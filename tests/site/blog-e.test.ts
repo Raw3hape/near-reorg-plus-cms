@@ -4,10 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { BlogE } from '@/components/blog/e/BlogE'
 import { TOP_TAGS, tagList } from '@/components/blog/e/tags'
 import type { BlogItem } from '@/components/blog/live'
-import { POSTS } from '@/components/v3/blog/data'
 
-// The blog index (/blog, version E; D221, rebuilt as A2: D240–D244): the CMS's posts lead, with their own photo, date, excerpt and tags;
-// data.ts's items follow in black and white. Types as large words without counts, tag pills led by the four product tags, ruled cards.
+// The blog index (/blog, version E; D221, rebuilt as A2: D240–D244): the CMS's posts only (nothing hard-coded, Dec 3), with their own photo, date,
+// excerpt and tags. Types as large words without counts, tag pills led by the four product tags, ruled cards.
 const cms = (over: Partial<BlogItem>): BlogItem => ({
   id: 'cms-test-post', type: 'read', title: 'Test post title', source: 'Test author', url: '/blog/test-post', pic: '/cms/test.webp',
   excerpt: 'Test excerpt.', date: '2026-11-03T12:00:00.000Z', tags: [], ...over,
@@ -34,21 +33,23 @@ describe('blog index E', () => {
     expect(out).toContain('<span class="be-pic be-lead__pic"></span>')
   })
 
-  it("shows data.ts's items in black and white, with no dates (they have none), external links in a new tab", () => {
+  it("lists the CMS's posts only: with none, no hard-coded items, just the empty line", () => {
     const out = html()
-    expect(out).toContain(`src="/images/blog/${POSTS[0].id}.webp"`)
-    expect(out).not.toContain('<time')
-    expect(out).toContain('target="_blank"')
+    expect(out).not.toContain('/images/blog/')
+    expect(out).not.toContain('class="be-card"')
+    expect(out).not.toContain('be-lead')
+    expect(out).toContain('No posts yet.')
   })
 
   it('shows the types without counts, the lead once (never in the grid), and nine cards before Show more', () => {
-    const out = html([cms({}), cms({ id: 'cms-2', title: 'Second test post', type: 'watch' })])
+    const more = Array.from({ length: 11 }, (_, i) => cms({ id: `cms-m${i}`, title: `More test post ${i}`, url: `/blog/more-${i}` }))
+    const out = html([cms({}), cms({ id: 'cms-2', title: 'Second test post', type: 'watch' }), ...more])
     const types = between(out, 'be-types__row', 'be-n')
     expect(types).not.toContain('<sup')
     expect(types.match(/class="be-tb"/g)).toHaveLength(3)   // All, Blog, Watch: no live Press post
     expect(out.match(/Test post title/g)).toHaveLength(1)
     expect(out.match(/class="be-card"/g)).toHaveLength(9)
-    expect(out).toContain(`${POSTS.length + 1} posts`)
+    expect(out).toContain('12 posts')   // the grid's count: the lead stays out of it
     expect(out).toContain('Show more')
   })
 

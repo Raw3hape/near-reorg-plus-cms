@@ -494,3 +494,42 @@
 }
 /* v4's Origin shapes on phones: one column, the photo keeps its shape */
 @media (max-width: 859px) { .l-origin[data-ratio] .l-origin__row { grid-template-columns: minmax(0, 1fr); } .l-origin[data-ratio] .l-origin__ph { min-height: 0; } }
+
+/* ───────── News from NEAR's shape (Dec 3): the first cover wide (16:9), the second square (1:1), the list capped beside them ─────────
+   The two covers stay the same height in their exact ratios: their columns are sized so that (a - 2·pad) · 9/16 = b - 2·pad, i.e. with the list's
+   column L and R = 100% - L:  b = (9R + 14·pad) / 25,  a = (16R - 14·pad) / 25. The list never sets the height: it is size-contained to the covers'
+   rows and clipped, its titles held to two lines, as many posts as fit whole (FitTiles, up to ProofDeeper's MORE). The covers crop to the ratio from the centre (object-fit;
+   the CMS's images are 16:9, so the first is whole and the second loses its sides); docs/news-image-ratios.md, option C, for a cut per ratio. */
+.l-tile[data-fit-out] { display: none; }   /* past the covers' height (FitTiles) */
+.l-tile__t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.l-tile__src { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+@media (min-width: 1200px) {
+  .l-panel { grid-template-columns: calc(44.8% - var(--l-pad) * 0.56) calc(25.2% + var(--l-pad) * 0.56) minmax(0, 1fr); }
+  .l-panel .l-feat__ph { flex: none; min-height: 0; }
+  .l-panel .l-feat-cell--a .l-feat__ph { aspect-ratio: 16 / 9; }
+  .l-panel .l-feat-cell--b .l-feat__ph { aspect-ratio: 1 / 1; }
+  .l-panel.is-one .l-feat-cell--a .l-feat__ph { aspect-ratio: 20 / 7; }   /* one cover across both columns, at the pair's height (25/9 · (R - 2pad)/(R - 4pad) ≈ 2.85): all the filters' panels share one height */
+  .l-panel .l-list-cell { contain: size; overflow: hidden; }
+}
+/* tablet: the two covers side by side (the same sum over the whole width), the list under them in three columns */
+@media (min-width: 860px) and (max-width: 1199px) {
+  .l-panel { grid-template-columns: calc(64% - var(--l-pad) * 0.56) calc(36% + var(--l-pad) * 0.56); grid-template-rows: 1fr auto auto auto; }
+  .l-panel .l-feat__ph { flex: none; min-height: 0; }
+  .l-panel .l-feat-cell--a .l-feat__ph { aspect-ratio: 16 / 9; }
+  .l-panel .l-feat-cell--b .l-feat__ph { aspect-ratio: 1 / 1; }
+  .l-panel.is-one .l-feat-cell--a .l-feat__ph { aspect-ratio: 20 / 7; }   /* one cover across both columns, at the pair's height (25/9 · (R - 2pad)/(R - 4pad) ≈ 2.85): all the filters' panels share one height */
+  .l-panel .l-list-cell { grid-column: 1 / -1; grid-row: 4; border-top: var(--hair) solid var(--l-line); }
+  .l-panel .l-list-cell::before { display: none; }
+  .l-panel .l-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--l-pad) * 2); }
+  .l-panel .l-tile + .l-tile { border-top: 0; }
+  .l-panel .l-tile:nth-child(n + 4) { display: none; }   /* one row of three under the covers */
+}
+/* phone: the wide cover full width; the square one as a row (the cover on the left, ~38%, its text beside it); three posts in the list */
+@media (max-width: 859px) {
+  .l-panel .l-feat__ph { flex: none; min-height: 0; }
+  .l-panel .l-feat-cell--a .l-feat__ph { aspect-ratio: 16 / 9; }
+  .l-panel .l-feat-cell--b .l-feat__a { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); column-gap: 16px; align-items: end; }
+  .l-panel .l-feat-cell--b .l-feat__ph { aspect-ratio: 1 / 1; }
+  .l-panel .l-feat-cell--b .l-feat__body { padding-top: 0; }
+  .l-panel .l-tile:nth-child(n + 4) { display: none; }
+}

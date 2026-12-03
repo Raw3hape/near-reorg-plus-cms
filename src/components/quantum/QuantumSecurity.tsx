@@ -13,7 +13,7 @@
 //     the close is the route's (./QsClose.tsx).
 // Copy: ./content.ts. Motion: ./motion.ts. Styles: protocol B's and final's (the page runs under .pr-b .pr-f) and ./quantum.css (.qs).
 import { Acc, Btn, Deeper, More, Spacer, type DeeperItem } from "../protocol/b/parts";
-import { AHEAD, BEYOND, CHAPTER, CONTRAST, DEEPER, FAQ, HERO, PRESS, PROOF, ROADMAP, UPGRADE } from "./content";
+import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP, UPGRADE } from "./content";
 import { HERO_ART } from "./hero-art";
 import { QsRoot } from "./QsRoot";
 import "../v3/proof-deeper/proof-deeper.css";
@@ -28,7 +28,7 @@ const Photo = ({ src, className = "" }: { src: string; className?: string }) => 
 );
 
 /** `deeper`: Go deeper's items (the route reads them: lib/blog/deeper.ts); none: the reference's own */
-export function QuantumSecurity({ deeper = DEEPER }: { deeper?: readonly DeeperItem[] }) {
+export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[] }) {
   return (
     <QsRoot>
       <div className="pf-first">

@@ -7,7 +7,7 @@ export const ACTS = [
   { t: "Champion decentralization", b: "Support the continuing devolution of functions and operations to the ecosystem itself." },
 ];
 // [[TBD: links]] Join the community / Careers: the doc names the buttons, not their targets
-export const COMMUNITY = "https://www.near.org/community", CAREERS = "https://careers.near.foundation", ECOSYSTEM = "https://www.near.org/ecosystem";
+export const COMMUNITY = "https://www.near.org/community", CAREERS = "https://job-boards.eu.greenhouse.io/nearfoundation", ECOSYSTEM = "https://www.near.org/ecosystem";
 export const idx = (i: number) => String(i + 1).padStart(2, "0");
 
 export const Arrow = () => (

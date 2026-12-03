@@ -1,7 +1,7 @@
 "use client";
 // near.org/foundation (/near-foundation): the Foundation page, version E with two sections of version F (the other versions were removed). From the top:
-//   1 the hero (E): Foundation C's drawing (the plinth and its green columns) on paper, alive without scrolling (the columns breathe, signals run the
-//     seams, it leans to the pointer; HeroColumns.tsx);
+//   1 the hero (E): the Figma orbit (1202:610: the crews round the green core, the members around it) on paper, on its own ambient loop
+//     (HeroOrbit.tsx);
 //   2 the pillars (F): one ruled row, three cells, each with its icon and a mono label (Structure / Focus / Direction);
 //   3 "Our goal is to make ourselves smaller." (E): C's statement on two lines, the size of the screen, shrinking to the left as the text arrives on
 //     the right; then the page scrolls on;
@@ -15,7 +15,7 @@ import { Button, TextLink } from "@/components/ui";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "../../v3/proof-deeper/lockup";
 import { ArtGlass } from "../b/Art";
 import { CAREERS, COMMUNITY, ECOSYSTEM, Words } from "./parts";
-import { HeroColumns } from "./HeroColumns";
+import { HeroOrbit } from "./HeroOrbit";
 import { OperateSection } from "./Operate";
 import { mountAll } from "./motion";
 import "../../v3/proof-deeper/proof-deeper.css";
@@ -35,10 +35,10 @@ export function FoundationE() {
   useScrollMotion(ref, mountAll);
   return (
     <div ref={ref} className="l-page fb-page fe-page">
-      {/* 1 · hero: C's plinth and columns, alive; scrolled, they settle into the stair below */}
+      {/* 1 · hero: the Figma orbit (crews round the core, the members around), on its own ambient loop */}
       <section className="fb-hero fe-hero" aria-labelledby="fb-h1">
         <div className="fb-hero__stage">
-          <HeroColumns />
+          <HeroOrbit />
           <div className="fb-hero__copy">
             <p className="fb-kick t-label" data-hero-rv=""><i aria-hidden="true" />NEAR Foundation</p>
             <h1 id="fb-h1" className="fb-h1"><Words text="Enabling community-driven innovation to benefit people around the world" accent="around the world" sq /></h1>

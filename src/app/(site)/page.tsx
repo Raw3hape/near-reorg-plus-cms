@@ -14,7 +14,7 @@ export const instant = false;
 
 export default async function Home() {
   await connection();
-  const posts = await latestPosts(21, "home");   // up to seven per filter (two covers and five rows), the static items filling the rest
+  const posts = await latestPosts(21, "home");   // up to seven per filter (two covers and five rows); the CMS's posts only
   return <DeeperPostsProvider posts={posts}><V7Page top="private" /></DeeperPostsProvider>;
 }
 

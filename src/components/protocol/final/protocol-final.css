@@ -11,17 +11,14 @@
 /* the build (V's motion.css §4): the lines draw on (pathLength 1), the rest fades in after them; the mint marks are there from the first frame */
 :where(.pr-f[data-motion]) [data-art].m-arm .ln:not(.dsh) { stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
 :where(.pr-f[data-motion]) [data-art].m-arm :is(.fl, .fc:not(.hi), .dt, .dsh) { opacity: 0; }
-:where(.pr-f[data-motion]) [data-art].m-arm .m-up { translate: 0 12px; }
 :where(.pr-f[data-motion]) [data-art].m-arm.m-in .ln:not(.dsh) { stroke-dashoffset: 0; opacity: 1;
   transition: stroke-dashoffset var(--t, 0.7s) var(--ease-pf-draw) var(--d, 0s), opacity 0.12s linear var(--d, 0s); }
 :where(.pr-f[data-motion]) [data-art].m-arm.m-in :is(.fl, .fc:not(.hi), .dt, .dsh) { opacity: 1; transition: opacity var(--t, 0.5s) var(--ease-glide) var(--d, 0s); }
-:where(.pr-f[data-motion]) [data-art].m-arm.m-in .m-up { translate: none; transition: translate var(--t, 0.9s) var(--ease-settle) var(--d, 0s); }
 .pr-f { --ease-pf-draw: cubic-bezier(0.45, 0, 0.2, 1); }
 /* a part a link lights (V's §9): it rises 6 px, its small mark turns mint, the others step back by their strokes and dots only */
 .pr-f [data-art] [data-part] { transition: translate 0.45s var(--ease-settle); }
 .pr-f [data-art] [data-part] :is(.ln, .dt) { transition: stroke-opacity 0.35s var(--ease-glide), fill-opacity 0.35s var(--ease-glide); }
 .pr-f [data-art] [data-part] .lt { transition: fill 0.3s var(--ease-glide) 0.06s; }
-.pr-f [data-art='hero'] [data-part] { cursor: pointer; }
 .pr-f [data-art] [data-part]:is(.on, .is-on) { translate: 0 -6px; }
 .pr-f [data-art] [data-part].on .lt, .pr-f [data-art] [data-part].is-on .hi { fill: #00dc8d; }
 .pr-f [data-art].has-on [data-part]:not(.on, .is-on) .ln { stroke-opacity: 0.35; }
@@ -57,6 +54,9 @@
    "and" a small gray connector; under Scale the count of the ten shards (kd-count--l --fill: 28 px cells, a dot in each, the first mint); under
    Access the in-memory plate, at the column's foot */
 .pr-f .pf-speed__gray { background: #ebeae6; }
+/* each column's small icon (the site's line set, public/nav/icons: speed, scale, memory), the NEAR AI card's size; no big drawings here (Dec 3 review) */
+.pr-f .pf-speed__ic { display: block; width: 32px; height: 32px; margin-bottom: -8px; color: var(--ink); }
+.pr-f .pf-speed__ic svg { display: block; width: 100%; height: 100%; }
 .pr-f .pf-speed__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pr-f .pf-speed__col { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding-top: clamp(48px, 7vh, 56px); padding-bottom: 36px; }
 .pr-f .pf-speed__w .accent .pb-w { line-height: 0.92; }
@@ -67,14 +67,7 @@
 .pr-f .pf-num__u { font-size: 0.4em; letter-spacing: 0; margin-left: 0.08em; color: var(--muted); }
 .pr-f .pf-lab { font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--graphite); }
 .pr-f .pf-and { padding-bottom: 1.9em; font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--muted); }
-.pr-f .pf-count { --c: 28px; display: grid; grid-template-columns: repeat(5, var(--c)); gap: calc(var(--c) / 3); width: max-content; }
-.pr-f .pf-count > i { position: relative; display: block; width: var(--c); height: var(--c); box-shadow: inset 0 0 0 var(--hair) rgb(38 38 38 / 0.55); }
-.pr-f .pf-count > i::after { content: ""; position: absolute; inset: 38%; border-radius: 50%; background: rgb(17 17 17 / 0.7); }
-.pr-f .pf-count > i.is-mark::after { inset: 28%; background: var(--emerald); }
-.pr-f .pf-speed__art { width: min(200px, 60%); margin: auto 0 0; }
 /* the cells land one by one as the count comes in (theirs: ≤ 0.6 s in all), the mint one last (art.ts sets .m-set, then .m-go) */
-:where(.pr-f[data-motion]) .pf-count.m-set > i { opacity: 0; scale: 0.4; }
-:where(.pr-f[data-motion]) .pf-count.m-set.m-go > i { opacity: 1; scale: 1; transition: opacity 0.3s var(--ease-glide) var(--d, 0s), scale 0.45s var(--ease-settle) var(--d, 0s); }
 
 /* ---------------------------------------------------------------- 5 · the light run (V's quantum, Chain Signatures and dev band, in the page's light
    tokens): the ruled grid with its + for the two feature rows, the dev band off the grid; ink type on the page's paper */
@@ -174,7 +167,6 @@
   .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig, .pf-speed__row) > .l-cell + .l-cell::before { display: none; }
   .pr-f .pf-speed__col { gap: 20px; padding-top: 36px; padding-bottom: 32px; }
   .pr-f .pf-nums { flex-wrap: nowrap; }
-  .pr-f .pf-speed__art { width: min(180px, 50%); margin-top: 8px; }
   .pr-f .pf-feat__text { padding-top: 40px; padding-bottom: 36px; }
   .pr-f .pf-feat__art { padding: 32px var(--l-pad); }
 }
@@ -182,4 +174,35 @@
   .pr-f .pf-code__pre { font-size: 12.5px; padding-right: 16px; }
   .pr-f .pf-code__ln { grid-template-columns: 40px auto; }
   .pr-f .pf-code__no { padding-right: 14px; }
+}
+
+/* ───────── News from NEAR (/protocol, /chain-abstraction, /quantum-security; Dec 3): the homepage's shape (v3/proof-deeper/proof-deeper.css,
+   "News from NEAR's shape"): the first cover 16:9, the second 1:1, the same height by their columns' sizes, the list capped beside them and never
+   setting the height (as many posts as fit, FitTiles; three under the covers on tablet and phone) ───────── */
+.pr-f .pb-deeper .l-tile__t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (min-width: 1100px) {
+  .pr-f .pb-deeper__row { grid-template-columns: calc(44.8% - var(--l-pad) * 0.56) calc(25.2% + var(--l-pad) * 0.56) minmax(0, 1fr); }
+  .pr-f .pb-deeper__row .l-feat__ph { flex: none; min-height: 0; }
+  .pr-f .pb-deeper__row > .l-feat-cell:nth-child(1) .l-feat__ph { aspect-ratio: 16 / 9; }
+  .pr-f .pb-deeper__row > .l-feat-cell:nth-child(2) .l-feat__ph { aspect-ratio: 1 / 1; }
+  .pr-f .pb-deeper__row > .l-list-cell { contain: size; overflow: hidden; }
+}
+@media (min-width: 860px) and (max-width: 1099px) {
+  .pr-f .pb-deeper__row { grid-template-columns: calc(64% - var(--l-pad) * 0.56) calc(36% + var(--l-pad) * 0.56); }
+  /* the covers on one row, the list under them: the homepage's subgrid (rows 1–3, proof-deeper.css) undone here */
+  .pr-f .pb-deeper__row > .l-feat-cell { grid-row: 1; display: block; }
+  .pr-f .pb-deeper__row .l-feat, .pr-f .pb-deeper__row .l-feat__a { display: flex; flex-direction: column; grid-row: auto; }
+  .pr-f .pb-deeper__row > .l-list-cell { grid-row: 2; }
+  .pr-f .pb-deeper .l-tile:nth-child(n + 4) { display: none; }   /* three under the covers */
+  .pr-f .pb-deeper__row .l-feat__ph { flex: none; min-height: 0; }
+  .pr-f .pb-deeper__row > .l-feat-cell:nth-child(1) .l-feat__ph { aspect-ratio: 16 / 9; }
+  .pr-f .pb-deeper__row > .l-feat-cell:nth-child(2) .l-feat__ph { aspect-ratio: 1 / 1; }
+}
+@media (max-width: 859px) {
+  .pr-f .pb-deeper__row .l-feat__ph { flex: none; min-height: 0; }
+  .pr-f .pb-deeper__row > .l-feat-cell:nth-child(1) .l-feat__ph { aspect-ratio: 16 / 9; }
+  .pr-f .pb-deeper__row > .l-feat-cell:nth-child(2) .l-feat__a { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); column-gap: 16px; align-items: end; }
+  .pr-f .pb-deeper__row > .l-feat-cell:nth-child(2) .l-feat__ph { aspect-ratio: 1 / 1; }
+  .pr-f .pb-deeper__row > .l-feat-cell:nth-child(2) .l-feat__body { padding-top: 0; }
+  .pr-f .pb-deeper .l-tile:nth-child(n + 4) { display: none; }
 }

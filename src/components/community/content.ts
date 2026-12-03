@@ -40,7 +40,7 @@ export const EVENTS: Event[] = [
   { title: "NEAR Winter Hackathon", city: "Seoul", date: "Jan 16", dateIso: "2027-01-16", kind: "Hackathon", href: LUMA, sample: true },
 ];
 
-// "This is NEAR's equivalent of the Ambassador program. Give it a wide, prominent placement." [[TBD: the Legion's URL]]
+// "This is NEAR's equivalent of the Ambassador program. Give it a wide, prominent placement." The Legion's URL (nearlegion.com) is confirmed (Dec 3).
 export const LEGION = {
   h: "Join the Legion.",
   sub: "The people building NEAR, everywhere.",
@@ -70,11 +70,11 @@ export const SOCIALS: Social[] = [
   { key: "near-intents-x", icon: "x", name: "NEAR Intents on X", line: "Cross-chain swaps: launches, integrations and volume.", cta: "@near_intents", href: "https://x.com/near_intents" },
 ];
 
-// [[TBD: the host / campus / content links]]
+// [[TBD: the host and campus links]] (the content link, nearlegion.com, is confirmed)
 export const WAYS_HEAD = { h: "Bring your ideas to life" };
 export type Way = { key: string; t: string; b: string; cta: string; href: string };
 export const WAYS: Way[] = [
-  { key: "host", t: "Host an event", b: "Run a meetup, hackathon, or builder night with support from the Foundation.", cta: "Apply to host", href: LUMA },
+  { key: "host", t: "Host an event", b: "Run a meetup, hackathon, or builder night with support from the Foundation.", cta: "Apply to host", href: "" },   // [[TBD: the host application link]] no link on purpose ("": the cta goes nowhere) until the real one exists
   { key: "campus", t: "NEAR on Campus", b: "Lead student builders at your university.", cta: "Learn more", href: "https://www.near.org/campus" },
   { key: "code", t: "Contribute code", b: "Ship to the protocol and ecosystem repos.", cta: "Start on GitHub", href: "https://github.com/near" },
   { key: "content", t: "Create content", b: "Write, stream, or teach and get amplified.", cta: "Get involved", href: "https://nearlegion.com/" },

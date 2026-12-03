@@ -2,10 +2,9 @@
 //   V = the Vercel page (near-homepage-directions.vercel.app/protocol, stack-kit r41): isometric plates, the hero's index, a dark run of sections;
 //   B = our version B (../b, now at /protocol-b): the live lanes on canvas, the pinned chapter.
 // From the top:
-//   1 hero (V, bare paper): the h1 "Protocol" (the small label), the headline (an h2 at display size), the line and the button | the overview drawing
-//     (six plates, one per part of the page);
-//   2 the proof (V): the green rule and six figures, the ruled grid's first row, sitting right on the dark band (idle, the hero's plates
-//     light in turn; a hover lights one);
+//   1 hero (V, bare paper): the h1 "Protocol" (the small label), the headline (an h2 at display size), the line and the button | the shards drawing
+//     (Figma 1279:9272: lanes of cubes settling into one chain; ./HeroShards.tsx, its own ambient loop);
+//   2 the proof (V): the green rule and six figures, the ruled grid's first row, sitting right on the dark band;
 //   3 the chapter (B): the dark band, "Built for AI scale from day one", the three properties, the pinned lanes through Nightshade 3.0, dynamic
 //     resharding and the private shard (B's band without its quantum step: quantum is V's section below, and the index links to it);
 //   4 Speed. Scale. Access. (V's §6): a light-gray band of three columns, each word over its sentence: the two speeds as display figures, the ten
@@ -19,9 +18,10 @@
 // page runs under .pr-b too) and ./protocol-final.css (.pr-f). A server component: only FinalRoot runs in the browser.
 import { CHAIN_SIGNATURES, DEVELOPERS, HERO, QUANTUM, SPEED } from "../content";
 import { TextLink } from "@/components/ui";
-import { AiAndNearOne, Band, Btn, codeLine, Deeper, More, Secure, Spacer, type DeeperItem } from "../b/parts";
-import { ACCESS, HERO as HERO_ART, QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
+import { Acc, AiAndNearOne, Band, Btn, codeLine, Deeper, More, Secure, Spacer, type DeeperItem } from "../b/parts";
+import { QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
 import { FinalRoot } from "./FinalRoot";
+import { HeroShards } from "./HeroShards";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "../b/protocol-b.css";
 import "./protocol-final.css";
@@ -50,13 +50,13 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
         <div className="pf-hero__text">
           {/* the page's h1 is its name, set as the small label; the headline under it is an h2 at display size (and keeps the h1's word rise) */}
           <h1 id="pf-h1" className="pf-h1" data-h1="">Protocol</h1>
-          <h2 className="pf-sub" data-in="">{HERO.h1}</h2>
+          <h2 className="pf-sub" data-in=""><Acc h={HERO.h1} a="economy" /></h2>
           <div className="pf-hero__end">
             <p className="pf-hero__lede" data-in="">{HERO.body}</p>
             <p data-in=""><Btn l={HERO.cta} /></p>
           </div>
         </div>
-        <div className="pf-hero__art"><Art id="hero" d={HERO_ART} className="pf-art--hero" /></div>
+        <div className="pf-hero__art"><HeroShards className="pf-art--hero" /></div>
       </section>
 
       {/* ───────────── 2 · the proof (V): the figures sit right on the dark band (no index row above, no stub below) */}
@@ -84,6 +84,7 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
           <h2 id="pf-sp-t" className="sr-only">{SPEED.h}</h2>
           <div className="l-row pf-speed__row" data-row="">
             <div className="l-cell pf-speed__col">
+              <i className="pf-speed__ic" data-icon="speed" aria-hidden="true" />
               <p className="l-h2 pf-speed__w" data-split="" aria-hidden="true">Speed.</p>
               <p className="pf-speed__s pf-nums" data-rv="">
                 <span className="pf-pair"><span className="pf-num">600<span className="pf-num__u">ms</span></span> <span className="pf-lab">blocks</span></span>{" "}
@@ -92,15 +93,14 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
               </p>
             </div>
             <div className="l-cell pf-speed__col">
+              <i className="pf-speed__ic" data-icon="scale" aria-hidden="true" />
               <p className="l-h2 pf-speed__w" data-split="" aria-hidden="true">Scale.</p>
               <p className="pf-speed__s" data-rv="">{scaleLine}</p>
-              {/* the ten shards, every one carrying the contract; the mint one is where it was deployed */}
-              <i className="pf-count" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} className={i === 0 ? "is-mark" : undefined} style={{ ["--i" as string]: i }} />)}</i>
             </div>
             <div className="l-cell pf-speed__col">
+              <i className="pf-speed__ic" data-icon="memory" aria-hidden="true" />
               <p className="l-h2 pf-speed__w" data-split="" aria-hidden="true">Access.</p>
               <p className="pf-speed__s" data-rv="">{accessLine}</p>
-              <Art id="access" d={ACCESS} className="pf-speed__art" />
             </div>
           </div>
         </div>

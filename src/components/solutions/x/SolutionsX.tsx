@@ -9,8 +9,8 @@
 //   3 solutions: a spacer row, the heading as a ruled head row (the homepage's .l-head), then one ruled row per solution: its dot icon and title | its
 //     body, the names it cites and its link;
 //   4 spotlight: Confidential Intents, the dark band (ink ground edge to edge, paper type, data-nav-tone="dark" for the header), off the grid: no rules,
-//     no +, just the copy | the second drawing (Solutions B's private shard, redrawn for dark). Its edges end and restart the grid (data-after-bleed on
-//     the builders' head: no rule doubling the band's edge);
+//     no +, just the copy | the second drawing (the shard wall, Figma 1279:8730, with its own loop:
+//     ShardWall.tsx). Its edges end and restart the grid (data-after-bleed on the builders' head: no rule doubling the band's edge);
 //   5 builders: the heading as a ruled head row, then the logo wall (logo files in one ink tone at one height, the other names set in type);
 //   6 the close: the homepage's scene (shared/CloseScene, `ruled`), set after this component in the route (app/(site)/solutions-x/page.tsx): its ruled
 //     spacer row carries the grid down to the photo, so the grid touches the CTA.
@@ -20,7 +20,7 @@ import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button, TextLink } from "@/components/ui";
 import { BUILDERS, CLOSE, HERO, PROOF, SOLUTIONS, SPOTLIGHT } from "../content";
 import { HeroHub } from "../b/Hero";
-import { Shard } from "../b/Shard";
+import { ShardWall } from "./ShardWall";
 import { mount } from "./motion";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./solutions-x.css";
@@ -111,8 +111,8 @@ export function SolutionsX() {
             <p className="l-lede" data-rv="">{SPOTLIGHT.body}</p>
             <p data-rv=""><Button href={SPOTLIGHT.link.href} external={isExt(SPOTLIGHT.link.href)} className="sx-sp__cta">{SPOTLIGHT.link.label}<ExtSr href={SPOTLIGHT.link.href} /></Button></p>
           </div>
-          {/* [[TBD: graphic by Ali]] placeholder: Solutions B's private shard (entries under their bars, one disclosed), its tones turned for the ink ground */}
-          <div className="l-cell sx-sp__art"><figure className="sx-art" aria-hidden="true"><Shard /></figure></div>
+          {/* the shard wall (Figma 1279:8730): positions move privately behind the glass, one is settled and disclosed to the institution */}
+          <div className="l-cell sx-sp__art"><figure className="sx-art" aria-hidden="true"><ShardWall /></figure></div>
         </div>
       </section>
 

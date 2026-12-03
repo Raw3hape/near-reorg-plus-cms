@@ -4,16 +4,14 @@
 //     the hero's [data-in] lines (the subhead, the buttons, the drawing) follow the h1;
 //   - the hero's drawing (Solutions B's hub) builds as the page opens (the floor, the stations' edges and faces, the centre, then the routes and the names;
 //     b/kit.ts buildTimeline), then, only while it is near the view, green signals run each route out from NEAR to its station and back (B's pace);
-//   - the spotlight's drawing (Solutions B's shard, a placeholder) builds once as it arrives (b/kit.ts mountDraw), then a deposit lands and its bar
-//     closes, slowly, only while it is near the view (b/Shard.tsx liveShard).
+//   - the spotlight's drawing runs its own ambient loop (ShardWall.tsx, lib/motion/loop.ts), nothing here.
 // Reduced motion: no split, no build, no loop: everything at its finished frame.
 import { SplitText } from "gsap/SplitText";
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { mount as gridMount } from "../../v3/proof-deeper/motion";
-import { buildTimeline, mountDraw, whileNear, along, tr, f } from "../b/kit";
+import { buildTimeline, whileNear, along, tr, f } from "../b/kit";
 import { ROUTES } from "../b/Hero";
 import { env } from "../b/Scenes";
-import { liveShard } from "../b/Shard";
 
 export function mount(root: HTMLElement, ctx: MotionCtx) {
   const { reduced, gsap } = ctx;
@@ -60,10 +58,6 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
       offs.push(() => { build.kill(); art.classList.remove("is-ready"); sigs.forEach((c) => { c.style.opacity = ""; }); });
     }
 
-    /* ── the spotlight's drawing: builds on arrival, then lives near the view ── */
-    mountDraw(root, ctx);
-    const shard = root.querySelector<SVGSVGElement>("svg[data-scene='shard']");
-    if (shard) { const live = liveShard(shard); offs.push(whileNear(gsap, shard, (t) => live(t * 0.6), "10% 0px 10% 0px")); }   // B's pace, slowed
   }
 
   return () => {

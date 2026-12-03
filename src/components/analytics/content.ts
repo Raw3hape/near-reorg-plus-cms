@@ -68,7 +68,7 @@ export const TOOLS = [
   { name: "Blockworks", line: "Research-grade network dashboards", href: "https://blockworks.com/analytics/near" },
   { name: "Artemis", line: "Industry Investment Metrics", href: "https://www.artemis.ai/company/NEAR" },
   { name: "Dune", line: "Community-built onchain dashboards", href: "https://dune.com/blockchains/near" },
-  { name: "DefiLlama", line: "Open-source data aggregator", href: "https://investors.defillama.com/near" },
+  { name: "DefiLlama", line: "Open-source data aggregator", href: "https://defillama.com/chain/near" },
   { name: "Token Terminal", line: "Blockchain data", href: "https://tokenterminal.com/explorer/projects/near-protocol" },
   { name: "PikeSpeak", line: "3rd party NEAR data & analytics platform", href: "https://pikespeak.ai/" },
   { name: "Yahoo Finance", line: "Stock quotes and live market data", href: "https://finance.yahoo.com/quote/NEAR-USD/" },

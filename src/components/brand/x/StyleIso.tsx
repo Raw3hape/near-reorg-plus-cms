@@ -13,7 +13,7 @@ type Lab = { at: V; to: V; t: string; end?: boolean };
 const LABS: Lab[] = [
   { at: P(-34, -18, 74), to: [-150, -96], t: "White tops", end: true },
   { at: P(-34, 4, 40), to: [-150, 2], t: "Grey sides", end: true },
-  { at: P(80, -20, 10), to: [150, -40], t: "Ink hairlines" },
+  { at: P(-12, -40, 52), to: [150, -78], t: "Ink hairlines" },   // on the tall block's edge, above the green leader: the two never cross
   { at: P(35, 17, 44), to: [150, 10], t: "One green" },
 ];
 

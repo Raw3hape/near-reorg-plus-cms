@@ -15,6 +15,7 @@ import { Button, TextLink } from "@/components/ui";
 import { mount } from "./motion";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "./lockup";
 import { useDeeperPosts } from "./posts";
+import { FitTiles } from "./FitTiles";
 import "./proof-deeper.css";
 import "./voice-modes.css";
 
@@ -31,9 +32,11 @@ const FIGURES: Figure[] = [
 // go-deeper/content.ts
 type Type = "story" | "read" | "watch";
 type Item = { id: string; type: Type; title: string; source: string; url?: string; note?: string; pic?: string | null };   // pic: a CMS post's own photo (null: none)
-const FILTERS: { key: "all" | Type; label: string }[] = [{ key: "all", label: "All" }, { key: "story", label: "Stories" }, { key: "read", label: "Read" }, { key: "watch", label: "Watch" }];
-const TYPE_LABEL: Record<Type, string> = { story: "Customer story", read: "Read", watch: "Watch" };
-const TILE_LABEL: Record<Type, string> = { ...TYPE_LABEL, story: "Story" };
+// /blog's categories (blog/e/BlogE.tsx: All, Blog, Press, Watch); a category's tab shows only while it has posts (with the CMS's posts: a live one of
+// that type, as /blog does), All always
+const FILTERS: { key: "all" | Type; label: string }[] = [{ key: "all", label: "All" }, { key: "read", label: "Blog" }, { key: "story", label: "Press" }, { key: "watch", label: "Watch" }];
+const TYPE_LABEL: Record<Type, string> = { read: "Blog", story: "Press", watch: "Watch" };
+const TILE_LABEL: Record<Type, string> = TYPE_LABEL;
 const img = (id: string, dir = "/v3/deeper") => `${dir}/${id}.webp`;
 const ITEMS: Item[] = [
   { id: "agent-economy", type: "read", title: "The Agent Economy: Who Owns the Rails AI Runs On", source: "NEAR blog" },
@@ -102,15 +105,13 @@ const Who = ({ q }: { q: Voice }) => (
   <figcaption className="l-who"><i className="l-who__dot" aria-hidden="true" /><span className="l-who__n">{q.name}</span>{q.role && <span className="l-who__r">{q.role}</span>}</figcaption>
 );
 
-const FEATURED = 2, MORE = 5;   // one screen: 2 big and 5 older
+const FEATURED = 2, MORE = 6;   // one screen: 2 big (16:9 and 1:1) and up to 6 more, as many as fit beside them (FitTiles; Dec 3)
 const BLOG = "https://www.near.org/blog";
 const select = (items: readonly Item[], f: string) => { const l = items.filter((it) => f === "all" || it.type === f); return { featured: l.slice(0, FEATURED), more: l.slice(FEATURED, FEATURED + MORE) }; };
-/** the CMS's posts (posts.tsx, provided by the route) first, each to its /blog page, its date as the source line; then the static items, titles not repeated */
+/** the CMS's posts (posts.tsx, provided by the route), each to its /blog page, its date as the source line */
 const withPosts = (posts: readonly DeeperPost[]): Item[] => {
-  const titles = new Set(posts.map((p) => p.title.toLowerCase()));
   return [
     ...posts.map((p): Item => ({ id: `cms-${p.href}`, type: p.type, title: p.title, source: p.date, url: p.href, pic: p.img })),
-    ...ITEMS.filter((it) => !titles.has(it.title.toLowerCase())),
   ];
 };
 const href = (it: Item) => it.url || BLOG;
@@ -124,7 +125,8 @@ const Arrow = () => (
 /* a Go deeper cover (1600 x 900) also comes 960 px wide (-960.webp): the featured cell is at most ~5/12 of the page, so a 1x screen takes the small one
    (a fifth of the bytes) and a 2x screen the full one */
 const srcSetOf = (src: string) => (/^\/v3\/deeper\/[a-z-]+\.webp$/.test(src) ? `${src.replace(".webp", "-960.webp")} 960w, ${src} 1600w` : undefined);
-const Photo = ({ src, cls }: { src: string; cls: string }) => {
+const Photo = ({ src, cls }: { src: string | null; cls: string }) => {
+  if (!src) return <div className={`l-ph ${cls}`} data-ph="" />;   // a CMS post without a photo: an empty frame, no stock picture
   const set = srcSetOf(src);
   return (
     <div className={`l-ph ${cls}`} data-ph=""><img className="l-img" src={src} srcSet={set} sizes={set ? "(max-width: 859px) 100vw, 42vw" : undefined} width={set ? 1600 : undefined} height={set ? 900 : undefined} alt="" loading="lazy" decoding="async" /></div>
@@ -132,8 +134,8 @@ const Photo = ({ src, cls }: { src: string; cls: string }) => {
 };
 
 function Featured({ it, i, wide, photos }: { it: Item; i: number; wide: boolean; photos?: string }) {
-  // a CMS post without a photo takes one of the static items' (as protocol B's Deeper does)
-  const src = it.pic === undefined ? img(it.id, photos) : it.pic ?? img(ITEMS[i % ITEMS.length].id, photos);
+  // a static item (an old version's page) has its own photo; a CMS post its own or none
+  const src = it.pic === undefined ? img(it.id, photos) : it.pic;
   return (
     <article className={`l-feat${wide ? " is-wide" : ""}`} data-i={i}>
       <a className="l-feat__a" href={href(it)}>
@@ -200,7 +202,10 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
   const vm = c.voicesMode;
   // Go deeper: the CMS's posts when the route provides them (posts.tsx), "View everything" then to our /blog; else the static items and near.org/blog
   const posts = useDeeperPosts();
-  const items = posts?.length ? withPosts(posts) : ITEMS, all = posts?.length ? "/blog" : BLOG;
+  // the route's CMS posts only (no static items filling a gap, Dec 3); no provider (an old version's page): its own items
+  const items = posts ? withPosts(posts) : ITEMS, all = posts ? "/blog" : BLOG;
+  const has = new Set<Type>(items.map((it) => it.type));
+  const filters = FILTERS.filter((f) => f.key === "all" || has.has(f.key));
   // the newsletter (their NewsletterForm): required, a simple pattern, an inline error, success in place. No provider is wired: nothing is sent.
   const inputRef = useRef<HTMLInputElement>(null), okRef = useRef<HTMLParagraphElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -223,7 +228,7 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
           <h2 id="l-origin-t" className="l-h2 l-h2--m" data-rv="">{c.origin.title}</h2>
           <div className="l-origin__text" data-rv="">
             <p className="l-lede">{c.origin.text}</p>
-            <p className="l-cta"><Button href="https://www.near.org/about" variant="secondary">Our story</Button></p>
+            <p className="l-cta"><Button href="/history" variant="secondary">Our story</Button></p>
           </div>
           <p id="l-origin-src" className="l-src" data-rv=""><span className="l-src__n">1</span><span>Source: <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a></span></p>
         </div>
@@ -248,12 +253,12 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
         </ul>
       </section>
       {c.originFirst && origin}
-      <section className="l-sec l-deeper" id="deeper" aria-labelledby="l-deeper-t">
+      {items.length > 0 && <section className="l-sec l-deeper" id="deeper" aria-labelledby="l-deeper-t">
         <div className="l-row l-head l-deeper__head" data-row="">
           <div className="l-cell l-head__cell">
             <h2 id="l-deeper-t" className="l-h2" data-rv=""><span className="accent">News</span> from NEAR</h2>
             <div className="l-tabs" role="tablist" aria-label="Filter by type" data-rv="">
-              {FILTERS.map((f, i) => (
+              {filters.map((f, i) => (
                 <button key={f.key} className="l-tab" type="button" role="tab" id={`l-deeper-tab-${f.key}`} aria-controls={`l-deeper-p-${f.key}`}
                   aria-selected={i === 0} tabIndex={i === 0 ? 0 : -1} data-key={f.key}>{f.label}</button>
               ))}
@@ -262,12 +267,13 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
           </div>
         </div>
         <div className="l-row l-deeper__body" data-row="">
-          {FILTERS.map((f) => <Panel key={f.key} f={f} items={items} all={all} photos={c.photos?.deeper} />)}
+          {filters.map((f) => <Panel key={f.key} f={f} items={items} all={all} photos={c.photos?.deeper} />)}
         </div>
         <div className="l-row l-deeper__foot" data-row="">
           <div className="l-cell"><TextLink href={all}>View everything</TextLink></div>
         </div>
-      </section>
+        <FitTiles />
+      </section>}
       {!c.originFirst && origin}
       {c.voicesSlot ?? (
       <section className="l-sec l-voices" id="voices" aria-labelledby="l-voices-t">

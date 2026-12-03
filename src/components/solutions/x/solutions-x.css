@@ -2,8 +2,8 @@
    from its motion, arrivals, the proof strip's green rule) at the homepage's weight, ONE continuous grid from the proof strip to the logo wall (no paper
    gaps: sections are spaced by empty ruled rows, .l-spacer, inside it); the hero on bare paper (no rules near the header); no kickers, no numbering. Room
    to breathe: a wider text inset (--l-pad), 40-56 px inside the cells, a measure of ~34em, tall spacer rows (--sx-gap). One dark band (4 · the spotlight)
-   in the middle as the page's separator, off the grid (no rules, no +). Two placeholder drawings from Solutions B (their "hand" is copied
-   below under .so-x, B's sheet is scoped to .so-b; the shard's dark tones under .sx-sp). Motion only under .so-x[data-motion]. Scoped under .so-x. */
+   in the middle as the page's separator, off the grid (no rules, no +). The hero's drawing is Solutions B's hub (its "hand" is copied below
+   under .so-x, B's sheet is scoped to .so-b); the band's is the Figma shard wall (ShardWall.tsx), in its own tones. Motion only under .so-x[data-motion]. Scoped under .so-x. */
 .so-x { --top: clamp(132px, 16vh, 176px); --sx-ink: #111; --sx-g1: #5fe0ae; --sx-g2: #3cc994; --sx-g3: #22a374; --sx-lit: #d4f8e7;
   --sx-gap: clamp(72px, 10vh, 128px); --l-pad: clamp(24px, 2.6vw, 40px);
   background: var(--paper-0); overflow-x: clip; }
@@ -78,17 +78,8 @@
 .so-x .sx-sp .sx-sp__cta { margin-top: 8px; }   /* the site's Button on the dark band (data-ui-tone="dark"): paper pill */
 .so-x .sx-sp__art { display: flex; align-items: center; justify-content: center; padding: 0 clamp(24px, 4vw, 72px); }
 .so-x .sx-sp__art .sx-art { width: 100%; margin: 0; }
-.so-x .sx-sp__art .sb-svg { max-width: 600px; max-height: 58vh; margin: 0 auto; }
-/* the shard on ink: dark faces, paper hairlines (--sx-ink), the disclosed row in green */
-.so-x .sx-sp .sl__t { fill: #3a3936; } .so-x .sx-sp .sl__l { fill: #302f2c; } .so-x .sx-sp .sl__r { fill: #2a2926; }
-.so-x .sx-sp .sl polygon { stroke: rgb(245 244 241 / 0.7); }
-.so-x .sx-sp .cn__s, .so-x .sx-sp .pw__b { fill: #2f2e2b; }
-.so-x .sx-sp .cn__t, .so-x .sx-sp .pw__t, .so-x .sx-sp .pl__b { fill: #3a3936; }
-.so-x .sx-sp .pw__h--g { fill: var(--emerald); stroke: var(--ink); }
-.so-x .sx-sp .sh-bar { fill: rgb(245 244 241 / 0.9); }
-.so-x .sx-sp .sh-open { fill: rgb(0 220 141 / 0.2); stroke: var(--emerald); mix-blend-mode: normal; }
-.so-x .sx-sp .sh-look { stroke: var(--emerald); }
-.so-x .sx-sp .sb-dots { stroke-opacity: 0.22; }
+/* the shard wall (ShardWall.tsx): the Figma art on the band's ink, as drawn (its own tones); the whole 16:9 floor, centred */
+.so-x .sx-sp__art .sx-shard { display: block; width: 100%; height: auto; max-width: 760px; max-height: 60vh; margin: 0 auto; overflow: visible; }
 
 /* ---------------------------------------------------------------- 5 · builders: the logo wall on the grid */
 .so-x .sx-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -168,7 +159,7 @@
   .so-x .sx-sp { padding: 64px 0; }
   .so-x .sx-sp__txt { padding: 0 var(--l-pad); gap: 24px; }
   .so-x .sx-sp__art { padding: 40px var(--l-pad) 0; }
-  .so-x .sx-sp__art .sb-svg { max-height: 44vh; }
+  .so-x .sx-sp__art .sx-shard { max-height: 44vh; }
   /* the proof strip, one figure per row: the figure | its label */
   .so-x .sx-proof__row .sx-fig { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; column-gap: 16px; padding: 24px var(--l-pad); }
   .so-x .sx-proof__row .sx-fig + .sx-fig { border-top: var(--hair) solid var(--l-line); }
