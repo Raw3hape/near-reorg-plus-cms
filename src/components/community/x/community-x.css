@@ -140,22 +140,22 @@
   margin-top: clamp(24px, 5vh, 56px); padding-top: 28px; border-top: var(--hair) solid rgb(245 244 241 / 0.2); }
 .cmx-legion__stat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: var(--t-lede); line-height: 1.35; color: rgb(245 244 241 / 0.86); }
 
-/* ================================================================ 5 · socials: the channels with the site's dot icons, three across */
+/* ================================================================ 5 · socials: the channels with the site's dot icons, four across, the icon beside the name (tighter grid, review Dec 2) */
 .cmx-socials__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; }
 .cmx-socials__head .cmx-lede { max-width: 20em; }
-.cmx-ch { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(48px, 7vh, 80px); }
-.cmx-ch__a { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "ic ic" "name name" "line line" "cta cta"; align-content: start; gap: 8px;
-  height: 100%; padding: clamp(28px, 4vh, 40px) 24px; transition: background-color 0.3s var(--ease-tick); }
+.cmx-ch { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(40px, 6vh, 64px); }
+.cmx-ch__a { display: grid; grid-template-columns: 28px minmax(0, 1fr); grid-template-areas: "ic name" ". line" ". cta"; align-content: start; gap: 6px 14px;
+  height: 100%; padding: 22px 20px 24px; transition: background-color 0.3s var(--ease-tick); }
 @media (hover: hover) { .cmx-ch__a:hover { background: var(--paper-1); } }
-/* the dot icon (../../v3/header/icons.ts): rests as dots, draws into lines; 40 px so it reads, not an afterthought */
-.cmx-ch__ic { grid-area: ic; display: block; width: 40px; height: 40px; margin-bottom: clamp(20px, 3vh, 32px); line-height: 0; font-style: normal; color: var(--ink); }
+/* the dot icon (../../v3/header/icons.ts): rests as dots, draws into lines; 28 px, set on the name's line */
+.cmx-ch__ic { grid-area: ic; align-self: center; display: block; width: 28px; height: 28px; line-height: 0; font-style: normal; color: var(--ink); }
 .cmx .ic { display: block; width: 100%; height: 100%; overflow: visible; }
 .cmx .ic-ln * { fill: none; stroke: currentColor; stroke-width: var(--ic-sw, 1.25); stroke-linecap: round; stroke-linejoin: round; }
 .cmx .ic-dots circle, .cmx .ic-f { fill: currentColor; stroke: none; }
 .cmx .ic-g { fill: var(--emerald); stroke: none; transform-box: fill-box; transform-origin: center; }
-.cmx-ch__name { grid-area: name; font-family: var(--text); font-size: clamp(1.5rem, 1.15rem + 1.05vw, 2.25rem); line-height: 1.05; letter-spacing: -0.022em; }
+.cmx-ch__name { grid-area: name; align-self: center; font-family: var(--text); font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); line-height: 1.15; letter-spacing: -0.015em; }
 .cmx-ch__line { grid-area: line; max-width: 22em; font-size: var(--t-small); line-height: 1.45; color: var(--graphite); }
-.cmx-ch__cta { grid-area: cta; display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font: 500 var(--t-small)/1.2 var(--sans); color: var(--ink); white-space: nowrap; }
+.cmx-ch__cta { grid-area: cta; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font: 500 var(--t-small)/1.2 var(--sans); color: var(--ink); white-space: nowrap; }
 @media (hover: hover) {
   .cmx-ch__a:hover .cmx-ch__cta .cmx-ext { translate: 3px -3px; }
   .cmx-ch__a:hover .cmx-ch__cta { color: var(--green-text); }
@@ -198,7 +198,7 @@
 /* ================================================================ tablets */
 @media (max-width: 1099px) {
   .cmx-ways__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cmx-ch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmx-ch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ================================================================ phones and portrait tablets */
@@ -215,9 +215,8 @@
   .cmx-ev__main { grid-column: 1; }
   .cmx-ev__go { grid-column: 2; grid-row: 1 / span 2; }
   .cmx-ways__list { grid-template-columns: minmax(0, 1fr); }
-  .cmx-ch { grid-template-columns: minmax(0, 1fr); }
-  .cmx-ch__a { padding: 28px 16px; }
-  .cmx-ch__ic { width: 36px; height: 36px; margin-bottom: 16px; }
+  .cmx-ch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmx-ch__a { padding: 18px 16px 20px; }
   .cmx-qa__a { padding: 0 0 24px; }
   .cmx-legion__foot { flex-direction: column; align-items: flex-start; }
 }
@@ -244,3 +243,8 @@
 /* the events list when the calendar has none coming up */
 .cmx-ev__none { padding: clamp(24px, 4vh, 40px) 0; font-size: var(--t-lede); line-height: 1.4; color: var(--muted); }
 .cmx-ev__none a { text-decoration: underline; text-underline-offset: 0.18em; }
+
+/* ================================================================ narrow phones: one channel per row (two leave the line and the handle too narrow) */
+@media (max-width: 599px) {
+  .cmx-ch { grid-template-columns: minmax(0, 1fr); }
+}
