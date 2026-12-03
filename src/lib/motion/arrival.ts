@@ -10,14 +10,23 @@ const TEXT_MS = 600;
 /** however the transition goes, the drawing never waits longer than this */
 const MAX_MS = 3200;
 
-let arrival: Promise<void> | null = null, settled: Promise<void> | null = null;
+let arrival: Promise<void> | null = null, settled: Promise<void> | null = null, shown: Promise<void> | null = null;
+
+/** resolves when the page is shown: at once, or, for a page prerendered by the layout's speculation rules (it loads and mounts unseen, before the click),
+ *  when it is activated. Every time limit below counts from here, not from a mount that may have happened seconds before anyone looked. */
+export function activated(): Promise<void> {
+  if (shown) return shown;
+  const d = typeof document === "undefined" ? null : (document as Document & { prerendering?: boolean });
+  shown = d?.prerendering ? new Promise<void>((r) => d.addEventListener("prerenderingchange", () => r(), { once: true })) : Promise.resolve();
+  return shown;
+}
 
 /** resolves once per page when the page transition has ended (at once without one), then an idle slot; never later than 2 s. For work that has to
  *  happen early but not under the rising curtain: the header's first frames, the dot icons' build (v3/header). */
 export function afterTransition(): Promise<void> {
   if (settled) return settled;
   const vt = typeof window === "undefined" ? undefined : (window as unknown as { __vtDone?: Promise<void> }).__vtDone;
-  settled = vt ? Promise.race([vt.catch(() => {}).then(idle), wait(2000)]) : Promise.resolve();
+  settled = vt ? activated().then(() => Promise.race([vt.catch(() => {}).then(idle), wait(2000)])) : Promise.resolve();
   return settled;
 }
 
@@ -33,6 +42,6 @@ export function afterArrival(): Promise<void> {
     await wait(TEXT_MS);
     await idle();
   })();
-  arrival = Promise.race([steps, wait(MAX_MS)]);
+  arrival = activated().then(() => Promise.race([steps, wait(MAX_MS)]));
   return arrival;
 }

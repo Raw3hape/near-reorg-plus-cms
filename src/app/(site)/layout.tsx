@@ -8,8 +8,27 @@ import "../globals.css";
 import "@/styles/view-transitions.css";
 
 // when this page arrives through a page transition (styles/view-transitions.css), window.__vtDone (a promise, settled when it ends): the motion hook
-// holds the page's intros, and the sections below the first screen, until then
-const VT_HEAD = "addEventListener('pagereveal',function(e){if(e.viewTransition)window.__vtDone=e.viewTransition.finished.catch(function(){})});";
+// holds the page's intros, and the sections below the first screen, until then. A page prerendered by SPECULATION (below) loads and mounts unseen, before
+// anyone clicks: its __vtDone is set at once and stays pending until the page is shown (`pagereveal` on activation) and its transition has ended, so every
+// intro, the isometrics and the header's first frames wait for the visitor, exactly as on a page loaded on the click.
+const VT_HEAD = "(function(){var w=window,on=function(f){addEventListener('pagereveal',f,{once:true})},end=function(e){return e.viewTransition?e.viewTransition.finished.catch(function(){}):Promise.resolve()};"
+  + "if(document.prerendering){w.__vtDone=new Promise(function(r){on(function(e){end(e).then(r)})})}"
+  + "else on(function(e){if(e.viewTransition)w.__vtDone=end(e)})})();";
+
+// Speculation Rules (Chrome / Edge; other browsers ignore it and navigate as before): a link to another of the site's pages is prerendered when the
+// pointer rests on it (~200 ms) or presses it, so by the click the next page has its HTML, CSS, fonts and JS loaded and React mounted, and the page
+// transition starts at once over a page that is ready (measured Dec 3 in production: ~190 ms frozen after the click, 13–15 stylesheets, the page mounting
+// under the rising curtain). The CMS, the API and review links are never speculated, nor links that leave the site or open elsewhere.
+const SPECULATION = JSON.stringify({
+  prerender: [{
+    where: { and: [
+      { href_matches: "/*" },
+      { not: { href_matches: ["/admin", "/admin/*", "/api/*", "/cms/*", "/r/*"] } },
+      { not: { selector_matches: "[target], [download], [rel~=nofollow], [data-no-prerender]" } },
+    ] },
+    eagerness: "moderate",
+  }],
+});
 
 // every link that leaves the site opens in a new tab: the moment a pointer presses it or focus reaches it (before its click), an http(s) link to another
 // host gets target="_blank" and rel="noopener noreferrer". Set lazily rather than in the markup, so it covers every section (v1/v7's included) and never
@@ -43,6 +62,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InlineScript html={VT_HEAD} />
         {/* links to other sites open in a new tab */}
         <InlineScript html={EXTERNAL_HEAD} />
+        {/* the next page is prerendered while the pointer rests on its link */}
+        <script type="speculationrules" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SPECULATION }} />
       </head>
       {/* suppressHydrationWarning: browser extensions set attributes on <body> before React loads (contenteditable="false" seen on /); it covers
           the body's own attributes only, not its children */}

@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, type RefObject } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { activated } from "./arrival";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,7 +45,8 @@ function holdForTransition() {
   holding = true;
   gsap.globalTimeline.pause();
   const go = () => { holding = false; gsap.globalTimeline.resume(); };
-  ended = Promise.race([done, new Promise<void>((r) => setTimeout(r, 2000))]).then(go, go);
+  // the 2 s limit counts from the page being shown (a prerendered page mounts unseen, before the click: lib/motion/arrival.ts activated())
+  ended = activated().then(() => Promise.race([done, new Promise<void>((r) => setTimeout(r, 2000))])).then(go, go);
 }
 /** the mounts held back until the transition ends, run one per idle slot */
 const later: (() => void)[] = [];
