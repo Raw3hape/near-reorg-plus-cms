@@ -21,6 +21,7 @@ import DOMPurify from 'isomorphic-dompurify'
 import pg from 'pg'
 import sharp from 'sharp'
 import { PrismaClient } from '../src/generated/prisma/client'
+import { isRetiredSlug } from '../src/cms/lib/posts/removed'
 import { blocksToHtml, cleanField, ConvertError, convertBody, findForeignImages, type ConvertResult, type LegacyBlock } from './legacy-import/convert'
 
 // ---------------------------------------------------------------------------------------------------------
@@ -338,7 +339,8 @@ async function main() {
       metaTitle,
       metaDescription: cleanField(p.metaDescription, { singleLine: false, max: 5000 }),
       metaImage: p.metaImage,
-      status: p.passwordHash ? 'DRAFT' as const : p.status,
+      // posts removed in the rebuild come in archived, never live (src/cms/lib/posts/removed.ts: their addresses answer 410 or 301)
+      status: isRetiredSlug(p.slug) ? 'ARCHIVED' as const : p.passwordHash ? 'DRAFT' as const : p.status,
       visibility: p.visibility === 'PUBLIC' ? 'PUBLIC' as const : 'UNLISTED' as const,
       publishedAt: p.publishedAt,
       createdAt: p.createdAt,
@@ -350,6 +352,7 @@ async function main() {
 
   report.counts = { posts: posts.length, categories: usedCategories.length, unusedCategoriesSkipped: categories.length - usedCategories.length, postCategoryLinks: links.length, media: media.length, copiedImages: derived.size }
   report.adjusted = {
+    removedToArchived: posts.filter((p) => isRetiredSlug(p.slug) && p.status !== 'ARCHIVED').map((p) => p.slug),
     passwordProtectedToDraft: posts.filter((p) => p.passwordHash).map((p) => p.slug),
     noindexToUnlisted: posts.filter((p) => p.visibility !== 'PUBLIC').map((p) => p.slug),
     titleOrTextCleaned: posts.filter((p) => cleanField(p.title, { max: 500 }) !== p.title).map((p) => ({ slug: p.slug, before: p.title, after: cleanField(p.title, { max: 500 }) })),

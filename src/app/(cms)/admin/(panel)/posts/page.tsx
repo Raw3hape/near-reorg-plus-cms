@@ -11,6 +11,8 @@ import PostsTable from '@/cms/components/posts/PostsTable'
 import { NavLink, PostsNavProvider } from '@/cms/components/posts/list/PostsNav'
 import { PostsHeader, PostsTabs } from '@/cms/components/posts/list/PostsToolbar'
 import type { PostRow } from '@/cms/components/posts/list/types'
+import { RemovedPostsNotice } from '@/cms/components/posts/list/RemovedPostsNotice'
+import { countPostsToRetire } from '@/cms/lib/posts/retire'
 import Link from 'next/link'
 
 // Reads the session (cookie + database) before rendering: this page blocks by design (src/app/(cms)/layout.tsx).
@@ -52,7 +54,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
     { id: 'asc' },
   ]
 
-  const [posts, total, statusCounts, scheduledCount, categories, authors] = await Promise.all([
+  const [posts, total, statusCounts, scheduledCount, categories, authors, toRetire] = await Promise.all([
     db.post.findMany({
       where, orderBy, skip: (query.page - 1) * pageSize, take: pageSize,
       select: {
@@ -66,6 +68,8 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
     db.post.count({ where: { AND: [base, scheduledWhere] } }),
     db.category.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     db.user.findMany({ where: { posts: { some: {} } }, select: { id: true, name: true, email: true }, orderBy: { name: 'asc' } }),
+    // posts removed in the near.org rebuild that are not archived yet (src/cms/lib/posts/removed.ts)
+    can(user.role, 'post:publish') ? countPostsToRetire() : 0,
   ])
 
   const byStatus = (status: string) => statusCounts.find((row) => row.status === status)?._count._all ?? 0
@@ -117,6 +121,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
     <PostsNavProvider>
       <div className="flex flex-col gap-[18px]">
         <PostsHeader query={query} canWrite={permissions.write} />
+        {toRetire > 0 && <RemovedPostsNotice count={toRetire} />}
         <PostsTabs
           query={query}
           counts={counts}

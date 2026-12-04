@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { MOVED_POSTS } from "./src/cms/lib/posts/removed";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -39,6 +40,10 @@ const nextConfig: NextConfig = {
       { source: "/:page(analytics|community|history|economics|solutions|research)-x", destination: "/:page", permanent: false },
       { source: "/home-v:v([1-6])", destination: "/", permanent: true },
       { source: "/home-v:v([1-6])/:path*", destination: "/", permanent: true },
+      // posts removed in the rebuild that have a close equivalent: one 301 straight to it, also from the old .html address (the rest answer
+      // 410 in src/proxy.ts; the list is src/cms/lib/posts/removed.ts). Before the .html rule below, so that address is a single hop too.
+      ...Object.entries(MOVED_POSTS).flatMap(([from, to]) => [`/blog/${from}`, `/blog/${from}.html`]
+        .map((source) => ({ source, destination: `/blog/${to}`, statusCode: 301 as const }))),
       // the previous CMS's post addresses (near.org/blog/<slug>.html), still linked from around the web
       { source: "/blog/:slug([^/.]+)\\.html", destination: "/blog/:slug", permanent: true },
     ];

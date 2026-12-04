@@ -14,6 +14,7 @@ import { postSelect, type AdminPost } from './select'
 import { createPostSchema, updatePostSchema, type PostInput } from './schema'
 import { assertTokenPostWrite } from './token-rules'
 import { isCmsVideoUrl } from './video'
+import { isRetiredSlug } from './removed'
 
 const VIDEO_MIMES = new Set(['video/mp4', 'video/webm'])
 import { notifyTokenPublish } from './token-notify'
@@ -90,6 +91,8 @@ function dates(input: PostInput, previous?: AdminPost) {
   return { status, publishedAt: publish }
 }
 
+const RETIRED_SLUG = 'That URL belonged to a post removed from the site, and it no longer shows a post. Choose another URL for this post.'
+
 /**
  * Takes the slug for this post. A slug the person typed must be free (409 otherwise). A slug that
  * only follows the title (autoSlug) takes the next free variant instead: "launch", "launch-2", …
@@ -101,7 +104,13 @@ async function claimSlug(tx: Prisma.TransactionClient, slug: string, auto: boole
     const candidate = `${slug.slice(0, 200 - suffix.length).replace(/-+$/, '')}${suffix}`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${candidate}, 0))`
     const owner = await tx.post.findUnique({ where: { slug: candidate }, select: { id: true } })
-    if (!owner || owner.id === postId) return candidate
+    if (owner && owner.id === postId) return candidate
+    // a removed post's address answers 410 (or 301) on the site whether or not its post still exists: never hand it out again
+    if (isRetiredSlug(candidate)) {
+      if (!auto) throw new HttpError(409, RETIRED_SLUG)
+      continue
+    }
+    if (!owner) return candidate
     if (!auto) break
   }
   throw new HttpError(409, 'That slug is already in use. Choose another URL for this post.')
@@ -131,6 +140,8 @@ async function prepare(tx: Prisma.TransactionClient, input: PostInput, user: Ses
   // Only a post that has never been public lets its URL follow the title; a published URL never moves on its own.
   const followsTitle = !!input.autoSlug && (!previous || (previous.status === 'DRAFT' && !previous.publishedAt))
   if (input.slug && input.slug !== previous?.slug) input = { ...input, slug: await claimSlug(tx, input.slug, followsTitle, previous?.id) }
+  // a post removed in the rebuild stays archived: published at its address it would still answer 410 (or 301)
+  if (when.status === 'PUBLISHED' && isRetiredSlug(input.slug ?? previous?.slug ?? '')) throw new HttpError(409, RETIRED_SLUG)
   await validateTaxonomy(tx, input)
   await validateVideo(tx, input, previous)
   input = await videoCategories(tx, input, previous)

@@ -12,7 +12,7 @@ Ported from `near/near-org-website-primary` (commit `5133bfd`) and trimmed to th
 | `src/cms/components` | Admin UI (shadcn-style `ui/`, editor, media, posts, users) |
 | `src/cms/mcp` | MCP server (stdio) for Claude Code; an HTTP client of `/api/admin/*` |
 | `src/app/(cms)` | Routes: its own root layout, `/admin/*` pages, `/api/admin/*` handlers, `/cms/*` media, and the public review routes `/r/<code>` and `/api/review` (Comments) |
-| `src/proxy.ts` | Early sign-in check and no-store headers for `/admin` and `/api/admin` only |
+| `src/proxy.ts` | Early sign-in check and no-store headers for `/admin` and `/api/admin`; 410 Gone for the blog posts removed in the rebuild (`/blog/<slug>`, see **Removed posts**) |
 | `prisma/schema.prisma` | The database, shared with the site; client generated into `src/generated/prisma` |
 
 ## The boundary with the site
@@ -79,6 +79,15 @@ What people send from the site's contact form (`/contact`), at `/admin/messages`
 - **Spam is never refused, only sorted.** The site saves every valid message and marks spam (`spam`, `spamReason`: `src/lib/contact/store.ts`, `spam.ts`): the honeypot filled, no valid page token (`ct_token`, `src/lib/contact/token.ts`) or one sent under 2 s after the page opened, more than 5 from one address in 10 minutes, more than 100 an hour, more than 3 links, HTML/BBCode links, a link in the name. Spam stays out of Inbox, Unread, Archived and the unread count; its reason shows as a badge. Under a flood (60 a minute from one address, more than 600 writes a minute on one instance) only messages that look like a person (first from the address, a good token, no spam signal) are written; the rest are answered as sent and not written, as is the same message again within an hour. Past 1,800 writes a minute nothing is written, and a person's message gets 503 (the form offers to send it by email).
 - **Export CSV** downloads the current view and search (newest first, at most 5,000 a file; the screen says when it is cut). It is a `POST` (`/api/admin/messages/export`), so it passes the same-origin check and there is no URL to share or cache; 10 exports a minute per admin. Every cell is quoted, and a cell that starts like a formula (`= + - @`, tab, return) gets a leading apostrophe, so a message from the public form can never run in Excel or Sheets (`src/cms/lib/csv.ts`). The file is personal data: keep it private.
 - Archiving, moving back, spam / not spam, deleting and exporting are in the audit log (`MESSAGE_*`), with the topic (or, for an export, the view, whether a search was used and the count) but never the text, the addresses or the search. Reading is not logged.
+
+## Removed posts
+
+The near.org rebuild drops 289 old blog posts (the team's list, `near-org_blog-removal-list_2026-12-04.xlsx`, chosen from traffic data and editorial review); every other post keeps its slug. The list is `src/cms/lib/posts/removed.ts` (a test checks its counts and slugs):
+- **The site.** `/blog/<slug>` of the 288 in `REMOVED_POSTS` answers **410 Gone** (`src/proxy.ts`: a small page of its own, `noindex`, linking to the blog; Next keeps a rewritten page's own status, so the 404 page cannot carry a 410). The one in `MOVED_POSTS` answers a single **301** to its equivalent, also from its old `.html` address (`next.config.ts`). A trailing slash adds Next's own 308 first. The www/apex and `pages.near.org` variants are the domain's job (Railway/DNS), not this code's.
+- **The CMS.** While any of them is not archived, Posts shows a notice to Admins and Publishers: **Review and archive** lists how many will be archived, which are already archived or not in the CMS at all, whether the 301's target is live, and which live posts link to a removed one (fix those links in the editor). One button archives them all with the posts list's bulk action (a revision and an audit entry each, the site's cache refreshed): `/api/admin/posts/removed`, session only. Not through API tokens or Claude on purpose: through a token, unpublishing is capped at 10 posts an hour. Archived, not deleted: the content stays and the slug stays taken.
+- **No post can take their place.** A typed slug from the list is refused (409); one that follows the title takes the next free variant (`-2`); a removed post cannot be published again (`src/cms/lib/posts/service.ts`).
+- **The legacy import** (`npm run cms:import-legacy`) brings them in archived (its report lists them under `removedToArchived`), so running it again never puts them back on the site.
+- To change the list: edit `removed.ts` (and its test's counts). Taking a slug off it brings that address back to whatever the CMS has there.
 
 ## Comments
 
