@@ -1,5 +1,6 @@
 // /quantum-security's copy, verbatim from the reference page (near-homepage-directions.vercel.app/quantum-security). Each heading's accent word (the
 // Kepler italic) is named by `a`; links to another site open in a new tab.
+import { NETWORK } from "@/lib/figures";
 export type Link = { label: string; href: string };
 
 const CLI = "https://docs.near.org/tools/cli#ml-dsa-65-post-quantum-2";
@@ -25,7 +26,7 @@ export const PROOF = [
   { v: "FIPS-204 (ML-DSA)", c: "NIST-approved scheme" },
   { v: "One transaction", c: "To rotate to quantum-safe keys" },
   { v: "Account-level", c: "Default path, not an opt-in tool" },
-  { v: "5+ years", c: "100% mainnet uptime" },
+  { v: `${NETWORK.years} years`, c: "100% mainnet uptime" },
   { v: "Since 2019", c: "Account model designed for quantum safety" },
 ];
 

@@ -26,6 +26,7 @@ import { HeroShards } from "./HeroShards";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "../b/protocol-b.css";
 import "./protocol-final.css";
+import { NETWORK } from "@/lib/figures";
 
 /** a drawing, inlined (its box keeps the drawing's proportion before it paints) */
 const Art = ({ id, d, className = "" }: { id: string; d: { w: number; h: number; svg: string }; className?: string }) => (
@@ -34,7 +35,7 @@ const Art = ({ id, d, className = "" }: { id: string; d: { w: number; h: number;
 
 /** the proof: V's six figures (the doc's values and labels; "100% uptime" carries "5+ years on mainnet" as its line) */
 const FIGS = [
-  { n: "100%", u: "uptime", c: "5+ years on mainnet" }, { n: "1M+", u: "TPS", c: "Publicly verifiable" }, { n: "600ms", c: "Block time" },
+  { n: "100%", u: "uptime", c: `${NETWORK.years} years on mainnet` }, { n: "1M+", u: "TPS", c: "Publicly verifiable" }, { n: "600ms", c: "Block time" },
   { n: "1.2s", c: "Finality" }, { n: "10", u: "shards", c: "Plus a private shard" }, { n: "<$0.002", c: "Avg transaction fee" },
 ];
 

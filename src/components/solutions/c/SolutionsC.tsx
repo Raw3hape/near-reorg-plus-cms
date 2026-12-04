@@ -71,7 +71,7 @@ export function SolutionsC() {
               <Figure v={p.value} className="sl-c-fact__v" />
               <p className="sl-c-fact__l">
                 {p.label}
-                {"flag" in p && p.flag && <span className="sl-c-flag" title="Figure to confirm (flagged in the doc)"> ⚑<span className="sr-only"> figure to confirm</span></span>}
+                {(p as { flag?: boolean }).flag && <span className="sl-c-flag" title="Figure to confirm (flagged in the doc)"> ⚑<span className="sr-only"> figure to confirm</span></span>}
               </p>
             </li>
           ))}

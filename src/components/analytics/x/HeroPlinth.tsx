@@ -1,14 +1,14 @@
 // [[TBD: graphic by Ali]] placeholder: D's hero drawing, kept as is (one of the page's two drawings); a designer redraws it.
-// Analytics X (from D), the hero drawing: the numbers as columns on a plinth. Sixteen columns climb the plinth, one per week of the revenue share (REVENUE.spark,
-// sample figures), the latest in green; a green trend line rides their tops; behind them a row of drawn-only columns (the period before, a little lower);
+// Analytics X (from D), the hero drawing: the numbers as columns on a plinth. Sixteen columns climb the plinth, one per month of the revenue share (REVENUE.spark,
+// revenue.near.org), the latest in green; a green trend line rides their tops; behind them a row of drawn-only columns (the period before, a little lower);
 // signals run the plinth's seams. motion.ts builds it (the plinth draws, the columns rise one by one, the line draws over them) and keeps it alive (the
 // columns breathe, the signals run, it leans to the pointer). Decorative: the headline carries the meaning.
 import { REVENUE } from "../content";
 import { P, f, pts, line, box, faces, wire, vbox, corners, dots, type Box, type V } from "./kit";
 import { Slab } from "./parts";
 
-const N = REVENUE.spark.length, W = 20, STEP = 25, GX = -46;   // a column's footprint, the step between weeks, the ghost row's x
-const H = (v: number) => (v - 28) * 6.4;
+const N = REVENUE.spark.length, W = 20, STEP = 25, GX = -46;   // a column's footprint, the step between months, the ghost row's x
+const H = (v: number) => 50 + v * 4.2;   // the share (4% → 40%) as a column 67 → 218 tall, about the drawing's old range
 export const COLS = REVENUE.spark.map((v, k) => ({ y0: -k * STEP - W, h: H(v), k }));
 const GHOST = REVENUE.spark.map((v, k) => ({ y0: -k * STEP - W, h: H(v - 5 - (k % 3) * 1.5), k }));
 export const colBox = (k: number, t = 1): Box => box(0, COLS[k].y0, W, W, 0, Math.max(0.01, COLS[k].h * t));

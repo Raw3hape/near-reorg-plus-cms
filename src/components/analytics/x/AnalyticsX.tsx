@@ -5,29 +5,32 @@
 // .l-spacer), and the footnotes sit in their own ruled rows (the hero stays on bare paper, as on the homepage). From the top (the doc's order):
 //   1 hero: the headline, the subhead, the revenue dashboard and the status line; the plinth beside it (HeroPlinth.tsx);
 //   2 core stats: one ruled row of five figures with their 24h / 30d deltas, the sample note in a ruled row under it;
-//   3 revenue | network status: two ruled cells (the share and its 16 weekly bars | the four services and their 60-day strips);
+//   3 revenue | network status: two ruled cells (the share and its monthly bars | the four services and their 60-day strips);
 //   4 Go deeper (ruled, as on the homepage): the hub (ToolsHub.tsx) beside the tools as a plain list; pointing at a tool lights its instrument;
 //   5 Get exposure to NEAR: SVRN as type, the ETPs & Trusts in one ruled row, the legal line as the grid's last row.
 // Copy, links and figures: ../content.ts (SAMPLE figures until the feeds exist: [[TBD: live]]). No third-party logos: names are set as type.
 import { useRef, useState } from "react";
+import { REVENUE as FIG_REV } from "@/lib/figures";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button } from "@/components/ui";
+import { Button, StatRow, TextLink } from "@/components/ui";
 import { HERO, STATS, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL } from "../content";
 import { HeroPlinth } from "./HeroPlinth";
 import { ToolsHub } from "./ToolsHub";
-import { Arrow, Count, Delta, Ext, Words } from "./parts";
+import { Count, Delta, Ext, Words } from "./parts";
 import { mountAll } from "./motion";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./analytics-x.css";
 
+const CAPTURE_FROM = FIG_REV.captureFrom, CAPTURE_TO = FIG_REV.captureTo;
+
 const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
 
-/* the revenue share's 16 weeks (SAMPLE): one bar a week, the last one green with its value (analytics C's bars), summarised for screen readers */
-const B0 = 30, B1 = 66, GRID = [40, 50, 60];
+/* the revenue share by month (revenue.near.org, Sep 2025 → Dec 2026): one bar a month, the last one green with its value (analytics C's bars), summarised for screen readers */
+const B0 = 0, B1 = 45, GRID = [10, 20, 30, 40];   // the real share runs 4% → 40%
 const bh = (v: number) => ((v - B0) / (B1 - B0)) * 100;
 function Bars() {
   const d = REVENUE.spark, n = d.length, last = d[n - 1];
-  const say = `${REVENUE.metric.label}, ${n} weeks of sample figures: from ${d[0]}% to ${last}%, low ${Math.min(...d)}%, high ${Math.max(...d)}%.`;
+  const say = `${REVENUE.metric.label}, ${n} months: from ${d[0]}% to ${last}%, low ${Math.min(...d)}%, high ${Math.max(...d)}%.`;
   return (
     <figure className="anx-bars">
       <div className="anx-bars__plot" role="img" aria-label={say}>
@@ -38,7 +41,7 @@ function Bars() {
           ))}
         </ol>
       </div>
-      <figcaption className="anx-bars__x" aria-hidden="true"><span>{n} wks ago</span><span>This week</span></figcaption>
+      <figcaption className="anx-bars__x" aria-hidden="true"><span>{CAPTURE_FROM}</span><span>{CAPTURE_TO}</span></figcaption>
     </figure>
   );
 }
@@ -46,10 +49,10 @@ function Bars() {
 const STATE = (v: number) => (v >= 1 ? "up" : v > 0 ? "deg" : "down");
 function Service({ name, uptime, d }: { name: string; uptime: number; d: number[] }) {
   const deg = d.filter((v) => v > 0 && v < 1).length, down = d.filter((v) => v <= 0).length;
-  const sum = `${uptime.toFixed(2)}% uptime over the last ${d.length} days: ${deg ? `${deg} degraded day${deg > 1 ? "s" : ""}` : "no degraded days"}, ${down ? `${down} outage day${down > 1 ? "s" : ""}` : "no outages"}.`;
+  const sum = `${uptime === 100 ? "100" : uptime.toFixed(2)}% uptime over the last ${d.length} days: ${deg ? `${deg} degraded day${deg > 1 ? "s" : ""}` : "no degraded days"}, ${down ? `${down} outage day${down > 1 ? "s" : ""}` : "no outages"}.`;
   return (
     <li className="anx-svc">
-      <p className="anx-svc__top"><span>{name}</span><span className="anx-svc__u">{uptime.toFixed(2)}%</span></p>
+      <p className="anx-svc__top"><span>{name}</span><span className="anx-svc__u">{uptime === 100 ? "100" : uptime.toFixed(2)}%</span></p>
       <p className="anx-svc__days" aria-label={sum} role="img">{d.map((v, k) => <i key={k} className={`is-${STATE(v)}`} />)}</p>
     </li>
   );
@@ -59,7 +62,6 @@ export function AnalyticsX() {
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mountAll);
   const [on, setOn] = useState<number | null>(null);
-  const ok = STATUS.health === "ok";
   const SERVICES = STATUS.services.map((s, i) => ({ ...s, d: days(s.uptime, i + 1) }));   // [[TBD: live]]
 
   return (
@@ -72,9 +74,7 @@ export function AnalyticsX() {
             <p className="anx-hero__sub" data-hero-up="">{HERO.sub}</p>
             <p className="anx-hero__cta" data-hero-up="">
               <Button href={REVENUE.href} icon="ext">{REVENUE.cta}</Button>
-              <a className="anx-live" href="#status"><i className="anx-pulse" aria-hidden="true" /><span>{ok ? HERO.status : STATUS.h.issue}</span><Arrow /></a>
             </p>
-            <p className="anx-hero__t" data-hero-up="">Updated {STATUS.updated}</p>
           </div>
           {/* [[TBD: graphic by Ali]] the hero's one drawing (D's plinth of columns, kept as a placeholder) */}
           <HeroPlinth />
@@ -84,15 +84,11 @@ export function AnalyticsX() {
       {/* ───────────── 2 · core stats: one ruled row */}
       <section className="l-sec anx-stats" aria-labelledby="anx-stats-t">
         <h2 id="anx-stats-t" className="sr-only">Core stats</h2>
-        <ul className="l-row anx-stats__row" data-row="">
-          {STATS.map((s, i) => (
-            <li key={s.key} className="l-cell anx-stat">
-              <p className="anx-stat__l" data-rv=""><span>{s.label}</span>{s.source && <a className="anx-src" href={s.source}>Source<Ext /></a>}</p>
-              <p className="anx-stat__v"><Count v={s.value} delay={i * 90} /></p>
-              <p className="anx-stat__d"><Delta k="24h" v={s.delta.d24} /><Delta k="30d" v={s.delta.d30} /></p>
-            </li>
-          ))}
-        </ul>
+        <StatRow items={STATS.map((s) => ({
+          value: s.value,
+          caption: s.source ? <>{s.label} <TextLink href={s.source} external inline size="inherit">Source</TextLink></> : s.label,
+          note: <><Delta k="24h" v={s.delta.d24} /><Delta k="30d" v={s.delta.d30} /></>,
+        }))} />
       </section>
 
       {/* ───────────── 3 · revenue | network status: two ruled cells */}

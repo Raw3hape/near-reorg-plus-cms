@@ -18,15 +18,16 @@ import { useDeeperPosts } from "./posts";
 import { FitTiles } from "./FitTiles";
 import "./proof-deeper.css";
 import "./voice-modes.css";
+import { INTENTS, NETWORK } from "@/lib/figures";
 
 // proof/ProofStrip.tsx (figures as of 31 Oct 2026, the client's placeholders)
 export type Figure = { value: string; unit?: string; caption: ReactNode; icon: string };
 const FIGURES: Figure[] = [
-  { value: "$36.8B+", caption: "settled through NEAR Intents, all time", icon: "near-intents" },
+  { value: INTENTS.volume, caption: "settled through NEAR Intents, all time", icon: "near-intents" },
   { value: "35+", unit: "chains", caption: "reachable from one account", icon: "chain-abstraction" },
   { value: "1.2", unit: "s", caption: "finality by protocol design, with ~600 ms blocks measured", icon: "clock" },
   { value: "1M+", unit: "TPS", caption: "in a public, reproducible benchmark (70 shards, Dec 2025)", icon: "analytics" },
-  { value: "5+", unit: "years", caption: "on mainnet, since 2020", icon: "history" },
+  { value: NETWORK.years, unit: "years", caption: "on mainnet, since 2020", icon: "history" },
 ];
 
 // go-deeper/content.ts

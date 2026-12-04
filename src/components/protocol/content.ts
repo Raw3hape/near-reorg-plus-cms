@@ -1,12 +1,13 @@
 // near.org/protocol (Stack → Protocol in the menu): the copy of "near.org/protocol" in "near.org-airnauts - October 2026 (7)", verbatim. Shared by the
 // Protocol versions (/protocol-a, /protocol-b: components/protocol/<letter>). The versions may regroup or reorder the sections for the story, but
 // keep the words. Blog links go to near.org (the posts are not in this site's blog yet).
+import { NETWORK } from "@/lib/figures";
 
 export const DOCS_URL = "https://docs.near.org/";
 
 export const META = {
   title: "NEAR Protocol: The Settlement Layer for the Agent Economy",
-  description: "A sharded blockchain built for AI scale: 1M+ TPS, 1.2s finality, confidential execution, and quantum-safe accounts. Proven on mainnet for 5+ years.",
+  description: "A sharded blockchain built for AI scale: 1M+ TPS, 1.2s finality, confidential execution, and quantum-safe accounts. Proven on mainnet for 6+ years.",
 };
 
 export type Link = { label: string; href: string };
@@ -14,18 +15,18 @@ export type Link = { label: string; href: string };
 /** 1. Hero */
 export const HERO = {
   h1: "The settlement layer for the agent economy",
-  body: "1 million TPS scalability, confidential by default, quantum ready. Proven on mainnet for five years.",
+  body: "1 million TPS scalability, confidential by default, quantum ready. Proven on mainnet for six years.",
   cta: { label: "Start building", href: DOCS_URL } as Link,
 };
 
 /** 2. Proof strip: value, then its label */
 export const PROOF = [
   { value: "100%", label: "uptime" },
-  { value: "5+ years", label: "on mainnet" },
+  { value: `${NETWORK.years} years`, label: "on mainnet" },
   { value: "1M+ TPS", label: "Publicly verifiable" },
   { value: "600ms", label: "Block time" },
   { value: "1.2s", label: "Finality" },
-  { value: "10 shards", label: "Plus a private shard" },
+  { value: `${NETWORK.shards} shards`, label: "Plus a private shard" },
   { value: "<$0.002", label: "Avg transaction fee" },
 ];
 

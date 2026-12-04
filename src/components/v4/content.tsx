@@ -1,14 +1,15 @@
 // v4's copy for the sections after the Stack (v3's ProofDeeper, ../v3/proof-deeper): the October 2026 doc (near.org-airnauts), verbatim.
 // Go deeper, the newsletter, the header and the footer read the same in the doc as in v3, so they stay as they are.
 import type { DeeperContent } from "../v3/proof-deeper/ProofDeeper";
+import { INTENTS, NETWORK } from "@/lib/figures";
 
 export const V4_DEEPER: DeeperContent = {
   figures: [
-    { value: "$38B+", caption: "settled through NEAR Intents, all-time", icon: "near-intents" },
+    { value: INTENTS.volume, caption: "settled through NEAR Intents, all-time", icon: "near-intents" },
     { value: "35+", unit: "chains", caption: "reachable from one account", icon: "chain-abstraction" },
     { value: "1.2", unit: "s", caption: "finality, with 600 ms blocks", icon: "clock" },
     { value: "1M+", unit: "TPS", caption: "in a publicly verifiable benchmark", icon: "analytics" },
-    { value: "6+", unit: "years", caption: "on mainnet, with 100% uptime", icon: "history" },
+    { value: NETWORK.years, unit: "years", caption: "on mainnet, with 100% uptime", icon: "history" },
   ],
   origin: {
     title: <>Built by the people who helped <span className="l-nb">invent modern AI</span></>,

@@ -1,4 +1,5 @@
 // Chain Abstraction's copy (near-homepage-directions.vercel.app/chain-abstraction, verbatim). Read by ChainAbstraction.tsx and the route.
+import { INTENTS } from "@/lib/figures";
 
 export type Link = { label: string; href: string };
 
@@ -91,14 +92,14 @@ export const RAILS = {
   h: "Already the rails for cross-chain value",
   accent: "cross-chain",
   figs: [
-    { n: "$20B", u: "+", c: "all-time cross-chain volume" },
+    { n: `$${INTENTS.volumeN}B`, u: "+", c: "all-time cross-chain volume" },
     { n: "25M", u: "+", c: "swaps executed" },
     { n: "35", u: "+", c: "chains connected", count: 35 },
     { n: "<$0.01", u: "", c: "typical swap fee" },
   ] as { n: string; u: string; c: string; count?: number }[],
-  /** the growth line: the three points, at their place in time (Nov 2025 → Jun 2026) */
-  traj: [0, 28.57, 100],
-  trajText: "Growth trajectory: $5B (Nov 2025) → $10B (Jan 2026) → $20B (Jun 2026).",
+  /** the growth line: the four points, at their place in time (Nov 2025 → Dec 2026, 13 months) */
+  traj: [0, 15.38, 53.85, 100],
+  trajText: "Growth trajectory: $5B (Nov 2025) → $10B (Jan 2026) → $20B (Jun 2026) → $42B (Dec 2026).",
   ecoLead: "Built into the products people already use:",
   ecoNames: "Ledger, HOT Wallet, Infinex, SWEAT, Rhea Finance, and every major NEAR wallet.",
 };

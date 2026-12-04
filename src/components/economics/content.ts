@@ -24,7 +24,7 @@ export const MATURE = {
     { k: "supply", n: "01", title: "Supply is fully unlocked", body: "Every NEAR token is already in circulation. No locked allocations waiting to flood the market, no vesting cliffs hanging over holders. What you see is the whole supply.", figure: "100%", figureLabel: "of supply unlocked" },
     { k: "inflation", n: "02", title: "Inflation has been halved", body: "NEAR's maximum annual issuance was permanently cut by 50%. Fewer new tokens created means less dilution over time, a deliberate step toward a leaner economy, with more plans in the works to move toward deflation/fixed supply.", figure: "−50%", figureLabel: "max annual issuance" },
     { k: "governance", n: "03", title: "Governance is live and onchain", body: "NEAR's economic decisions are made through House of Stake, an onchain governance system that's already passing binding proposals. The community steers the system, not a company.", figure: "Onchain", figureLabel: "House of Stake", href: "https://houseofstake.org/" },
-    { k: "uptime", n: "04", title: "Five years, zero downtime", body: "NEAR has run for over five years of continuous mainnet operation with 100% uptime. The economy described here isn't a plan, it's running on infrastructure that's already proven.", figure: "100%", figureLabel: "uptime, 5+ years" },
+    { k: "uptime", n: "04", title: "Six years, zero downtime", body: "NEAR has run for over six years of continuous mainnet operation with 100% uptime. The economy described here isn't a plan, it's running on infrastructure that's already proven.", figure: "100%", figureLabel: "uptime, 6+ years" },
   ],
 } as const;
 
