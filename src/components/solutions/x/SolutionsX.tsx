@@ -17,7 +17,7 @@
 // Copy and links: ../content.ts (the doc, verbatim). No local labels.
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, TextLink } from "@/components/ui";
+import { Button, ListRow, ListRows } from "@/components/ui";
 import { BUILDERS, CLOSE, HERO, PROOF, SOLUTIONS, SPOTLIGHT } from "../content";
 import { HeroHub } from "../b/Hero";
 import { ShardWall } from "./ShardWall";
@@ -84,21 +84,13 @@ export function SolutionsX() {
         <div className="l-row l-head sx-head" data-row="">
           <div className="l-cell l-head__cell"><h2 id="sx-so-t" className="l-h2 sx-h2" data-split=""><Acc h={SOLUTIONS.h} a="building" /></h2></div>
         </div>
-        <ul className="sx-list">
-          {SOLUTIONS.items.map((s) => (
-            <li key={s.k} id={`sx-${s.k}`} className="l-row sx-sol" data-row="">
-              <div className="l-cell sx-sol__t">
-                <i className="sx-ic" data-icon={SOL_ICON[s.k]} aria-hidden="true" />
-                <h3 data-rv="">{s.title}</h3>
-              </div>
-              <div className="l-cell sx-sol__b">
-                <p data-rv="">{s.body}</p>
-                {s.builders.length > 0 && <p className="sx-who" data-rv="">{s.builders.join(" · ")}</p>}
-                <p className="sx-sol__a" data-rv=""><TextLink href={s.link.href} external={isExt(s.link.href)} inline className="sx-go">{s.link.label}<ExtSr href={s.link.href} /></TextLink></p>
-              </div>
-            </li>
+        {/* the shared ListRow (components/ui): one ruled row per solution, anchored #sx-<key> */}
+        <ListRows label={SOLUTIONS.h}>
+          {SOLUTIONS.items.map((x) => (
+            <ListRow key={x.k} id={`sx-${x.k}`} icon={<i data-icon={SOL_ICON[x.k]} />} title={x.title} body={x.body}
+              meta={x.builders.length > 0 ? x.builders.join(" · ") : undefined} link={{ label: x.link.label, href: x.link.href, external: isExt(x.link.href) }} />
           ))}
-        </ul>
+        </ListRows>
         {/* a spacer row between the last solution and the dark band: room before the break */}
         <div className="l-row l-spacer" data-row="" aria-hidden="true"><div className="l-cell" /></div>
       </section>

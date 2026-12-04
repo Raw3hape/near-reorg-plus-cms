@@ -15,7 +15,7 @@
 // Copy and links: ../content.ts (the doc, verbatim; [[TBD]] there).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, TextLink } from "@/components/ui";
+import { Button, CardRow, Faq, FeatureCard, LinkCard, TextLink } from "@/components/ui";
 import { EVENTS, EVENTS_HEAD, LUMA, type Event, FAQ, HERO, LEGION, SOCIALS, SOCIALS_HEAD, STATS, WAYS, WAYS_HEAD } from "../content";
 import { Acc, Count, Ext, NewTab, WipeWords } from "./parts";
 import { mount } from "./motion";
@@ -130,19 +130,12 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
           <h2 id="cmx-socials-t" className="cmx-h2" data-rise="">{SOCIALS_HEAD.h}</h2>
           <p className="cmx-lede" data-rv="">{SOCIALS_HEAD.sub}</p>
         </div>
-        <ul className="cmx-grid cmx-ch">
-          {WITH_ICON.map((s, i) => (
-            <li key={s.key} className="cmx-cell">
-              <a className="cmx-ch__a" href={s.href} {...ext} data-rv="" style={{ ["--rv" as string]: i % 3 }}>
-                <i className="cmx-ch__ic" data-icon={iconOf(s)} aria-hidden="true" />
-                <span className="cmx-ch__name">{s.name}</span>
-                <span className="cmx-ch__line">{s.line}</span>
-                <span className="cmx-ch__cta"><span>{s.cta}</span><Ext /></span>
-                <NewTab />
-              </a>
-            </li>
+        {/* the channels: the shared LinkCard (components/ui), four to a row on the system grid */}
+        <CardRow cols={4} label="NEAR on social" className="cmx-ch">
+          {WITH_ICON.map((s) => (
+            <LinkCard key={s.key} icon={<i data-icon={iconOf(s)} />} title={s.name} body={s.line} cta={s.cta} href={s.href} external />
           ))}
-        </ul>
+        </CardRow>
         {ALSO.length > 0 && (
           <p className="cmx-also" data-rv="">
             <span>Also on</span>
@@ -156,21 +149,13 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
       {/* ───────────── 6 · ways to get involved: four short ways, each with its dot icon */}
       <section className="cmx-sec cmx-ways" id="get-involved" aria-labelledby="cmx-ways-t">
         <h2 id="cmx-ways-t" className="cmx-h2 cmx-ways__h" data-rise="">{WAYS_HEAD.h}</h2>
-        <ul className="cmx-grid cmx-ways__list">
-          {WAYS.map((w, i) => (
-            <li key={w.key} className="cmx-cell">
-              <div className="cmx-way" data-rv="" style={{ ["--rv" as string]: i }}>
-                {WAY_ICON[w.key] && <i className="cmx-way__ic" data-icon={WAY_ICON[w.key]} aria-hidden="true" />}
-                <h3 className="cmx-way__t">{w.t}</h3>
-                <p className="cmx-way__b">{w.b}</p>
-                <p className="cmx-way__cta">
-                  {w.href ? <TextLink href={w.href} external={isExt(w.href)}>{w.cta}{isExt(w.href) && <NewTab />}</TextLink>
-                    : <TextLink>{w.cta}</TextLink> /* no href yet: the same link, as a button that goes nowhere */}
-                </p>
-              </div>
-            </li>
+        {/* the shared FeatureCard (components/ui) on the system grid; a way without a link yet shows none */}
+        <CardRow label={WAYS_HEAD.h} className="cmx-ways__list">
+          {WAYS.map((w) => (
+            <FeatureCard key={w.key} size="lg" icon={WAY_ICON[w.key] ? <i data-icon={WAY_ICON[w.key]} /> : undefined} title={w.t} body={w.b}
+              link={w.href ? { label: w.cta, href: w.href, external: isExt(w.href) } : undefined} />
           ))}
-        </ul>
+        </CardRow>
       </section>
 
       {/* [[TBD: section from the homepage (Lawrence)]] */}
@@ -180,19 +165,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
         <div className="cmx-faq__head">
           <h2 id="cmx-faq-t" className="cmx-h2" data-rise="">Frequently asked questions</h2>
         </div>
-        <div className="cmx-faq__list">
-          {FAQ.map((f, i) => (
-            <details key={f.q} className="cmx-qa" data-rv="" style={{ ["--rv" as string]: i % 3 }}>
-              <summary className="cmx-qa__q">
-                <span className="cmx-qa__t">{f.q}</span>
-                <i className="cmx-qa__x" aria-hidden="true" />
-              </summary>
-              <div className="cmx-qa__a">
-                <p>{f.a}</p>
-              </div>
-            </details>
-          ))}
-        </div>
+        <div className="cmx-faq__list"><Faq items={FAQ} name="cmx-faq" /></div>
       </section>
     </div>
   );

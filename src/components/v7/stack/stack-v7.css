@@ -203,12 +203,12 @@ svg.stk7 .s7-e {
 }
 .s7-tip[data-kind="pill"] { width: auto; padding: 6px 16px; border-radius: 999px; background: rgb(38 38 38 / .85); }
 .s7-tip[data-show] { opacity: 1; }
-.s7-tip__h { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: var(--text-body); line-height: 1.4; }
+.s7-tip__h { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: var(--type-body); line-height: var(--type-body-lh); }
 .s7-tip__dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--color-green); }
-.s7-tip__sub { display: block; margin-top: 6px; font-size: var(--text-caption); line-height: 1.45; color: rgb(0 220 141 / .9); text-wrap: pretty; }
-.s7-tip__body { display: block; margin-top: 4px; font-size: var(--text-caption); line-height: 1.45; color: rgb(245 244 241 / .65); text-wrap: pretty; }
+.s7-tip__sub { display: block; margin-top: 6px; font-size: var(--type-caption); line-height: var(--type-caption-lh); color: rgb(0 220 141 / .9); text-wrap: pretty; }
+.s7-tip__body { display: block; margin-top: 4px; font-size: var(--type-caption); line-height: var(--type-caption-lh); color: rgb(245 244 241 / .65); text-wrap: pretty; }
 /* the facts (D136): a sentence or two in the band's cream, a hairline above them (D131's label / value rows and date note before) */
-.s7-tip__facts { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgb(245 244 241 / .14); font-size: var(--text-caption); line-height: 1.5; color: rgb(245 244 241 / .82); text-wrap: pretty; }
+.s7-tip__facts { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgb(245 244 241 / .14); font-size: var(--type-caption); line-height: var(--type-caption-lh); color: rgb(245 244 241 / .82); text-wrap: pretty; }
 .s7-tip :is(.s7-tip__sub, .s7-tip__body, .s7-tip__facts)[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

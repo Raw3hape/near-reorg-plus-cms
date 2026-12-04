@@ -1,0 +1,122 @@
+/* GENERATED from src/design-system/type.ts by `npm run tokens`: do not edit by hand (a test checks the two match).
+   The type scale: steps (fluid, 390 → 1440 → 1920 px), the roles that read them, one class per role and the Kepler accent. */
+
+:root {
+  /* steps: px at 390 / 1440 / 1920 */
+  --step-6: clamp(2.9875rem, 1.7525rem + 5.0667vw, 7.4688rem); /* 47.8 / 101 / 119.5 */
+  --step-5: clamp(2.4875rem, 1.6518rem + 3.4286vw, 5.7688rem); /* 39.8 / 75.8 / 92.3 */
+  --step-4: clamp(2.075rem, 1.5271rem + 2.2476vw, 4.225rem); /* 33.2 / 56.8 / 67.6 */
+  --step-3: clamp(1.725rem, 1.3768rem + 1.4286vw, 3.0938rem); /* 27.6 / 42.6 / 49.5 */
+  --step-2: clamp(1.4375rem, 1.2286rem + 0.8571vw, 2.2563rem); /* 23 / 32 / 36.1 */
+  --step-1: clamp(1.2rem, 1.0886rem + 0.4571vw, 1.6375rem); /* 19.2 / 24 / 26.2 */
+  --step-0: clamp(1rem, 0.9536rem + 0.1905vw, 1.1813rem); /* 16 / 18 / 18.9 */
+  --step--1: clamp(0.875rem, 0.8518rem + 0.0952vw, 0.9688rem); /* 14 / 15 / 15.5 */
+  --step--2: 0.8125rem; /* 13 / 13 / 13 */
+
+  /* roles: size, line height, tracking, weight, face */
+  --type-display: var(--step-6);
+  --type-display-lh: 0.96;
+  --type-display-tr: -0.035em;
+  --type-display-w: 500;
+  --type-display-font: var(--font-montreal-book), var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-h1: var(--step-5);
+  --type-h1-lh: 0.98;
+  --type-h1-tr: -0.035em;
+  --type-h1-w: 500;
+  --type-h1-font: var(--font-montreal-book), var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-h2: var(--step-4);
+  --type-h2-lh: 1.04;
+  --type-h2-tr: -0.025em;
+  --type-h2-w: 500;
+  --type-h2-font: var(--font-montreal-book), var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-h3-lg: var(--step-3);
+  --type-h3-lg-lh: 1.08;
+  --type-h3-lg-tr: -0.02em;
+  --type-h3-lg-w: 500;
+  --type-h3-lg-font: var(--font-montreal-book), var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-h3: var(--step-2);
+  --type-h3-lh: 1.12;
+  --type-h3-tr: -0.015em;
+  --type-h3-w: 500;
+  --type-h3-font: var(--font-montreal-book), var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-h4: var(--step-1);
+  --type-h4-lh: 1.25;
+  --type-h4-tr: -0.008em;
+  --type-h4-w: 500;
+  --type-h4-font: var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-lede: var(--step-1);
+  --type-lede-lh: 1.45;
+  --type-lede-tr: -0.006em;
+  --type-lede-w: 400;
+  --type-lede-font: var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-body: var(--step-0);
+  --type-body-lh: 1.55;
+  --type-body-tr: 0em;
+  --type-body-w: 400;
+  --type-body-font: var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-small: var(--step--1);
+  --type-small-lh: 1.5;
+  --type-small-tr: 0em;
+  --type-small-w: 400;
+  --type-small-font: var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-button: var(--step--1);
+  --type-button-lh: 1.2;
+  --type-button-tr: 0em;
+  --type-button-w: 500;
+  --type-button-font: var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-label: var(--step--2);
+  --type-label-lh: 1.3;
+  --type-label-tr: 0.06em;
+  --type-label-w: 500;
+  --type-label-font: var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-caption: var(--step--2);
+  --type-caption-lh: 1.4;
+  --type-caption-tr: 0em;
+  --type-caption-w: 400;
+  --type-caption-font: var(--font-montreal), ui-sans-serif, system-ui, sans-serif;
+  --type-mono: var(--step--2);
+  --type-mono-lh: 1.5;
+  --type-mono-tr: 0em;
+  --type-mono-w: 400;
+  --type-mono-font: var(--font-montreal-mono), ui-monospace, monospace;
+
+  /* the Kepler accent, relative to the text it sits in */
+  --type-accent: 1.18em;
+  --type-accent-tr: -0.02em;
+  --type-accent-font: var(--font-kepler-cn), Georgia, serif;
+
+  /* the tokens before the scale, pointing at their roles */
+  --text-display: var(--type-display);
+  --text-page-h1: var(--type-h1);
+  --text-h1: var(--type-h1);
+  --text-h2: var(--type-h2);
+  --text-h3: var(--type-h3);
+  --text-h4: var(--type-h4);
+  --text-title-editorial: var(--type-h3);
+  --text-lede: var(--type-lede);
+  --text-body: var(--type-body);
+  --text-small: var(--type-small);
+  --text-mono: var(--type-mono);
+  --text-button: var(--type-button);
+  --text-label: var(--type-label);
+  --text-caption: var(--type-caption);
+  --accent-scale: var(--type-accent);
+  --tracking-accent: var(--type-accent-tr);
+}
+
+.t-display { font-family: var(--type-display-font); font-size: var(--type-display); font-weight: var(--type-display-w); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); }
+.t-h1 { font-family: var(--type-h1-font); font-size: var(--type-h1); font-weight: var(--type-h1-w); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); }
+.t-h2 { font-family: var(--type-h2-font); font-size: var(--type-h2); font-weight: var(--type-h2-w); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
+.t-h3-lg { font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); font-weight: var(--type-h3-lg-w); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); }
+.t-h3 { font-family: var(--type-h3-font); font-size: var(--type-h3); font-weight: var(--type-h3-w); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); }
+.t-h4 { font-family: var(--type-h4-font); font-size: var(--type-h4); font-weight: var(--type-h4-w); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr); }
+.t-lede { font-family: var(--type-lede-font); font-size: var(--type-lede); font-weight: var(--type-lede-w); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); }
+.t-body { font-family: var(--type-body-font); font-size: var(--type-body); font-weight: var(--type-body-w); line-height: var(--type-body-lh); letter-spacing: var(--type-body-tr); }
+.t-small { font-family: var(--type-small-font); font-size: var(--type-small); font-weight: var(--type-small-w); line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr); }
+.t-button { font-family: var(--type-button-font); font-size: var(--type-button); font-weight: var(--type-button-w); line-height: var(--type-button-lh); letter-spacing: var(--type-button-tr); }
+.t-label { font-family: var(--type-label-font); font-size: var(--type-label); font-weight: var(--type-label-w); line-height: var(--type-label-lh); letter-spacing: var(--type-label-tr); text-transform: uppercase; }
+.t-caption { font-family: var(--type-caption-font); font-size: var(--type-caption); font-weight: var(--type-caption-w); line-height: var(--type-caption-lh); letter-spacing: var(--type-caption-tr); }
+.t-mono { font-family: var(--type-mono-font); font-size: var(--type-mono); font-weight: var(--type-mono-w); line-height: var(--type-mono-lh); letter-spacing: var(--type-mono-tr); }
+
+/* the accent word: one rule for the whole site (line height 0 keeps it from opening the line; word wrappers that animate set their own) */
+.accent { font-family: var(--type-accent-font); font-style: italic; font-weight: 500; font-size: var(--type-accent); letter-spacing: var(--type-accent-tr); line-height: 0; }

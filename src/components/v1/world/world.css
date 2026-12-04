@@ -15,7 +15,7 @@
   --gd: min(calc(var(--cw) * .4255), 67svh);           /* the globe's diameter: 38 vw at 1885, never more than 67 % of the height */
   --cta-w: clamp(176px, calc(11.25 * var(--u)), 240px); --cta-h: clamp(52px, calc(3.18 * var(--u)), 68px); --cta-fs: clamp(16px, calc(.955 * var(--u)), 19.6px);
   /* r17's body (kit/css/base.css): the project's root is Lawrence's */
-  font-family: var(--font-text); font-weight: 400; font-size: 17px; line-height: 1.4; color: var(--ink);
+  font-family: var(--font-text); font-weight: 400; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--ink);
 }
 .pin .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .pin .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--m); }
@@ -48,15 +48,15 @@ html[data-pin] .pin { height: 100vh; height: 100svh; overflow: hidden; }
 html[data-pin] .hero, html[data-pin] .statement { position: absolute; inset: 0; }
 html[data-pin] .statement { z-index: 3; opacity: 0; pointer-events: none; }
 
-.h1 { font-family: var(--font-text); font-weight: 400; font-size: var(--h1); line-height: var(--lh1); letter-spacing: -.0202em; color: var(--ink); }
-.ln--key { font-family: var(--font-acc); font-style: italic; font-weight: 500; font-size: calc(var(--h1) * var(--kep)); letter-spacing: calc(var(--h1) * -.043); position: relative; top: calc(var(--h1) * .0965); }
+.h1 { font-family: var(--type-display-font); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); color: var(--ink); }
+.ln--key { font-family: var(--font-acc); font-style: italic; font-weight: 500; font-size: var(--type-accent); letter-spacing: var(--type-accent-tr); position: relative; top: calc(var(--h1) * .0965); }
 .ln--key em { font: inherit; letter-spacing: inherit; }
 .sq { display: inline-block; width: var(--sq); height: var(--sq); background: var(--green); }
 
 /* the hero button: flat green, label, a down arrow, and the diagonal hatch at the right end */
 .cta { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: .94em;
   width: var(--cta-w); height: var(--cta-h); padding-left: calc(var(--cta-w) * .133);
-  background: var(--green); color: var(--ink); font-size: var(--cta-fs); line-height: 1; letter-spacing: -.0308em; transition: color .2s; }
+  background: var(--green); color: var(--ink); font-size: var(--type-body); line-height: var(--type-body-lh); letter-spacing: var(--type-body-tr); transition: color .2s; }
 .cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: translateY(101%); transition: transform .45s var(--ease); }
 .cta::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 24.43%; background: url("/v1/world/hatch.svg") 0 0 / 100% 100% no-repeat; z-index: 0; pointer-events: none; }
 .cta:hover, .cta:focus-visible { color: var(--paper); }
@@ -93,7 +93,7 @@ html[data-pin] .hero__sub { clip-path: inset(-.3em -1em -.45em); }
 .hero__copy { width: fit-content; max-width: 100%; }
 .ln { display: block; white-space: nowrap; }
 .sq { margin-left: calc(var(--h1) * .058); }
-.hero__sub { margin-top: calc(.8 * var(--u)); max-width: 22.5em; font-size: var(--p); line-height: 1.2194; letter-spacing: -.0134em; color: var(--ink); }
+.hero__sub { margin-top: calc(.8 * var(--u)); max-width: 22.5em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); }
 .hero__sub .bl { display: block; }
 .hero__cta { margin-top: clamp(26px, calc(3.24 * var(--u)), 84px); display: flex; }
 
@@ -120,7 +120,7 @@ html[data-pin] .hero__sub { clip-path: inset(-.3em -1em -.45em); }
 }
 .statement__inner { position: relative; }
 .statement__n { display: block; width: var(--n-size); height: auto; margin-bottom: calc(2.6 * var(--u)); fill: var(--n-fill, var(--ink)); }
-.st { position: relative; isolation: isolate; font-family: var(--font-text); font-weight: 400; font-size: var(--st); line-height: var(--st-lh); letter-spacing: var(--st-track); color: inherit; }
+.st { position: relative; isolation: isolate; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); color: inherit; }
 .st__l { display: block; white-space: nowrap; }
 .st__l:nth-child(1) { padding-left: var(--in1); }
 .st__l:nth-child(2) { padding-left: var(--in2); }

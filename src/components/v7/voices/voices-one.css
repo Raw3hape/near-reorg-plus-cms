@@ -15,8 +15,8 @@
 .l-vo__stage { display: grid; align-items: start; padding: clamp(112px, 20vh, 220px) var(--l-pad) clamp(120px, 22vh, 240px) calc(25% + var(--l-pad)); }
 .l-vo__q { grid-area: 1 / 1; min-width: 0; }
 .l-vo__q:not([data-on]) { visibility: hidden; }
-.l-vo__q blockquote { margin: 0; font-family: var(--sans-display); font-weight: 400; font-size: calc(var(--t-section) * 1.15);
-  line-height: 1.06; letter-spacing: -0.035em; color: var(--ink); }
+.l-vo__q blockquote { margin: 0; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1);
+  line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); color: var(--ink); }
 .l-vo__q blockquote p { max-width: 17em; text-wrap: balance; }
 /* the opening mark (D194; D195, live: an isometric solid in the rail’s art language; D196: the flat option; qmark.ts), hung in the margin left of the first line. Each quote has its own */
 .l-vo__q { position: relative; }
@@ -30,7 +30,7 @@
 .l-vo__qm-f { fill: #fff; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
 /* the marked phrase on the green: one background across its line break, so it wipes as one stroke, left to right */
 .l-vo__mk { color: inherit; background: linear-gradient(var(--emerald), var(--emerald)) no-repeat 0 0 / 100% 100%; padding: 0 0.08em 0.04em; margin: 0 -0.08em; }
-.l-vo__by { display: flex; flex-wrap: wrap; margin-top: 32px; font-size: var(--t-body-l); line-height: var(--t-body-l-lh); letter-spacing: var(--t-body-l-tr); }
+.l-vo__by { display: flex; flex-wrap: wrap; margin-top: 32px; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); }
 .l-vo__byn { color: var(--ink); }
 .l-vo__byr { color: var(--muted); }
 .l-vo__byr::before { content: "·"; margin: 0 0.55em; }

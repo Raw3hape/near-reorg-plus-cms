@@ -31,9 +31,9 @@ export const PAPERS: Paper[] = [
 export const MORE = {
   h: "Keep reading",
   links: [
-    { label: "Blog", desc: "News and deep dives", href: "/blog" },
-    { label: "History", desc: "From 2017 to now", href: "/history" },
-    { label: "Docs", desc: "Build on NEAR", href: "https://docs.near.org/" },
+    { label: "Blog", desc: "News and deep dives", cta: "Read the blog", href: "/blog" },
+    { label: "History", desc: "From 2017 to now", cta: "See the history", href: "/history" },
+    { label: "Docs", desc: "Build on NEAR", cta: "Open the docs", href: "https://docs.near.org/" },
   ],
 };
 

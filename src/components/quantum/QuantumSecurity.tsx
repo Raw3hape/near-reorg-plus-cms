@@ -16,6 +16,7 @@ import { Acc, Btn, Deeper, More, Spacer, type DeeperItem } from "../protocol/b/p
 import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP, UPGRADE } from "./content";
 import { HeroLattice } from "./HeroLattice";
 import { QsRoot } from "./QsRoot";
+import { Faq } from "@/components/ui";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -216,16 +217,7 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
               <Photo src={FAQ.img} className="qs-faq__ph" />
             </div>
             <div className="l-cell qs-faq__list">
-              {FAQ.items.map((it, i) => (
-                <details key={it.q} className="qs-q" data-rv="" open={i === 0}>
-                  <summary className="qs-q__s">
-                    <span className="qs-q__i" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="qs-q__t">{it.q}</span>
-                    <span className="qs-q__pm" aria-hidden="true"><i /><i /></span>
-                  </summary>
-                  <div className="qs-q__a"><p>{it.a}</p></div>
-                </details>
-              ))}
+              <Faq items={FAQ.items} numbered openFirst name="qs-faq" />
             </div>
           </div>
         </section>

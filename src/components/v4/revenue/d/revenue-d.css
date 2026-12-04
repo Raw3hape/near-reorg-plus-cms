@@ -39,18 +39,18 @@
 
 /* ---------------------------------------------------------------- the total */
 .rvd-t .rvd-in { display: flex; flex-direction: column; gap: 16px; transform-origin: 50% 50%; }
-.rvd-kick { font-size: var(--t-body-l); line-height: 1.3; color: var(--graphite); }
+.rvd-kick { font-size: var(--type-lede); line-height: var(--type-lede-lh); color: var(--graphite); }
 .rvd-g { display: inline-block; color: var(--green-text); }
-.rvd-big { font-family: var(--sans-display); font-weight: 400; font-size: clamp(3rem, 1.2rem + 4.4vw, 5.25rem); line-height: 0.95; letter-spacing: -0.045em;
+.rvd-big { font-family: var(--type-display-font); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr);
   white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rvd-unit { display: inline-block; font-size: 0.42em; letter-spacing: -0.01em; color: var(--green-text); }
-.rvd-note { max-width: 30em; font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--graphite); text-wrap: pretty; }
+.rvd-note { max-width: 30em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- the chart: the bars' scale, the plot, the line's scale; the button at its foot */
 .rvd-c { display: flex; flex-direction: column; gap: 18px; }
 .rvd-c__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.rvd-h3 { font-family: var(--sans-display); font-weight: 500; font-size: var(--t-h4); line-height: var(--t-h4-lh); letter-spacing: var(--t-h4-tr); }
-.rvd-chip { padding: 5px 9px 4px; font-size: var(--t-caption); line-height: 1; color: var(--muted); box-shadow: inset 0 0 0 var(--hair) var(--l-line); }
+.rvd-h3 { font-family: var(--sans-display); font-weight: var(--type-h4-w); font-size: var(--type-h4); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr); }
+.rvd-chip { padding: 5px 9px 4px; font-size: var(--type-caption); line-height: var(--type-caption-lh); color: var(--muted); box-shadow: inset 0 0 0 var(--hair) var(--l-line); }
 /* the iso chart (./iso.ts): it keeps its proportions inside whatever room the cell gives it (a size container), the scales and the tag as HTML over it */
 .rvd-fig { position: relative; flex: 1 1 auto; min-height: clamp(260px, 34vh, 400px); margin: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
 .rvd-iso { position: relative; width: min(100cqw - 24px, (100cqh - 24px) * var(--ar)); aspect-ratio: var(--ar); }
@@ -66,13 +66,13 @@
 .rvd-run { fill: none; stroke: #00dc8d; stroke-width: 2.25; }
 .rvd-head { fill: #00dc8d; stroke: #111; stroke-width: 0.8; }
 .rvd-ticks { position: absolute; inset: 0; pointer-events: none; }
-.rvd-tick { position: absolute; font-size: 0.6875rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; translate: 0 -50%; }
+.rvd-tick { position: absolute; font-size: var(--type-caption); line-height: var(--type-caption-lh); font-variant-numeric: tabular-nums; white-space: nowrap; translate: 0 -50%; }
 .rvd-tick--l { translate: calc(-100% - 8px) -50%; color: var(--muted); }
 .rvd-tick--r { translate: 14px -50%; color: var(--green-text); }
 /* the tag: the rail's black chip with its green dot, mono, at the line's end */
 .rvd-tag { position: absolute; width: 0; height: 0; }
-.rvd-tag > b { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 7px; height: 22px; padding: 0 9px 0 8px; font-weight: 400;
-  background: #111; color: #fff; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase;
+.rvd-tag > b { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 7px; height: 22px; padding: 0 9px 0 8px; font-weight: var(--type-label-w);
+  background: #111; color: #fff; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-label); letter-spacing: var(--type-label-tr); text-transform: uppercase;
   white-space: nowrap; transform-origin: 100% 100%; }
 .rvd-tag i { width: 7px; height: 7px; border-radius: 50%; background: #00dc8d; flex: none; }
 /* the viewfinder's corners (the rail's .rs__fin) */
@@ -90,18 +90,18 @@
 .rvd-gauge__track { stroke: rgb(38 38 38 / 0.08); }
 .rvd-gauge__val { stroke: var(--emerald); }
 .rvd-gauge__v { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  font-family: var(--sans-display); font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.375rem); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.rvd-gauge__l { font-family: var(--sans); font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.rvd-gauge__c { max-width: 15em; font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--graphite); text-wrap: balance; }
+  font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); font-variant-numeric: tabular-nums; }
+.rvd-gauge__l { font-family: var(--sans); font-weight: var(--type-label-w); font-size: var(--type-label); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: var(--muted); }
+.rvd-gauge__c { max-width: 15em; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--graphite); text-wrap: balance; }
 
 /* ---------------------------------------------------------------- the last 30 days */
 .rvd-d { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
-.rvd-d__h { font-size: var(--t-body-l); line-height: 1.3; color: var(--graphite); }
+.rvd-d__h { font-size: var(--type-h4); line-height: var(--type-h4-lh); color: var(--graphite); }
 .rvd-d__figs { display: grid; gap: 20px; margin: 0; }
 .rvd-d__figs > div { padding-top: 14px; border-top: var(--hair) solid var(--l-soft); }
-.rvd-d__figs dt { font-size: var(--t-label); line-height: var(--t-label-lh); letter-spacing: var(--t-label-tr); text-transform: uppercase; color: var(--muted); }
-.rvd-d__figs dd { margin: 10px 0 0; white-space: nowrap; font-family: var(--sans-display); font-weight: 500; font-size: clamp(1.75rem, 1.1rem + 1.4vw, 2.5rem); line-height: 1;
-  letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.rvd-d__figs dt { font-size: var(--type-label); line-height: var(--type-label-lh); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: var(--muted); }
+.rvd-d__figs dd { margin: 10px 0 0; white-space: nowrap; font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh);
+  letter-spacing: var(--type-h3-lg-tr); font-variant-numeric: tabular-nums; }
 .rvd-d__u { font-size: 0.42em; letter-spacing: 0; color: var(--muted); }
 
 /* ---------------------------------------------------------------- the scene (desktop, motion on) */
@@ -128,18 +128,12 @@
   .rvd-l { padding: 16px var(--l-pad) 40px; }
   .rvd-l > :is(.rvd-hr, .rvd-x, .rvd-vr), .rvd-c > .rvd-vr { display: none; }
   .rvd-t { padding-block: 32px; }
-  .rvd-big { font-size: clamp(2.75rem, 0.8rem + 10vw, 4.25rem); }
   .rvd-g8, .rvd-d { padding-block: 28px; }
   .rvd-gauge { width: min(150px, 100%); }
-  .rvd-d__figs dd { font-size: clamp(1.5rem, 1rem + 2.4vw, 2rem); }
   .rvd-c { padding-block: 28px 36px; }
   .rvd-fig { min-height: 0; height: clamp(230px, 66vw, 420px); }
-  .rvd-tick { font-size: 0.625rem; }
 }
 /* narrow charts: every other tick (the wall keeps its lines), so the labels never touch */
 @media (max-width: 560px) {
   .rvd-tick--l:nth-child(odd), .rvd-tick--r:nth-child(odd of .rvd-tick--r) { display: none; }
-}
-@media (max-width: 380px) {
-  .rvd-d__figs dd { font-size: 1.375rem; }
 }

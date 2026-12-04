@@ -8,12 +8,12 @@
   --hair: 1px; --margin: clamp(20px, 5.56vw, 96px); --gutter: 24px;
   --s12: 12px; --s16: 16px; --s24: 24px; --s32: 32px; --s48: 48px; --s72: 72px; --s120: 120px;
   --sans: var(--font-montreal-nav, var(--font-montreal)), ui-sans-serif, system-ui, sans-serif;
-  --t-h2s: clamp(2.25rem, 0.9625rem + 5.291vw, 3.5rem); --t-h2s-lh: 1.04; --t-h2s-tr: -0.025em;
-  --t-h4: clamp(1.125rem, 0.911rem + 0.446vw, 1.3125rem); --t-h4-lh: 1.25; --t-h4-tr: -0.008em;
-  --t-small: clamp(0.875rem, 0.83rem + 0.19vw, 0.9375rem);
-  --t-ui: var(--t-small); --t-ui-lh: 1.2; --t-ui-tr: -0.003em; --t-ui-w: 500;
-  --t-label: 0.8125rem; --t-label-lh: 1.2; --t-label-tr: 0.07em;
-  --t-caption: 0.8125rem; --t-caption-lh: 1.4; --t-caption-tr: 0.01em;
+  --t-h2s: var(--type-h2); --t-h2s-lh: 1.04; --t-h2s-tr: -0.025em;
+  --t-h4: var(--type-h4); --t-h4-lh: 1.25; --t-h4-tr: -0.008em;
+  --t-small: var(--type-small);
+  --t-ui: var(--type-button); --t-ui-lh: 1.2; --t-ui-tr: -0.003em; --t-ui-w: 500;
+  --t-label: var(--type-label); --t-label-lh: 1.2; --t-label-tr: 0.07em;
+  --t-caption: var(--type-caption); --t-caption-lh: 1.4; --t-caption-tr: 0.01em;
   --dur-tick: 240ms; --dur-fade: 400ms;
   --ease-tick: cubic-bezier(0.2, 0, 0, 1); --ease-settle: cubic-bezier(0.16, 1, 0.3, 1); --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --f-inset: var(--s24);   /* text sits 24 px inside the margin hairlines, as in every section above; the rules still run to them */
@@ -40,7 +40,7 @@ html[data-close-cover] .b10f { margin-top: -100vh; }
 :where(.b10f) ul { list-style: none; }
 :where(.b10f) a { color: inherit; text-decoration: none; }   /* zero specificity: every link's own colour wins */
 .b10f :focus-visible { outline: 2px solid var(--f-fg); outline-offset: 3px; }
-.b10f .accent { font-family: var(--font-accent-display); font-style: italic; font-weight: 400; font-size: var(--accent-scale, 1.18em); letter-spacing: var(--tracking-accent, -0.02em); line-height: 0; color: var(--f-fg); }
+.b10f .accent { line-height: 0; color: var(--f-fg); }
 
 .b10f-in { position: relative; padding: var(--s120) var(--margin) 0; }
 .b10f-in > :not(.b10f-word) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
@@ -57,14 +57,14 @@ html[data-close-cover] .b10f { margin-top: -100vh; }
 /* ---------------------------------------------------------------- head: the client's line · Get started */
 .b10f-head { align-items: center; padding: 0 var(--f-inset) var(--s120); }
 .b10f-line { grid-column: 1 / span 9; padding: 0.06em 0 0.16em; margin: -0.06em 0 -0.16em;
-  font-family: var(--sans); font-weight: 500; font-size: var(--t-h2s); line-height: var(--t-h2s-lh); letter-spacing: var(--t-h2s-tr); color: var(--f-fg); text-wrap: balance; }   /* D208: no lone "assets." when it wraps */
+  font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); color: var(--f-fg); text-wrap: balance; }   /* D208: no lone "assets." when it wraps */
 .b10f-w { display: inline-block; line-height: var(--t-h2s-lh); } /* one box per word, on the baseline; no mask: the words rise and fade in, so no letter is clipped */
 .b10f-wi { display: inline-block; }
 /* Get started: the site's pill (components/ui, P1 in the dark tone); this wrapper only places it (and arrives with the head, below) */
 .b10f-cta { grid-column: 11 / span 2; justify-self: end; display: flex; }
 
 /* ---------------------------------------------------------------- labels */
-.b10f-h { font-family: var(--sans); font-weight: 500; font-size: var(--t-label); line-height: var(--t-label-lh); letter-spacing: var(--t-label-tr); text-transform: uppercase; white-space: nowrap; color: var(--f-3); }
+.b10f-h { font-family: var(--sans); font-weight: var(--type-label-w); font-size: var(--type-label); line-height: var(--type-label-lh); letter-spacing: var(--type-label-tr); text-transform: uppercase; white-space: nowrap; color: var(--f-3); }
 
 /* ---------------------------------------------------------------- Products and Stack: six rows (icon, name, arrow) */
 .b10f-map { display: block !important; }
@@ -80,8 +80,8 @@ html[data-close-cover] .b10f { margin-top: -100vh; }
 .b10f-idx li::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 1px; background: var(--f-green); transform: scaleX(0); transform-origin: 0 50%; transition: transform 500ms var(--ease-settle); pointer-events: none; }
 .b10f-ic { display: block; width: 32px; height: 32px; position: relative; color: var(--f-fg); font-style: normal; }
 .b10f-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.b10f-nm { font-family: var(--sans); font-weight: 500; font-size: var(--t-h4); line-height: var(--t-h4-lh); letter-spacing: var(--t-h4-tr); color: var(--f-fg); transition: color var(--dur-tick) var(--ease-tick); }
-.b10f-go { justify-self: end; font-size: var(--t-small); color: var(--f-green); opacity: 0; transform: translate(-6px, 0); transition: opacity var(--dur-fade) var(--ease-settle), transform var(--dur-fade) var(--ease-settle); }
+.b10f-nm { font-family: var(--sans); font-weight: var(--type-h4-w); font-size: var(--type-h4); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr); color: var(--f-fg); transition: color var(--dur-tick) var(--ease-tick); }
+.b10f-go { justify-self: end; font-size: var(--type-button); color: var(--f-green); opacity: 0; transform: translate(-6px, 0); transition: opacity var(--dur-fade) var(--ease-settle), transform var(--dur-fade) var(--ease-settle); }
 @media (hover: hover) {
   .b10f-row:hover { background: var(--f-tint); }
   .b10f-idx li:hover::before { transform: scaleX(1); }
@@ -96,7 +96,7 @@ html[data-close-cover] .b10f { margin-top: -100vh; }
 .b10f-col .b10f-h::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--hair); background: var(--f-line); transform-origin: 0 50%; }
 .b10f-col ul { display: grid; gap: 0; }
 /* a quiet link hover: the label brightens and a hairline draws under it */
-.b10f-a { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-family: var(--sans); font-size: var(--t-ui); font-weight: var(--t-ui-w); line-height: var(--t-ui-lh); letter-spacing: var(--t-ui-tr); color: var(--f-2);
+.b10f-a { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-family: var(--sans); font-size: var(--type-button); font-weight: var(--type-button-w); line-height: var(--type-button-lh); letter-spacing: var(--type-button-tr); color: var(--f-2);
   transition: color var(--dur-fade) var(--ease-settle), transform var(--dur-fade) var(--ease-settle); }
 .b10f-a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 0; border-bottom: var(--hair) solid currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--dur-fade) var(--ease-settle); }
 .b10f-ext { flex: none; opacity: 0.55; transition: opacity var(--dur-fade) var(--ease-settle), transform var(--dur-fade) var(--ease-settle); }
@@ -111,15 +111,15 @@ html[data-close-cover] .b10f { margin-top: -100vh; }
 .b10f-soc .b10f-a::after { left: 24px; }
 .b10f-soc i[data-icon] { color: var(--f-2); transition: color var(--dur-tick) var(--ease-tick); }
 .b10f-soc .b10f-a:hover i[data-icon] { color: var(--f-fg); }
-.b10f-top { grid-column: 11 / span 2; justify-self: end; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-family: var(--sans); font-size: var(--t-small); color: var(--f-2); transition: color var(--dur-tick) var(--ease-tick); }
+.b10f-top { grid-column: 11 / span 2; justify-self: end; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-family: var(--sans); font-size: var(--type-small); color: var(--f-2); transition: color var(--dur-tick) var(--ease-tick); }
 .b10f-top span { transition: transform var(--dur-fade) var(--ease-settle); }
 .b10f-top:hover { color: var(--f-fg); }
 .b10f-top:hover span { transform: translateY(-3px); transition-duration: var(--dur-tick); }
 .b10f-base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s24);
   margin: var(--s16) calc(-1 * var(--f-inset)) 0; padding: var(--s16) var(--f-inset) 0; border-top: var(--hair) solid var(--f-line); }
-.b10f-copy { font-family: var(--sans); font-size: var(--t-caption); line-height: var(--t-caption-lh); letter-spacing: var(--t-caption-tr); font-variant-numeric: tabular-nums; color: var(--f-3); }
+.b10f-copy { font-family: var(--sans); font-size: var(--type-caption); line-height: var(--type-caption-lh); letter-spacing: var(--type-caption-tr); font-variant-numeric: tabular-nums; color: var(--f-3); }
 .b10f-legal { display: flex; flex-wrap: wrap; gap: 0 var(--s24); }
-.b10f-legal .b10f-a { font-size: var(--t-caption); letter-spacing: var(--t-caption-tr); color: var(--f-3); min-height: 32px; }
+.b10f-legal .b10f-a { font-size: var(--type-caption); letter-spacing: var(--type-caption-tr); color: var(--f-3); min-height: 32px; }
 
 /* ---------------------------------------------------------------- the line icons (../header/icons.ts draws them) */
 .b10f :where(i[data-icon]) { display: inline-block; flex: none; width: 24px; height: 24px; line-height: 0; font-style: normal; vertical-align: middle; color: inherit; }

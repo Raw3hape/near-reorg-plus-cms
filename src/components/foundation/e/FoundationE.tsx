@@ -11,7 +11,7 @@
 // Copy: the October 2026 doc, verbatim (the pillars' labels and the Council's chain are the Figma page's, via F).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, TextLink } from "@/components/ui";
+import { Button, CardRow, FeatureCard, TextLink } from "@/components/ui";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "../../v3/proof-deeper/lockup";
 import { ArtGlass } from "../b/Art";
 import { CAREERS, COMMUNITY, ECOSYSTEM, Words } from "./parts";
@@ -50,15 +50,13 @@ export function FoundationE() {
       {/* 2 · three pillars: Foundation F's ruled row (an icon, a mono label, the title and the text in each cell) */}
       <section className="l-sec ff-pillars" id="fb-pillars" aria-labelledby="fb-pillars-t">
         <h2 id="fb-pillars-t" className="sr-only">What the Foundation is</h2>
-        <ul className="l-row ff-pillars__row" data-row="">
+        {/* the shared FeatureCard (components/ui) on the system grid */}
+        <CardRow label="What the Foundation is" className="ff-pillars__row">
           {PILLARS.map((p) => (
-            <li key={p.t} className="l-cell ff-pillar">
-              <img className="ff-pillar__ic" src={`/foundation/icon-${p.icon}.svg`} alt="" width={32} height={32} />
-              <h3 className="ff-h3" data-rv="">{p.t}</h3>
-              <p className="ff-body" data-rv="">{p.b}</p>
-            </li>
+            // eslint-disable-next-line @next/next/no-img-element -- the pillar's 32 px glyph
+            <FeatureCard key={p.t} size="lg" icon={<img src={`/foundation/icon-${p.icon}.svg`} alt="" width={32} height={32} />} title={p.t} body={p.b} />
           ))}
-        </ul>
+        </CardRow>
       </section>
 
       {/* 3 · the thesis on two lines: it shrinks to the left as the text arrives on the right */}

@@ -14,11 +14,11 @@
   --on-dark: #f5f4f1; --on-dark-2: rgb(245 244 241 / 0.65);
   /* b10 type: Montreal, 500 for UI (the Medium cut) */
   --sans: var(--font-montreal-nav), ui-sans-serif, system-ui, sans-serif; --sans-display: var(--sans);
-  --t-ui: clamp(0.875rem, 0.83rem + 0.19vw, 0.9375rem); --t-ui-lh: 1.2; --t-ui-tr: -0.003em; --t-ui-w: 500;
-  --t-small: clamp(0.875rem, 0.83rem + 0.19vw, 0.9375rem); --t-small-lh: 1.45; --t-small-tr: 0em;
-  --t-label: 0.8125rem; --t-label-tr: 0.07em;
-  --t-h3: clamp(1.5rem, 1.314rem + 0.762vw, 2rem); --t-h3-lh: 1.12; --t-h3-tr: -0.015em; --t-h3-w: 500;
-  --t-h2: clamp(2.75rem, 1.914rem + 3.429vw, 5rem); --t-h2-lh: 0.98; --t-h2-tr: -0.03em; --t-h2-w: 500;
+  --t-ui: var(--type-button); --t-ui-lh: 1.2; --t-ui-tr: -0.003em; --t-ui-w: 500;
+  --t-small: var(--type-small); --t-small-lh: 1.45; --t-small-tr: 0em;
+  --t-label: var(--type-label); --t-label-tr: 0.07em;
+  --t-h3: var(--type-h3); --t-h3-lh: 1.12; --t-h3-tr: -0.015em; --t-h3-w: 500;
+  --t-h2: var(--type-h2); --t-h2-lh: 0.98; --t-h2-tr: -0.03em; --t-h2-w: 500;
   --margin: clamp(20px, 5.56vw, 96px);
   /* b10 motion */
   --dur-tick: 240ms; --dur-fade: 400ms; --dur-exit: 500ms; --dur-glide: 900ms;
@@ -58,7 +58,7 @@
 .nvh .nv-logo::before { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } /* hit area >= 44 */
 
 /* skip link (ours): the first stop for keyboards */
-.nvh .nv-skip { position: absolute; left: 12px; top: 8px; z-index: 5; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--paper-0); font-size: var(--t-ui); font-weight: var(--t-ui-w); pointer-events: auto; transform: translateY(-200%); }
+.nvh .nv-skip { position: absolute; left: 12px; top: 8px; z-index: 5; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--paper-0); font-size: var(--type-small); font-weight: var(--t-ui-w); pointer-events: auto; transform: translateY(-200%); }
 .nvh .nv-skip:focus-visible { transform: none; }
 
 /* ---------------------------------------------------------------- the NEAR mark */
@@ -97,7 +97,7 @@
 .nvh .nv-trig {
   position: relative; height: 40px; padding: 0 13px; border: 0; border-radius: 999px;
   background: transparent; color: inherit; cursor: pointer;
-  font-family: var(--sans); font-size: var(--t-ui); font-weight: var(--t-ui-w); line-height: var(--t-ui-lh); letter-spacing: var(--t-ui-tr);
+  font-family: var(--sans); font-size: var(--type-small); font-weight: var(--t-ui-w); line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr);
   transition: color var(--dur-fade) var(--ease-settle);
 }
 .nvh .nv-trig .nv-tl { opacity: 0.78; transition: opacity var(--dur-fade) var(--ease-settle); }
@@ -120,7 +120,7 @@
   display: none; align-items: center; gap: 10px; height: 44px; padding: 0 14px 0 16px; border: 0; border-radius: 999px; cursor: pointer;
   background: transparent; color: var(--nv-fg);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
-  font-family: var(--sans); font-size: var(--t-ui); font-weight: var(--t-ui-w); line-height: var(--t-ui-lh); letter-spacing: var(--t-ui-tr);
+  font-family: var(--sans); font-size: var(--type-button); font-weight: var(--type-button-w); line-height: var(--type-button-lh); letter-spacing: var(--type-button-tr);
   transition: background-color var(--dur-tick) var(--ease-tick), color var(--dur-tick) var(--ease-tick), box-shadow var(--dur-tick) var(--ease-tick);
 }
 .nvh .nv-menu-ico { position: relative; width: 14px; height: 10px; flex: none; }
@@ -172,15 +172,15 @@
 .nvh .nv-card:hover, .nvh .nv-link:hover, .nvh .nv-card:focus-visible, .nvh .nv-link:focus-visible { background: var(--nv-p-hover); transition-duration: var(--dur-tick); transition-timing-function: var(--ease-tick); }
 .nvh .nv-card:focus-visible, .nvh .nv-link:focus-visible { outline-offset: -2px; }
 .nvh .nv-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.nvh .nv-nm { position: relative; display: inline-flex; align-items: center; gap: 6px; font-family: var(--sans); font-size: var(--t-ui); font-weight: var(--t-ui-w); line-height: var(--t-ui-lh); letter-spacing: var(--t-ui-tr); color: var(--nv-p-fg); }
-.nvh .nv-ds { font-family: var(--sans); font-size: var(--t-small); font-weight: 400; line-height: var(--t-small-lh); letter-spacing: var(--t-small-tr); color: var(--nv-p-mute); text-wrap: pretty; }
+.nvh .nv-nm { position: relative; display: inline-flex; align-items: center; gap: 6px; font-family: var(--sans); font-size: var(--type-small); font-weight: var(--t-ui-w); line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr); color: var(--nv-p-fg); }
+.nvh .nv-ds { font-family: var(--sans); font-size: var(--type-small); font-weight: 400; line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr); color: var(--nv-p-mute); text-wrap: pretty; }
 .nvh .nv-ext { flex: none; color: var(--nv-p-dim); transform: translate(-1px, 1px); transition: color var(--dur-fade) var(--ease-settle), transform var(--dur-fade) var(--ease-settle); }
 /* hover: the dot (you) lands in the row's left gutter, the external arrow lights and steps out; the text never moves */
 .nvh .nv-you { position: absolute; left: -11px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--emerald); transform: scale(0); transition: transform var(--dur-fade) var(--ease-settle); }
 .nvh .nv-ico:not(:empty) + .nv-tx .nv-you { display: none; } /* with a picture, the picture answers the hover */
 .nvh .nv-card:hover .nv-you, .nvh .nv-link:hover .nv-you, .nvh .nv-card:focus-visible .nv-you, .nvh .nv-link:focus-visible .nv-you { transform: scale(1); transition-duration: var(--dur-tick); transition-timing-function: var(--ease-tick); }
 .nvh .nv-card:hover .nv-ext, .nvh .nv-link:hover .nv-ext { color: var(--nv-p-fg); transform: translate(1px, -1px); transition-duration: var(--dur-tick); }
-.nvh .nv-colh { margin: 0 12px 8px; font-family: var(--sans); font-size: var(--t-label); font-weight: 500; line-height: 1; letter-spacing: var(--t-label-tr); text-transform: uppercase; color: var(--nv-p-dim); }
+.nvh .nv-colh { margin: 0 12px 8px; font-family: var(--sans); font-size: var(--type-label); font-weight: var(--type-label-w); line-height: var(--type-label-lh); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: var(--nv-p-dim); }
 .nvh .nv-panel--cards { padding-top: 16px; }
 
 /* ---------------------------------------------------------------- the footer leads: the floating pill slides out, scrubbed by --nv-fade (motion.ts) */
@@ -214,7 +214,7 @@
 .nvh .b3map .nv-grp--resources { grid-column: 1 / span 4; grid-template-columns: subgrid; }
 .nvh .b3map .nv-grp--about { grid-column: 5 / span 3; grid-template-columns: subgrid; }
 .nvh .b3map .nv-region { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; min-height: 40px; padding: 0 20px; background: var(--b-bg); }
-.nvh .b3map .nv-region span { font-family: var(--sans); font-weight: 500; font-size: var(--t-label); line-height: 1; letter-spacing: var(--t-label-tr); text-transform: uppercase; color: currentColor; white-space: nowrap; }
+.nvh .b3map .nv-region span { font-family: var(--sans); font-weight: var(--type-label-w); font-size: var(--type-label); line-height: var(--type-label-lh); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: currentColor; white-space: nowrap; }
 .nvh .b3map .nv-blk {
   position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-width: 0;
   padding: 20px 20px 22px; background: var(--b-bg); color: inherit;
@@ -227,20 +227,20 @@
 .nvh .b3map .nv-blk--st:hover, .nvh .b3map .nv-blk--st:focus-visible { background: var(--b-st-h); }
 .nvh .b3map .nv-blk:focus-visible { outline: var(--focus-w) solid var(--focus-c); outline-offset: calc(-1 * var(--focus-off) - var(--focus-w)); } /* inset: the blocks touch */
 .nvh .b3map .nv-blk-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.nvh .b3map .nv-blk-l { font-family: var(--sans); font-weight: 500; font-size: var(--t-label); line-height: 1; letter-spacing: var(--t-label-tr); text-transform: uppercase; color: var(--b-mute); }
+.nvh .b3map .nv-blk-l { font-family: var(--sans); font-weight: var(--type-label-w); font-size: var(--type-label); line-height: var(--type-label-lh); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: var(--b-mute); }
 .nvh .b3map .nv-blk-gl { flex: none; color: inherit; }
 .nvh .b3map .nv-blk:not(.nv-blk--xl) { justify-content: flex-start; } /* titles top-aligned under one icon slot: one baseline per row */
 .nvh .b3map .nv-blk--s .nv-blk-gl { --icon-sw: 1.2; } /* the dense 24 px objects carry the same visual weight as the larger icons */
 .nvh .b3map .nv-blk-l[data-rep] { visibility: hidden; } /* the group label once per group (its first block) */
 .nvh .b3map .nv-blk--s .nv-blk-l { display: none; } /* small tiles: the region header (Resources, About) is the group label */
 .nvh .b3map .nv-blk-tx { display: flex; flex-direction: column; gap: 8px; max-width: 30em; }
-.nvh .b3map .nv-blk-nm { position: relative; font-family: var(--sans); font-size: var(--t-ui); font-weight: var(--t-ui-w); line-height: var(--t-ui-lh); letter-spacing: var(--t-ui-tr); }
+.nvh .b3map .nv-blk-nm { position: relative; font-family: var(--sans); font-size: var(--type-small); font-weight: var(--t-ui-w); line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr); }
 .nvh .b3map .nv-blk-ar { position: absolute; display: inline-block; margin-left: 0.4em; bottom: 0.12em; opacity: 0; transform: translateX(-4px); transition: opacity var(--dur-fade) var(--ease-settle), transform var(--dur-fade) var(--ease-settle); }
 .nvh .b3map .nv-blk:hover .nv-blk-ar, .nvh .b3map .nv-blk:focus-visible .nv-blk-ar { opacity: 1; transform: none; transition-duration: var(--dur-tick); transition-timing-function: var(--ease-tick); }
-.nvh .b3map .nv-blk-ds { font-family: var(--sans); font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--b-mute); text-wrap: pretty; }
-.nvh .b3map .nv-blk--l .nv-blk-nm, .nvh .b3map .nv-blk--m .nv-blk-nm { font-family: var(--sans-display); font-size: var(--t-h3); line-height: var(--t-h3-lh); letter-spacing: var(--t-h3-tr); font-weight: var(--t-h3-w); }
-.nvh .b3map .nv-blk--xl .nv-blk-nm { font-family: var(--sans-display); font-size: var(--t-h2); line-height: var(--t-h2-lh); letter-spacing: var(--t-h2-tr); font-weight: var(--t-h2-w); }
-.nvh .b3map .nv-blk--xl .nv-blk-ds { font-size: var(--t-small); max-width: 20em; }
+.nvh .b3map .nv-blk-ds { font-family: var(--sans); font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--b-mute); text-wrap: pretty; }
+.nvh .b3map .nv-blk--l .nv-blk-nm, .nvh .b3map .nv-blk--m .nv-blk-nm { font-family: var(--sans-display); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); font-weight: var(--type-h3-w); }
+.nvh .b3map .nv-blk--xl .nv-blk-nm { font-family: var(--sans-display); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); font-weight: var(--type-h1-w); }
+.nvh .b3map .nv-blk--xl .nv-blk-ds { font-size: var(--type-small); max-width: 20em; }
 .nvh .b3map .nv-blk--l .nv-blk-ds, .nvh .b3map .nv-blk--m .nv-blk-ds { max-width: 22em; }
 .nvh .b3map .nv-blk--l .nv-blk-ar svg, .nvh .b3map .nv-blk--m .nv-blk-ar svg { width: 20px; height: 20px; }
 .nvh .b3map .nv-blk--xl .nv-blk-ar svg { width: 28px; height: 28px; }
@@ -274,7 +274,7 @@
   .nvh .b3map .nv-blk--xl .nv-blk-gl svg { width: 48px; height: 48px; }
   .nvh .b3map .nv-blk--l .nv-blk-gl svg, .nvh .b3map .nv-blk--m .nv-blk-gl svg { width: 32px; height: 32px; }
   .nvh .b3map .nv-blk-ar { display: none; }
-  .nvh .b3map .nv-blk-l { font-size: 11px; letter-spacing: 0.04em; }
+  .nvh .b3map .nv-blk-l { font-size: var(--type-caption); letter-spacing: var(--type-caption-tr); }
 }
 @media (max-height: 920px) and (min-width: 860px) {
   .nvh .nv-map-top { height: 72px; }

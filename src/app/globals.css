@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 @import "../styles/versions.css";
+@import "../styles/type.css";
 @source not "../cms"; /* the CMS (src/cms, src/app/(cms)) has its own stylesheet */
 @source not "./(cms)";
 

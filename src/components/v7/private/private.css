@@ -3,14 +3,14 @@
    paragraph at the sub's size with its marked phrase on the green, and the button. No picture. */
 .hero--priv { height: auto; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; background: var(--paper); }
 .ph { --ph: min(var(--h1), calc((100vw - 2 * var(--m, 40px)) / 10.8)); padding-top: calc(var(--nav-h, 88px) + 4svh); padding-bottom: 8svh; }
-.ph__h { white-space: nowrap; margin: 0; font-family: var(--font-text); font-weight: 400; font-size: var(--ph); line-height: 1.02; letter-spacing: -.0202em; color: var(--ink); text-wrap: nowrap; }
+.ph__h { white-space: normal; text-wrap: balance; margin: 0; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); color: var(--ink); text-wrap: nowrap; }
 /* the line's longest form, "NEAR is private cross-chain" and the square, is 10.7 x the type size: the size follows the width so it always fits (D201) */
 .ph__l { display: inline-block; }
 
 /* the word: every word in one grid cell, on the headline's line (an inline grid on its baseline), the one on shows; letters as boxes so they can move one
    by one. The cell is as wide as the longest word, and nothing follows it on the line, so nothing moves as the width changes */
 .ph__cy { display: inline-grid; justify-items: start; vertical-align: baseline; font-family: var(--font-acc); font-style: italic; font-weight: 500;
-  font-size: calc(var(--ph) * var(--kep)); line-height: .92; letter-spacing: calc(var(--ph) * -.043); }
+  font-size: var(--type-accent); line-height: var(--type-display-lh); letter-spacing: var(--type-accent-tr); }
 .ph__w { grid-area: 1 / 1; white-space: nowrap; }
 .ph__w:not([data-on]) { visibility: hidden; }
 .ph__c { display: inline-block; }
@@ -29,7 +29,7 @@
 [data-run] .ph__w[data-on] .ph__sq { transform: none; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1) .77s; }
 
 /* the paragraph (the intro's statement, moved up) and the button */
-.ph__p { margin: clamp(28px, 2.6vw, 52px) 0 0; max-width: 29em; font-size: var(--p); line-height: 1.26; letter-spacing: -.0134em; color: var(--ink); text-wrap: pretty; }
+.ph__p { margin: clamp(28px, 2.6vw, 52px) 0 0; max-width: 29em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); text-wrap: pretty; }
 .ph__mk { background: linear-gradient(var(--green), var(--green)) 0 .15em / 100% calc(100% - .17em) no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone;
   padding: 0 .08em; margin: 0 -.08em; }
 .ph__cta { margin-top: clamp(28px, 2.6vw, 48px); display: flex; }
@@ -53,11 +53,12 @@
 @media (max-width: 760px) {
   .ph { padding-top: calc(var(--nav-h, 64px) + 6svh); }
   .ph__p { max-width: none; }
+  .ph__cy { display: grid; }   /* the cycling word on its own line: its widest word doesn't fit beside "NEAR is private" at --type-h1 */
 }
 
 /* D202 (branch NEAR-is-privacy-HEADLINE): one still headline, "NEAR is privacy for onchain capital and the agent economy.", over three or four balanced lines,
    ending on the green square as the old heroes did; the two sentences under it at the sub's size */
-.ph__h--one { white-space: normal; text-wrap: balance; max-width: 13em; font-size: min(calc(var(--h1) * .78), 12.6vw); line-height: 1.02; }
+.ph__h--one { white-space: normal; text-wrap: balance; max-width: 13em; font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); }
 .ph__nb { white-space: nowrap; }
 .ph__h--one .ph__sq { width: .2125em; height: .2125em; margin-left: .07em; }
 [data-copy="privacy"] .ph__p { max-width: 24em; }

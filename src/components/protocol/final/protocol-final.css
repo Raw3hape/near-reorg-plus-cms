@@ -2,8 +2,8 @@
    surfaces.css), ported onto the homepage's ruled grid (proof-deeper.css: .l-row / .l-cell, the + crosshairs, the arrivals) in the site's tokens.
    B's parts keep their own styles (../b/protocol-b.css: the page also runs under .pr-b). Motion only under .pr-f[data-motion]. Scoped under .pr-f. */
 .pr-f .pf-h2 { max-width: 13em; text-wrap: balance; }
-.pr-f .pf-sub { font-family: var(--font-text, var(--sans)); font-weight: 400; font-size: var(--t-h4); line-height: var(--t-h4-lh); letter-spacing: var(--t-h4-tr); color: var(--ink); max-width: 18em; text-wrap: balance; }
-.pr-f .pf-body { font-size: var(--t-small); line-height: 1.6; color: var(--graphite); max-width: 30em; text-wrap: pretty; }
+.pr-f .pf-sub { font-family: var(--font-text, var(--sans)); font-weight: 400; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); max-width: 18em; text-wrap: balance; }
+.pr-f .pf-body { font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--graphite); max-width: 30em; text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- drawings (V's .pg-art: the svg at its own proportion, centred in its cell) */
 .pr-f .pf-art { position: relative; display: block; margin: 0 auto; width: 100%; height: auto; }
@@ -33,21 +33,20 @@
 .pr-f .pf-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); margin: 0 var(--margin);
   padding: clamp(136px, 19vh, 184px) var(--l-pad) clamp(40px, 6vh, 64px); }
 .pr-f .pf-hero__text { display: flex; flex-direction: column; align-items: flex-start; }
-.pr-f .pf-h1 { margin: 0; max-width: 8.4em; font-family: var(--sans-display); font-weight: 500; font-size: var(--text-page-h1); line-height: 0.98;
-  letter-spacing: var(--t-display-tr); text-wrap: balance; }
+.pr-f .pf-h1 { margin: 0; max-width: 8.4em; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-tr); text-wrap: balance; }
 .pr-f .pf-h1 .accent .pb-w { line-height: 0.92; }
 /* The headline under "Protocol": an h2 at the site's h2 size (the home Stack's "Four layers. One system.", v1/stack/stack.css .stk-h2). */
-.pr-f .pf-sub { margin: clamp(16px, 2.4vh, 28px) 0 0; max-width: 13em; font-family: var(--sans-display); font-weight: 500;
-  font-size: var(--text-h2); line-height: 1.1; letter-spacing: var(--tracking-h2); text-wrap: balance; }
+.pr-f .pf-sub { margin: clamp(16px, 2.4vh, 28px) 0 0; max-width: 13em; font-family: var(--type-h2-font); font-weight: var(--type-h2-w);
+  font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); text-wrap: balance; }
 .pr-f .pf-hero__end { display: flex; flex-direction: column; align-items: flex-start; gap: 32px; margin-top: auto; padding-top: clamp(36px, 5vh, 56px); }
-.pr-f .pf-hero__lede { max-width: 25em; font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--graphite); text-wrap: pretty; }
+.pr-f .pf-hero__lede { max-width: 25em; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: var(--graphite); text-wrap: pretty; }
 .pr-f .pf-hero__art { display: grid; place-items: center; padding: clamp(8px, 2vh, 24px) 0 0; }
 .pr-f .pf-art--hero { max-width: 640px; }
 
 /* ---------------------------------------------------------------- 2 · the proof (six figures, right on the dark band) */
 .pr-f .pf-proof { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.pr-f .pf-proof .l-fig__v { font-size: clamp(1.75rem, 0.25rem + 2.4vw, 2.5rem); }
-.pr-f .pf-proof .l-fig__u { font-size: var(--t-small); }
+.pr-f .pf-proof .l-fig__u { font-size: var(--type-small); }
 
 /* ---------------------------------------------------------------- 4 · Speed. Scale. Access. (V's §6, page.css: .pr-speed): the light-gray band (their
    .sf-gray, --paper-2) on the ruled grid, three columns, each word over its sentence; the speeds as display figures (80, the unit at 0.4 × in gray),
@@ -60,13 +59,13 @@
 .pr-f .pf-speed__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pr-f .pf-speed__col { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding-top: clamp(48px, 7vh, 56px); padding-bottom: 36px; }
 .pr-f .pf-speed__w .accent .pb-w { line-height: 0.92; }
-.pr-f .pf-speed__s { display: block; max-width: 15em; font-size: var(--t-body-l); line-height: var(--t-body-l-lh); letter-spacing: var(--t-body-l-tr); color: var(--ink); text-wrap: pretty; }
+.pr-f .pf-speed__s { display: block; max-width: 15em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); text-wrap: pretty; }
 .pr-f .pf-nums { display: flex; flex-wrap: nowrap; align-items: flex-end; column-gap: 14px; row-gap: 12px; max-width: none; }
 .pr-f .pf-pair { display: inline-flex; flex-direction: column; flex: none; gap: 6px; }
-.pr-f .pf-num { font-family: var(--sans); font-size: clamp(48px, 4.3vw, 5.5rem); line-height: 0.95; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.pr-f .pf-num__u { font-size: 0.4em; letter-spacing: 0; margin-left: 0.08em; color: var(--muted); }
-.pr-f .pf-lab { font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--graphite); }
-.pr-f .pf-and { padding-bottom: 1.9em; font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--muted); }
+.pr-f .pf-num { font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pr-f .pf-num__u { font-size: var(--type-h4); letter-spacing: 0; margin-left: 0.08em; color: var(--muted); }
+.pr-f .pf-lab { font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); }
+.pr-f .pf-and { padding-bottom: 1.9em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--muted); }
 /* the cells land one by one as the count comes in (theirs: ≤ 0.6 s in all), the mint one last (art.ts sets .m-set, then .m-go) */
 
 /* ---------------------------------------------------------------- 5 · the light run (V's quantum, Chain Signatures and dev band, in the page's light
@@ -84,7 +83,7 @@
 .pr-f .pf-sig__art { gap: 28px; align-content: center; }
 .pr-f .pf-art--sig { max-width: 520px; }
 /* the big onward link: the site's TextLink at the h4 size (size="inherit"), in the text face */
-.pr-f .pf-cta { font-family: var(--font-text, var(--sans)); font-size: var(--t-h4); line-height: var(--t-h4-lh); letter-spacing: var(--t-h4-tr); }
+.pr-f .pf-cta { font-family: var(--font-text, var(--sans)); font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); }
 /* developers (V's dev band): off the grid's rules (no frame, no +), the four dotted diagonals in the corners; the heading | its line, the editor | the points */
 .pr-f .pf-dev { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 800' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23262626' stroke-opacity='.3' stroke-width='1' stroke-dasharray='1.5 4.5'%3E%3Cpath d='M-20 820 L280 734' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M1000 -20 L1460 150' stroke-opacity='.22' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M1010 830 L1460 560' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M-20 170 L330 -20' stroke-opacity='.18' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") 50% 50% / cover no-repeat;
   padding-bottom: clamp(64px, 10vh, 112px); }
@@ -100,7 +99,7 @@
 .pr-f .pf-code__bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-bottom: 1px solid rgb(0 168 107 / 0.24); flex: none; }
 .pr-f .pf-code__bar > i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(38 38 38 / 0.3); }
 .pr-f .pf-code__bar > i:first-child { background: var(--emerald); box-shadow: none; }
-.pr-f .pf-code__pre { flex: 1; margin: 0; padding: 28px 32px 32px 0; overflow-x: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: 14px; line-height: 1.75;
+.pr-f .pf-code__pre { flex: 1; margin: 0; padding: 28px 32px 32px 0; overflow-x: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-mono); line-height: var(--type-mono-lh);
   color: rgb(38 38 38 / 0.86); tab-size: 2; }
 .pr-f .pf-code code { display: block; min-width: max-content; }
 .pr-f .pf-code__ln { display: grid; grid-template-columns: 56px auto; }
@@ -118,11 +117,11 @@
 .pr-f .pf-dev__side { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 36px; padding-top: 8px; }
 /* the points (V's .pg-feats: rows between hairlines, a small dot with a short lead, the first row marked by a bar and a faint wash) */
 .pr-f .pf-feats { align-self: stretch; }
-.pr-f .pf-feats li { position: relative; display: block; padding: 22px 16px 24px 40px; border-top: var(--hair) solid var(--l-soft); font-size: var(--t-small); line-height: 1.55; }
+.pr-f .pf-feats li { position: relative; display: block; padding: 22px 16px 24px 40px; border-top: var(--hair) solid var(--l-soft); font-size: var(--type-small); line-height: var(--type-small-lh); }
 .pr-f .pf-feats li:last-child { border-bottom: var(--hair) solid var(--l-soft); }
 .pr-f .pf-feats li:first-child { background: linear-gradient(90deg, rgb(38 38 38 / 0.04), transparent 60%); }
 .pr-f .pf-feats li:first-child::before { content: ""; position: absolute; left: 0; top: -1px; bottom: 0; width: 2px; background: var(--ink); }
-.pr-f .pf-feats__t { position: relative; display: block; margin-bottom: 6px; font-size: var(--t-h4); line-height: var(--t-h4-lh); letter-spacing: var(--t-h4-tr); font-weight: 500; color: var(--ink); }
+.pr-f .pf-feats__t { position: relative; display: block; margin-bottom: 6px; font-size: var(--type-h4); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr); font-weight: var(--type-h4-w); color: var(--ink); }
 .pr-f .pf-feats__t::before { content: ""; position: absolute; left: -24px; top: calc(0.5lh - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: rgb(38 38 38 / 0.45); }
 .pr-f .pf-feats__t::after { content: ""; position: absolute; left: -17px; top: calc(0.5lh - 0.5px); width: 9px; height: 1px; background: rgb(38 38 38 / 0.25); }
 .pr-f .pf-feats li:first-child .pf-feats__t::before { background: var(--emerald); }
@@ -160,7 +159,6 @@
   .pr-f .pf-proof .pf-fig { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; column-gap: 16px; padding: 20px var(--l-pad); }
   .pr-f .pf-proof .pf-fig + .pf-fig { border-top: var(--hair) solid var(--l-line); }
   .pr-f .pf-proof .pf-fig::before { display: none; }
-  .pr-f .pf-proof .l-fig__v { font-size: 1.75rem; }
   .pr-f .pf-proof .l-fig__c { margin-top: 0; }
   .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig, .pf-speed__row) { grid-template-columns: minmax(0, 1fr); }
   .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig, .pf-speed__row) > .l-cell + .l-cell { border-top: var(--hair) solid var(--l-line); }
@@ -171,7 +169,7 @@
   .pr-f .pf-feat__art { padding: 32px var(--l-pad); }
 }
 @media (max-width: 599px) {
-  .pr-f .pf-code__pre { font-size: 12.5px; padding-right: 16px; }
+  .pr-f .pf-code__pre { font-size: var(--type-caption); padding-right: 16px; }
   .pr-f .pf-code__ln { grid-template-columns: 40px auto; }
   .pr-f .pf-code__no { padding-right: 14px; }
 }

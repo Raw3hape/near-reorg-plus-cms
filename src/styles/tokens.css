@@ -39,31 +39,8 @@
 }
 
 :root {
-  /* §2 Fluid type scale: mobile 390 → tablet 768 → desktop 1440 */
-  --text-display: clamp(3rem, 1.514rem + 6.095vw, 7rem);
-  --text-h1: clamp(2.75rem, 1.914rem + 3.429vw, 5rem);
-  /* Every page hero's h1 (Nov 26, 2026): /research's size, 44px on phones up to 92px at 1920. */
-  --text-page-h1: clamp(2.75rem, 1.2rem + 4.2vw, 5.75rem);
-  --text-h2: clamp(2.25rem, 0.9625rem + 5.291vw, 3.5rem); /* 36 on phones (D15) */
-  --text-h3: clamp(1.5rem, 1.314rem + 0.762vw, 2rem); /* 24 on phones (D15) */
-  --text-h4: clamp(1.125rem, 0.996rem + 0.529vw, 1.25rem);
-  --text-title-editorial: clamp(1.5rem, 1.221rem + 1.143vw, 2.25rem);
-  --text-lede: clamp(1.125rem, 0.911rem + 0.446vw, 1.3125rem);
-  --text-body: clamp(1rem, 0.929rem + 0.149vw, 1.0625rem);
-  --text-small: clamp(0.875rem, 0.83rem + 0.19vw, 0.9375rem);
-  --text-button: 0.9375rem;
-  --text-label: 0.8125rem;
-  /* caption: small sentence-case detail (feature details, stat pairs); 13 px, the DESIGN §2 floor */
-  --text-caption: 0.8125rem;
-  --text-mono: clamp(0.8125rem, 0.76rem + 0.19vw, 0.9375rem);
-
-  --tracking-display: -0.0185em;
-  --tracking-h1: -0.015em;
-  --tracking-h2: -0.01em;
-  --tracking-h3: -0.005em;
-  --tracking-accent: -0.02em;
-  --tracking-label: 0.2em;
-  --accent-scale: 1.18em;
+  /* §2 Type: the scale, its roles and the old --text-* / --accent-scale names live in styles/type.css, generated from
+     src/design-system/type.ts (the one source of truth). Nothing about type is set here. */
   --measure: 40ch; /* ~60 characters: Montreal's "0" (what ch measures) is about 1.5 average characters wide */
 
   /* §1 Stack illustration colours (D7). Used only by the home Stack drawing; never for UI or text. */

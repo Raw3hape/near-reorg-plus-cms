@@ -45,7 +45,7 @@ html[data-home="v5"] .rs { --rail-y: clamp(56%, calc(100% - var(--tt) - 1.57 * v
 
 /* the thesis ("AI is the frontend…") at the intro's size: the smaller of the two */
 html[data-home="v5"] .rs { --cs: calc(4.1 * var(--u)); }
-html[data-home="v5"] .rail__h { font-size: calc(4.1 * var(--u)); }
+html[data-home="v5"] .rail__h { font-family: var(--type-h2-font); font-size: var(--type-h2); }
 
 /* phones: the same rules, in the phone sizes (the rail's thesis was the smaller one there) */
 @media (max-width: 760px) {
@@ -53,7 +53,7 @@ html[data-home="v5"] .rail__h { font-size: calc(4.1 * var(--u)); }
   .statement--v5 .st__l { display: inline; white-space: normal; }
   .statement--v5 .statement__tile { width: 30px; margin-bottom: 22px; }
   html[data-home="v5"] .rs { --cs: clamp(25px, 7.1vw, 40px); --rail-y: clamp(56%, calc(100% - var(--tt) - 1.57 * var(--h2) - 3.9 * var(--pp) - 11svh), 64%); }
-  html[data-home="v5"] .rail__h { font-size: clamp(25px, 7.1vw, 40px); }
+  html[data-home="v5"] .rail__h { font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); }
 }
 
 /* ───────── the Stack into Real Usage, Real Revenue (option D): less ink between them. The Stack ends closer to its drawing, and D's stage brings its

@@ -3,7 +3,7 @@
    the grid. No eyebrows, no numbering; one green. Motion only under .hs-x[data-motion] (motion.ts). Everything scoped under .hs-x. */
 .hs-x { --top: clamp(152px, 20vh, 208px); --sec: clamp(64px, 9vh, 112px);
   padding-bottom: 0;   /* the grid runs on into the close (CloseScene ruled, set in the route) */ background: var(--paper-0); overflow-x: clip; }
-.hs-x .accent { font-family: var(--font-acc, var(--font-accent-display)); font-style: italic; font-weight: 300; }
+.hs-x .accent { }
 .hs-x :focus-visible:not(.ui-btn, .ui-link) { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .hs-x [id] { scroll-margin-top: 96px; }
 .hs-x .hx-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 28px; }
@@ -24,10 +24,10 @@
 .hs-x .hx-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px clamp(24px, 3vw, 56px); align-items: center;
   margin: 0 var(--margin); padding: var(--top) var(--l-pad) 0; }
 .hs-x .hx-hero__text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.hs-x .hx-h1 { max-width: 13em; font-family: var(--font-text); font-weight: 400; font-size: var(--text-page-h1); line-height: 1.02;
-  letter-spacing: -0.03em; text-wrap: balance; }
+.hs-x .hx-h1 { max-width: 13em; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-tr); text-wrap: balance; }
 .hs-x .hx-h1 .accent .hx-w { line-height: 0.92; }
-.hs-x .hx-hero__sub { max-width: 32em; margin-top: clamp(28px, 4vh, 44px); font-size: var(--t-body-l); line-height: 1.4; letter-spacing: -0.008em; color: var(--graphite);
+.hs-x .hx-hero__sub { max-width: 32em; margin-top: clamp(28px, 4vh, 44px); font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite);
   text-wrap: pretty; }
 .hs-x .hx-hero .hx-acts { margin-top: clamp(28px, 4vh, 40px); }
 /* the drawing (HeroIso.tsx, the Figma art): its box holds its final size from the first paint (the svg's width and viewBox ratio), the art arrives in it
@@ -37,7 +37,7 @@
 
 /* ---------------------------------------------------------------- 2 · Origin: the heading | the two paragraphs */
 .hs-x .hx-origin__body { display: flex; flex-direction: column; gap: 18px; max-width: 34em; padding-top: 10px; }
-.hs-x .hx-origin__body p { font-size: var(--t-body-l); line-height: 1.5; letter-spacing: -0.006em; color: var(--graphite); text-wrap: pretty; }
+.hs-x .hx-origin__body p { font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- 3 · the milestones: a quiet rail, sideways, in one ruled cell */
 .hs-x .hx-ms { margin-top: var(--sec); }
@@ -48,7 +48,7 @@
 .hs-x .hx-rail:focus-visible { outline-offset: -4px; }
 .hs-x .hx-rail__track { position: relative; display: flex; width: max-content; margin: 0; padding: 0 var(--l-pad) 0 0; list-style: none; }
 .hs-x .hx-st { flex: none; width: clamp(300px, 30vw, 460px); scroll-snap-align: start; scroll-margin-left: var(--l-pad); }
-.hs-x .hx-st__y { font-family: var(--font-text); font-size: clamp(3.5rem, 1.6rem + 4.2vw, 6.25rem); line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+.hs-x .hx-st__y { font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); font-variant-numeric: tabular-nums;
   color: var(--ink); padding-bottom: 24px; }
 /* the one line: each year's stretch of it, end to end; the marker where its year starts */
 .hs-x .hx-st__body { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 32px clamp(32px, 4vw, 64px) 0 0; border-top: var(--hair) solid var(--ink); }
@@ -56,8 +56,8 @@
 .hs-x .hx-st:last-child .hx-st__body { border-top-color: transparent; }
 .hs-x .hx-st:last-child .hx-st__body::before { content: ""; position: absolute; left: 0; top: -1px; width: 40%; height: var(--hair);
   background: linear-gradient(90deg, var(--ink), transparent); }
-.hs-x .hx-st__t { max-width: 16em; font-family: var(--sans-display); font-weight: 400; font-size: var(--t-h3); line-height: 1.1; letter-spacing: -0.018em; text-wrap: balance; }
-.hs-x .hx-st__b { max-width: 26em; font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--graphite); text-wrap: pretty; }
+.hs-x .hx-st__t { max-width: 16em; font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); text-wrap: balance; }
+.hs-x .hx-st__b { max-width: 26em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); text-wrap: pretty; }
 /* pinned (motion.ts, 860 px and up): the section holds still in the middle of the view while the years travel; three stations fit the cell (a third
    each), the year on show at the centre with its title and text, the others faint (year, title and text all there, at low opacity).
    The line and its markers stay at full weight the whole way: the thread the years hang on. */

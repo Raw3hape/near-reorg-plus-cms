@@ -47,7 +47,7 @@
 .statement[data-st="c"] { --st: calc(2.7 * var(--u)); --st-lh: 1.24; --c-lead: calc(5.4 * var(--u)); }
 .statement[data-st="c"] .st__l { display: inline; white-space: normal; }
 .statement[data-st="c"] .st__lead {
-  display: block; font-size: var(--c-lead); line-height: 1.02; letter-spacing: -.04em; margin-bottom: calc(4.4 * var(--u));
+  display: block; font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); margin-bottom: calc(4.4 * var(--u));
 }
 @media (min-width: 761px) {
   .statement[data-st="c"] .statement__inner { max-width: none; padding-inline: var(--m); }
@@ -117,7 +117,7 @@
   --gut: calc(1.6 * var(--u)); --line: rgb(38 38 38 / .24); --lead-lh: 1.04; --st-lh: 1.28;
   --plus: linear-gradient(var(--ink), var(--ink));
 }
-.statement:is([data-st="g"], [data-st="h"], [data-st="k"], [data-st="l"]) .st__lead { display: block; font-size: var(--lead); line-height: var(--lead-lh); letter-spacing: -.035em; }
+.statement:is([data-st="g"], [data-st="h"], [data-st="k"], [data-st="l"]) .st__lead { display: block; font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); }
 .statement:is([data-st="g"], [data-st="h"], [data-st="k"], [data-st="l"]) .st__rest .st__l { display: inline; white-space: normal; }
 /* the follow re-wraps: no lone last word (critic D145: keeping the marker's phrase whole stranded "for a" on short last lines) */
 .statement:is([data-st="g"], [data-st="h"], [data-st="k"], [data-st="l"]) .st__rest { text-wrap: pretty; }

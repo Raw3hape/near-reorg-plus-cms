@@ -9,7 +9,7 @@ html[data-home="v5"] .layer[data-type="even"] :is(.rs__ans, .rs__problem) { line
 html[data-home="v5"] .layer[data-type="even"] .rs__problem .sk { height: 1.05em; }
 html[data-home="v5"] .layer[data-near="out"] .rs__ans .ns2 { height: 1.05em; }   /* the answer's NEAR spacer (0 wide in v6) must not hold its first line open */
 /* the reduced-motion page (the rail's static copy) gets the same */
-html[data-home="v5"] .layer[data-type="even"] :is(.rail__h, .rail__problem, .rail__answer) { font-size: var(--ev); line-height: 1.05; letter-spacing: -.03em; }
+html[data-home="v5"] .layer[data-type="even"] :is(.rail__h, .rail__problem, .rail__answer) { font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); }
 
 @media (min-width: 761px) {
   /* the problem and the answer on the thesis' first line (rail.css .rs__conn: top 13.7 %, its lines .09 em above their box) */

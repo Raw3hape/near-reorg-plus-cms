@@ -13,8 +13,8 @@
 .ct-social { grid-area: social; min-width: 0; align-self: end; }
 
 /* ---------------------------------------------------------------- the about: a small label with the green dot, the heading, the lede */
-.ct-h1 { font-family: var(--font-montreal-book), ui-sans-serif, system-ui, sans-serif; margin-top: 0; font-size: var(--text-page-h1); }
-.ct-lede { max-width: 25em; margin-top: clamp(28px, 4.5vh, 44px); font-size: var(--t-body-l); line-height: var(--t-body-l-lh); letter-spacing: var(--t-body-l-tr);
+.ct-h1 { font-family: var(--type-h1-font); margin-top: 0; font-size: var(--type-h1); }
+.ct-lede { max-width: 25em; margin-top: clamp(28px, 4.5vh, 44px); font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr);
   color: var(--graphite); text-wrap: pretty; }
 .ct-lede p + p { margin-top: 0.85em; color: var(--muted); }
 
@@ -30,15 +30,15 @@
 :is(.ct-cell, .ct-panel .ct-f, .ct-panel .ct-send)::before { left: -5px; }
 :is(.ct-cell, .ct-panel .ct-f, .ct-panel .ct-send)::after { right: -5px; }
 .ct-panel__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; padding: calc(var(--ct-pad) + 4px) var(--ct-pad); }
-.ct-panel__t { font-family: var(--sans-display); font-weight: 500; font-size: var(--t-h3); line-height: var(--t-h3-lh); letter-spacing: var(--t-h3-tr); }
-.ct-panel__s { font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--muted); }
+.ct-panel__t { font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); }
+.ct-panel__s { font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--muted); }
 
 .ct-slot { position: relative; }
 .ct-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; transition: opacity 0.3s var(--ease-tick); }
 .ct-f { min-width: 0; padding: var(--ct-pad) var(--ct-pad) calc(var(--ct-pad) - 8px); }
 .ct-f--wide, .ct-send { grid-column: 1 / -1; }
 .ct-f__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.ct-count { font-size: var(--t-caption); line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ct-count { font-size: var(--type-caption); line-height: var(--type-caption-lh); color: var(--muted); font-variant-numeric: tabular-nums; }
 .ct-field { gap: 0; }
 .ct .ct-field :is(select, textarea) { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; outline: none; appearance: none; -webkit-appearance: none;
   font: 400 var(--t-body)/1.55 var(--sans); letter-spacing: -0.005em; color: var(--ink); caret-color: var(--emerald-deep); }
@@ -76,10 +76,10 @@
 .ct-done { height: 100%; padding: calc(var(--ct-pad) + 8px) var(--ct-pad); pointer-events: auto; background: linear-gradient(var(--emerald), var(--emerald)) 0 0 / 100% 1px no-repeat; }
 :where(.bl-j[data-motion]) .ct-done { animation: bl-rise 0.6s var(--ease-settle) both; }
 .ct-done__ic { display: block; color: var(--green-text); }
-.ct-done__t { margin-top: 18px; font-family: var(--sans-display); font-weight: 500; font-size: var(--t-h3); line-height: var(--t-h3-lh); letter-spacing: var(--t-h3-tr); text-wrap: balance; overflow-wrap: anywhere; }
+.ct-done__t { margin-top: 18px; font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); text-wrap: balance; overflow-wrap: anywhere; }
 .ct .ct-done__t:focus { outline: none; }
 .ct .ct-done__t:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 2px; }
-.ct-done__p { margin-top: 12px; max-width: 30em; font-size: var(--t-body-l); line-height: var(--t-body-l-lh); letter-spacing: var(--t-body-l-tr); color: var(--graphite); text-wrap: pretty; overflow-wrap: anywhere; }
+.ct-done__p { margin-top: 12px; max-width: 30em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; overflow-wrap: anywhere; }
 .ct-done__p b { font-weight: 500; color: var(--ink); }
 .ct .ct-pre { display: block; margin-top: 10px; }
 .ct-again { margin-top: 28px; }

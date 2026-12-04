@@ -11,7 +11,7 @@
 // Copy and links: ../content.ts (verbatim). Local labels only: the CTAs' "Browse the papers", "Papers" (a hidden h2).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, TextLink } from "@/components/ui";
+import { Button, CardRow, LinkCard, TextLink } from "@/components/ui";
 import { HERO, MORE, PAPERS, TOPICS, type Paper, type Topic } from "../content";
 import { mount } from "./motion";
 import { PaperStack } from "./Stack";
@@ -25,14 +25,7 @@ const Acc = ({ h, a }: { h: string; a: string }) => {
 };
 const isExt = (h: string) => /^https?:/.test(h);
 const host = (u: string) => (isExt(u) ? new URL(u).hostname.replace(/^www\./, "") : "near.org");
-const ext = (h: string) => (isExt(h) ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
-const Arrow = () => (
-  <svg className="l-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10.5M9 3.5 13.5 8 9 12.5" /></svg>
-);
-const Ext = () => (
-  <svg className="l-ext" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3 1.5h5.5V7M8.5 1.5 1.5 8.5" /></svg>
-);
 const NewTab = () => <span className="sr-only"> (opens in a new tab)</span>;
 
 const TOPIC_LABEL = Object.fromEntries(TOPICS.map((t) => [t.k, t.label])) as Record<Topic, string>;
@@ -109,19 +102,12 @@ export function ResearchX() {
         <div className="l-row rx-more__head" data-row="">
           <div className="l-cell"><h2 id="rx-mo-t" className="rx-h2" data-split=""><Acc h={MORE.h} a="reading" /></h2></div>
         </div>
-        <ul className="l-row rx-links" data-row="">
+        {/* the shared LinkCard (components/ui), one ruled row */}
+        <CardRow label={MORE.h}>
           {MORE.links.map((l) => (
-            <li key={l.href} className="l-cell rx-links__cell">
-              <a className="rx-ln" href={l.href} {...ext(l.href)}>
-                <i className="l-ic rx-ln__ic" data-icon={MORE_ICON[l.href] ?? "docs"} data-icon-size="24" aria-hidden="true" />
-                <span className="rx-ln__t">{l.label}</span>
-                <span className="rx-ln__d">{l.desc}</span>
-                <span className="rx-ln__go" aria-hidden="true">{isExt(l.href) ? <Ext /> : <Arrow />}</span>
-                {isExt(l.href) && <NewTab />}
-              </a>
-            </li>
+            <LinkCard key={l.href} icon={<i data-icon={MORE_ICON[l.href] ?? "docs"} />} title={l.label} body={l.desc} cta={l.cta} href={l.href} external={isExt(l.href)} />
           ))}
-        </ul>
+        </CardRow>
       </section>
     </div>
   );

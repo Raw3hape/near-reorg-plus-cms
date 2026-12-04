@@ -1,0 +1,58 @@
+// The component inventory behind /design-system's gallery (Dec 3, 2026): what each nav page renders, and the patterns that repeat across them with the
+// shared component each should become. Paths are under src/components/.
+
+export const PAGES: { route: string; root: string; shell: string }[] = [
+  { route: "/", root: "v7/V7Page (top=\"private\") → V1Page + v3/proof-deeper/ProofDeeper", shell: "own (V3Header, V3Footer)" },
+  { route: "/protocol", root: "protocol/final/ProtocolFinal + shared/CloseScene", shell: "BlogShell" },
+  { route: "/chain-abstraction", root: "chain-abstraction/ChainAbstraction + CaClose", shell: "BlogShell" },
+  { route: "/quantum-security", root: "quantum/QuantumSecurity + QsClose", shell: "BlogShell" },
+  { route: "/economics", root: "economics/x/EconomicsX + CloseScene", shell: "BlogShell" },
+  { route: "/community", root: "community/x/CommunityX + CloseScene", shell: "BlogShell" },
+  { route: "/near-foundation", root: "foundation/e/FoundationE (own close, a copy of ProofDeeper's)", shell: "BlogShell" },
+  { route: "/history", root: "history/x/HistoryX + CloseScene", shell: "BlogShell" },
+  { route: "/research", root: "research/x/ResearchX + CloseScene", shell: "BlogShell" },
+  { route: "/solutions", root: "solutions/x/SolutionsX + CloseScene", shell: "BlogShell" },
+  { route: "/brand", root: "brand/x/BrandX + CloseScene", shell: "BlogShell" },
+  { route: "/blog", root: "blog/e/BlogE", shell: "BlogShell" },
+  { route: "/blog/[slug]", root: "v3/post/b/PostB (A, C, D, V by layout)", shell: "BlogShell" },
+  { route: "/analytics", root: "analytics/x/AnalyticsX", shell: "BlogShell" },
+  { route: "/contact", root: "contact/Contact → ContactBand", shell: "own (V3Header, V3Footer)" },
+  { route: "/terms · /privacy · /cookies", root: "legal/LegalPage", shell: "BlogShell" },
+];
+
+export type Pattern = { name: string; today: string; differs: string; status: "shared" | "partly" | "none"; proposal: string; base: string };
+
+export const PATTERNS: Pattern[] = [
+  { name: "Button (pill)", status: "shared", today: "ui/Button on every page; wrappers Btn (protocol/b/parts), CloseScene's btn(), PostB's btnClass + Relay",
+    differs: "The wrappers only add the sr-only “(opens another site)”.", proposal: "Keep <Button>. `external` adds the sr-only text itself; retire Btn.", base: "ui/Button" },
+  { name: "Text link", status: "shared", today: "ui/TextLink; More (protocol/b/parts); ad-hoc arrow links rx-ln, anx-tool, l-tile__a",
+    differs: "The same arrow SVG is copied in about 7 parts files.", proposal: "Keep <TextLink>; replace the local Arrow / Ext copies with ArrowIcon / ExtIcon.", base: "ui/TextLink" },
+  { name: "Accent heading (Kepler word)", status: "partly", today: "Acc in protocol/b/parts (used by Protocol, CA, QS, Brand); copies in history/x/parts and EconomicsX; Acc in community/x/parts (green square); Words in foundation/e and analytics/x; hand-written <span class=\"accent\"> in BlogE, ProofDeeper, AnalyticsX, FoundationE",
+    differs: "Props h vs t; split by word or not; .accent styled per page (300 weight on History, 1.3em on Community, 1.18em elsewhere).", proposal: "<Accent text accent square? split?>", base: "community/x Acc + Foundation's multi-word match" },
+  { name: "Page hero", status: "none", today: "pf-hero (Protocol, CA, QS), ex-hero, hx-hero, rx-hero, sx-hero, bx-hero, cmx-hero, anx-hero, fb-hero; text-only be-head, ct-about, lg-hero",
+    differs: "All h1s read --text-page-h1, but max-width (7–13em), line height (0.96–1.02) and face (Book 500 vs 400) vary; CTAs are Button + TextLink, two Buttons or one Btn; the art is ArrivingIso or inline SVG.",
+    proposal: "<PageHero title accent sub actions art variant=\"named\"?>", base: "economics/x ex-hero" },
+  { name: "Section head", status: "none", today: "l-head (ProofDeeper, protocol), ex-head, sx-head, hx-td__head, anx-head, cmx-h2, fb-h2",
+    differs: "Nine h2 classes (l-h2, l-h2--m, pf-h2, pb-h2, sx-h2, rx-h2, anx-h2, cmx-h2, fb-h2) and two lede classes.", proposal: "<SectionHead title accent lede? as tone?>", base: "economics/x ex-head on l-row / l-cell" },
+  { name: "Stat / figure", status: "none", today: "l-fig (Protocol, Solutions, QS, ProofDeeper), ex-fact, cmx-stat + Count, anx-stat + another Count, anx-rev__num",
+    differs: "Value sizes 2.5–4.25rem, 2.25–3.4rem, 3–6.25rem; two Count components with different markup and motion.", proposal: "<Stat value unit? caption count?> and <StatRow>", base: "l-fig; Count from analytics/x (reserves its width)" },
+  { name: "Feature card / tile", status: "none", today: "pb-card, pb-sec__i, ca-card, ex-so, ex-job, ff-pillar, cmx ways, rx-ln, anx-card, sx-sol",
+    differs: "Icons are data-icon dots (mounted by motion), <img> or none.", proposal: "<Card icon? kicker? title body link?> in a <CardRow>", base: "economics/x ex-job / ex-so" },
+  { name: "Sticky art + steps", status: "partly", today: "ex-steps (Economics loop), Band's pb-step (protocol/b/parts), ca-unl (CA), hx-rail (History), QS roadmap",
+    differs: "Band is exported but CA and QS re-inline it.", proposal: "<StickySteps art steps>; Band takes its content as props", base: "economics/x ex-loop__row" },
+  { name: "Go deeper / News from NEAR", status: "partly", today: "Deeper (protocol/b/parts: Protocol, QS); an inline copy in ChainAbstraction; ProofDeeper l-deeper (home); MoreCard (posts)",
+    differs: "The same l-feat / l-tile markup and FitTiles in three places.", proposal: "<NewsDeeper items heading?>", base: "protocol/b/parts Deeper + CA's labels" },
+  { name: "Close / CTA band", status: "shared", today: "CloseScene (7 pages); CaClose and QsClose (CloseScene + a video, near-copies); FoundationE's inline close; ProofDeeper's close",
+    differs: "FoundationE re-does CloseScene by hand; the ids are fixed (one per page).", proposal: "Keep <CloseScene>; add video? and an id prefix; move FoundationE onto it", base: "shared/CloseScene" },
+  { name: "Newsletter form", status: "none", today: "CloseScene's newsletter (cs-email), ProofDeeper's close (l-email), Contact's form (a real POST)",
+    differs: "CloseScene and ProofDeeper are copies; neither sends anything.", proposal: "<NewsletterForm h sub cta idPrefix>", base: "shared/CloseScene" },
+  { name: "FAQ", status: "none", today: "qs-q (QS), cmx-qa (Community), lg-toc-m (legal)", differs: "Native <details>, different rules and lines.", proposal: "<Faq items openFirst?>", base: "community/x cmx-qa" },
+  { name: "Tabs / pills", status: "none", today: "be-tb and be-pill (BlogE), lg-docs (legal)", differs: "Each has its own markup.", proposal: "<Tabs items value variant=\"dot\"> and <Chip pressed>", base: "blog/e" },
+  { name: "Logo wall", status: "none", today: "sx-wall / sx-lg (Solutions), brand Plate", differs: "", proposal: "<LogoWall logos>", base: "solutions/x sx-wall" },
+  { name: "Statement", status: "none", today: "ex-statement, ex-tie__t, ex-lead__t, fe-small__h, qs-ahead__h (l-display), Voices (home), cmx-legion WipeWords",
+    differs: "Seven sizes between 22 and 82 px.", proposal: "<Statement text accent size=\"lg\" | \"display\" wipe?>", base: "" },
+  { name: "Iso drawing frame", status: "partly", today: "ArrivingIso in 7 heroes; static isos (LoopIso, brand HeroIso, HeroPlinth, PaperStack, OperateArt); inline Art in Protocol and CA",
+    differs: "The frame around it is redone on each page; three iso geometry kits and three Slab copies.", proposal: "<IsoFrame load viewBox maxWidth?>, <IsoArt d>, one Slab", base: "shared/iso/ArrivingIso" },
+  { name: "Ruled grid", status: "partly", today: "Spacer (protocol/b/parts); hand-written l-row l-spacer in Economics, Solutions, Research, Analytics, CloseScene", differs: "", proposal: "<Row>, <Cell>, <Spacer> in ui/grid", base: "protocol/b/parts Spacer" },
+  { name: "Dark band", status: "none", today: "data-nav-tone=\"dark\" + data-ui-tone=\"dark\" set by hand on ex-dark, bx-dark, cmx-legion, sx-sp, pb-band, ca-rails--dark", differs: "", proposal: "<DarkBand> that sets both", base: "" },
+];

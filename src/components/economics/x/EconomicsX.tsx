@@ -14,7 +14,7 @@
 // Copy and links: ../content.ts (the doc, verbatim). Motion: ./motion.ts.
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, TextLink } from "@/components/ui";
+import { Button, TextLink, CardRow, FeatureCard } from "@/components/ui";
 import { CENTER, HERO, LOOP, MATURE, SOURCES } from "../content";
 import { mount } from "./motion";
 import { HeroIso } from "./HeroIso";
@@ -136,16 +136,10 @@ export function EconomicsX() {
         <div className="l-row ex-lead" data-row="">
           <div className="l-cell"><p className="ex-lead__t" data-rv="">{CENTER.lead}</p></div>
         </div>
-        <ul className="l-row ex-jobs" data-row="">
-          {CENTER.jobs.map((j, i) => (
-            <li key={j.k} className="l-cell ex-job" style={{ ["--j" as string]: i }}>
-              <i className="ex-ic ex-job__ic" data-icon={JOB_ICON[j.k]} aria-hidden="true" />
-              <h3 className="ex-job__t">{j.title}</h3>
-              <p className="ex-job__b">{j.body}</p>
-              <p className="ex-job__m">{j.more}</p>
-            </li>
-          ))}
-        </ul>
+        {/* NEAR's three jobs: the shared FeatureCard (components/ui) on the system grid */}
+        <CardRow label={CENTER.lead}>
+          {CENTER.jobs.map((j) => <FeatureCard key={j.k} size="lg" icon={<i data-icon={JOB_ICON[j.k]} />} title={j.title} body={j.body} meta={j.more} />)}
+        </CardRow>
         <div className="l-row ex-ruled ex-ctr" data-row="">
           <div className="l-cell ex-ctr__b"><p data-rv="">{CENTER.body}</p></div>
           <div className="l-cell ex-ctr__f"><p className="ex-ctr__fw" data-rv="">{CENTER.forward}</p></div>

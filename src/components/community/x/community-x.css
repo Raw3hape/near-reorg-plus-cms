@@ -13,15 +13,15 @@
   --acc: var(--font-acc);                            /* Kepler Medium Condensed Italic Display */
   --mono: var(--font-montreal-mono), ui-monospace, monospace;
   --ease-tick: cubic-bezier(0.2, 0, 0, 1); --ease-settle: cubic-bezier(0.16, 1, 0.3, 1); --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-h1: clamp(2.75rem, 1rem + 5.6vw, 7rem);
-  --t-h2: clamp(2.5rem, 1.2rem + 3.6vw, 4.75rem);
-  --t-statement: clamp(1.625rem, 0.9rem + 2.3vw, 3rem);
-  --t-h3: clamp(1.375rem, 1.15rem + 0.7vw, 1.875rem);
-  --t-lede: clamp(1.125rem, 0.95rem + 0.45vw, 1.375rem);
-  --t-body: clamp(1rem, 0.93rem + 0.15vw, 1.0625rem);
-  --t-small: clamp(0.875rem, 0.83rem + 0.19vw, 0.9375rem);
+  --t-h1: var(--type-h1);
+  --t-h2: var(--type-h2);
+  --t-statement: var(--type-h3-lg);
+  --t-h3: var(--type-h3);
+  --t-lede: var(--type-lede);
+  --t-body: var(--type-body);
+  --t-small: var(--type-small);
   position: relative; z-index: 3; overflow-x: clip;
-  color: var(--ink); background: var(--paper-0); font-family: var(--sans); font-size: var(--t-body); line-height: 1.55;
+  color: var(--ink); background: var(--paper-0); font-family: var(--sans); font-size: var(--type-body); line-height: var(--type-body-lh);
 }
 .cmx .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 :where(.cmx) :where(p, h1, h2, h3, figure, ol, ul) { margin: 0; padding: 0; }
@@ -32,18 +32,18 @@
 
 /* ---------------------------------------------------------------- type: the headings' words, the Kepler word, the green square */
 .cmx :is(h1, h2, h3) { font-family: var(--text); font-weight: 400; color: inherit; text-wrap: balance; }
-.cmx .accent { font-family: var(--acc); font-style: italic; font-weight: 500; font-size: 1.24em; letter-spacing: -0.02em; line-height: 0; }
+.cmx .accent { line-height: 0; }
 .cmx .accent .cmx-w { line-height: 1; }
 .cmx-sq { display: inline-block; width: 0.19em; height: 0.19em; margin-left: 0.07em; background: var(--emerald); vertical-align: baseline; }
-.cmx-h2 { font-size: var(--t-h2); line-height: 1.02; letter-spacing: -0.028em; }
-.cmx-lede { max-width: 26em; font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.006em; color: var(--graphite); text-wrap: pretty; }
+.cmx-h2 { font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); }
+.cmx-lede { max-width: 26em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; }
 
 /* the sample tag: a small outlined pill, a ring before the word (kept: it says which figures are not real yet) */
 .cmx-tag { display: inline-flex; align-items: center; gap: 7px; height: 22px; padding: 0 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong);
-  font: 400 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; vertical-align: middle; }
+  font: 400 var(--type-label)/1 var(--mono); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: var(--muted); white-space: nowrap; vertical-align: middle; }
 .cmx-tag i { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
 .cmx-legion .cmx-tag { color: rgb(245 244 241 / 0.72); box-shadow: inset 0 0 0 1px rgb(245 244 241 / 0.3); }
-.cmx-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: clamp(24px, 3.4vh, 36px); font-size: 13px; line-height: 1.4; color: var(--muted); }
+.cmx-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: clamp(24px, 3.4vh, 36px); font-size: var(--type-caption); line-height: var(--type-caption-lh); color: var(--muted); }
 
 /* ---------------------------------------------------------------- actions: b10's pill (48 px, the emerald dot on hover) and the text link */
 .cmx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
@@ -56,9 +56,8 @@
   padding: clamp(148px, 22vh, 220px) var(--gut) 0; }
 .cmx-hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(28px, 4vh, 44px); }
 /* a step under --t-h1 so the line holds two rows beside the drawing ("The people building / the open web.") from 1280 px up */
-.cmx-h1 { font-size: var(--text-page-h1); line-height: 0.98; letter-spacing: -0.034em; max-width: 10.5em; }
-.cmx-h1 .accent { font-size: 1.3em; letter-spacing: -0.035em; }
-.cmx-hero__sub { max-width: 31em; font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.006em; color: var(--graphite); text-wrap: pretty; }
+.cmx-h1 { font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); max-width: 10.5em; }
+.cmx-hero__sub { max-width: 31em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; }
 /* the drawing (./HeroWeb.tsx: Figma 1237:62419, loaded after the page transition into an empty svg whose viewBox holds the box, then drawn in and on its own
    ambient loop; no [data-rv] reveal, its intro is its own): wide, so it fills the hero's right half, centred beside the text */
 .cmx-hero__art { justify-self: center; width: min(100%, 680px); margin: 0; }
@@ -82,8 +81,8 @@
 .cmx-stats { padding-top: clamp(96px, 14vh, 160px); }
 .cmx-stats__row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cmx-stat { padding: clamp(28px, 4vh, 40px) 24px clamp(32px, 4.4vh, 44px); }
-.cmx-stat__v { font-family: var(--text); font-size: clamp(3rem, 1.6rem + 3.9vw, 6.25rem); line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cmx-stat__l { margin-top: 14px; font-size: var(--t-body); color: var(--graphite); }
+.cmx-stat__v { font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmx-stat__l { margin-top: 14px; font-size: var(--type-body); color: var(--graphite); }
 
 /* ================================================================ 3 · events: the head held on the left, the dates on the right */
 .cmx-events { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px clamp(40px, 6vw, 112px); align-items: start; }
@@ -97,10 +96,10 @@
 .cmx-ev__d, .cmx-ev__main { transition: translate 0.4s var(--ease-settle); }
 .cmx-ev__a::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--hair) * -1); background: var(--paper-1); transform: scaleX(0); transform-origin: 0 50%;
   transition: transform 0.5s var(--ease-settle); }
-.cmx-ev__d { font-family: var(--text); font-size: var(--t-h3); line-height: 1.12; letter-spacing: -0.015em; color: var(--graphite); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmx-ev__d { font-family: var(--type-h3-font); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); color: var(--graphite); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cmx-ev__main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.cmx-ev__t { font-family: var(--text); font-size: var(--t-h3); line-height: 1.12; letter-spacing: -0.015em; }
-.cmx-ev__m { font-size: var(--t-small); color: var(--graphite); }
+.cmx-ev__t { font-family: var(--type-h3-font); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); }
+.cmx-ev__m { font-size: var(--type-small); color: var(--graphite); }
 .cmx-ev__go { align-self: center; justify-self: end; width: 16px; height: 16px; transition: translate 0.3s var(--ease-settle), color 0.2s; }
 @media (hover: hover) {
   .cmx-ev__a:hover :is(.cmx-ev__d, .cmx-ev__main) { translate: 14px 0; }
@@ -115,75 +114,35 @@
 .cmx-legion { margin-top: clamp(120px, 18vh, 208px); background: var(--band); color: var(--paper-0); }
 .cmx-legion :focus-visible { outline-color: var(--paper-0); }
 .cmx-legion__in { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3.6vh, 40px); padding: clamp(104px, 17vh, 200px) var(--gut) clamp(80px, 12vh, 136px); }
-.cmx-legion__h { font-size: clamp(3rem, 1.2rem + 6vw, 7.25rem); line-height: 0.98; letter-spacing: -0.034em; }
-.cmx-legion__h .accent { font-size: 1.3em; }
-.cmx-legion__sub { margin-top: calc(-1 * clamp(8px, 1.6vh, 18px)); font-size: var(--t-lede); line-height: 1.35; color: rgb(245 244 241 / 0.72); }
-.cmx-legion__support { max-width: 32em; font-size: var(--t-lede); line-height: 1.4; color: rgb(245 244 241 / 0.86); }
-.cmx-legion__body { max-width: 25em; margin-top: clamp(8px, 2vh, 24px); font-family: var(--text); font-size: var(--t-statement); line-height: 1.16; letter-spacing: -0.02em; text-wrap: pretty; }
+.cmx-legion__h { font-family: var(--type-display-font); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); }
+.cmx-legion__sub { margin-top: calc(-1 * clamp(8px, 1.6vh, 18px)); font-size: var(--type-lede); line-height: var(--type-lede-lh); color: rgb(245 244 241 / 0.72); }
+.cmx-legion__support { max-width: 32em; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: rgb(245 244 241 / 0.86); }
+.cmx-legion__body { max-width: 25em; margin-top: clamp(8px, 2vh, 24px); font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); text-wrap: pretty; }
 .cmx-legion__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; align-self: stretch;
   margin-top: clamp(24px, 5vh, 56px); padding-top: 28px; border-top: var(--hair) solid rgb(245 244 241 / 0.2); }
-.cmx-legion__stat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: var(--t-lede); line-height: 1.35; color: rgb(245 244 241 / 0.86); }
+.cmx-legion__stat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: rgb(245 244 241 / 0.86); }
 
 /* ================================================================ 5 · socials: the channels with the site's dot icons, four across, the icon beside the name (tighter grid, review Dec 2) */
 .cmx-socials__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; }
 .cmx-socials__head .cmx-lede { max-width: 20em; }
-.cmx-ch { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(40px, 6vh, 64px); }
-.cmx-ch__a { display: grid; grid-template-columns: 28px minmax(0, 1fr); grid-template-areas: "ic name" ". line" ". cta"; align-content: start; gap: 6px 14px;
-  height: 100%; padding: 22px 20px 24px; transition: background-color 0.3s var(--ease-tick); }
-@media (hover: hover) { .cmx-ch__a:hover { background: var(--paper-1); } }
-/* the dot icon (../../v3/header/icons.ts): rests as dots, draws into lines; 28 px, set on the name's line */
-.cmx-ch__ic { grid-area: ic; align-self: center; display: block; width: 28px; height: 28px; line-height: 0; font-style: normal; color: var(--ink); }
+.cmx-ch { margin-top: clamp(40px, 6vh, 64px); border-bottom: 1px solid var(--ui-line); }   /* the system grid (CardRow), closed below as the page's grids are */
 .cmx .ic { display: block; width: 100%; height: 100%; overflow: visible; }
 .cmx .ic-ln * { fill: none; stroke: currentColor; stroke-width: var(--ic-sw, 1.25); stroke-linecap: round; stroke-linejoin: round; }
 .cmx .ic-dots circle, .cmx .ic-f { fill: currentColor; stroke: none; }
 .cmx .ic-g { fill: var(--emerald); stroke: none; transform-box: fill-box; transform-origin: center; }
-.cmx-ch__name { grid-area: name; align-self: center; font-family: var(--text); font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); line-height: 1.15; letter-spacing: -0.015em; }
-.cmx-ch__line { grid-area: line; max-width: 22em; font-size: var(--t-small); line-height: 1.45; color: var(--graphite); }
-.cmx-ch__cta { grid-area: cta; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font: 500 var(--t-small)/1.2 var(--sans); color: var(--ink); white-space: nowrap; }
-@media (hover: hover) {
-  .cmx-ch__a:hover .cmx-ch__cta .cmx-ext { translate: 3px -3px; }
-  .cmx-ch__a:hover .cmx-ch__cta { color: var(--green-text); }
-}
-.cmx-also { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 28px; font-size: var(--t-small); color: var(--muted); }
+.cmx-also { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 28px; font-size: var(--type-small); color: var(--muted); }
 
 /* ================================================================ 6 · ways to get involved: four short ways, text only */
 .cmx-ways__h { max-width: 12em; }
-.cmx-ways__list { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(48px, 7vh, 80px); }
-.cmx-way { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; height: 100%; padding: 28px 24px 32px; }
-.cmx-way__ic { display: block; width: 40px; height: 40px; margin-bottom: 20px; color: var(--ink); }
-.cmx-way__t { font-size: var(--t-h3); line-height: 1.12; letter-spacing: -0.015em; }
-.cmx-way__b { max-width: 22em; color: var(--graphite); text-wrap: pretty; }
-.cmx-way__cta { margin-top: auto; padding-top: 8px; }
+.cmx-ways__list { margin-top: clamp(48px, 7vh, 80px); border-bottom: 1px solid var(--ui-line); }   /* the system grid (CardRow) */
 
 /* ================================================================ 7 · the FAQ: a quiet accordion */
 .cmx-faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(40px, 6vw, 112px); align-items: start; }
 .cmx-faq__head { display: flex; flex-direction: column; gap: 24px; }
 .cmx-faq__head .cmx-h2 { max-width: 7em; }
-.cmx-faq__note { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 24em; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.cmx-faq__list { border-top: var(--hair) solid var(--line-strong); interpolate-size: allow-keywords; }
-.cmx-qa { border-bottom: var(--hair) solid var(--line-strong); }
-.cmx-qa__q { display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: baseline; gap: 16px; padding: clamp(20px, 2.8vh, 28px) 0; cursor: pointer; list-style: none; }
-.cmx-qa__q::-webkit-details-marker { display: none; }
-.cmx-qa__t { font-family: var(--text); font-size: clamp(1.1875rem, 1rem + 0.55vw, 1.5rem); line-height: 1.25; letter-spacing: -0.012em; transition: color 0.2s; }
-.cmx-qa__x { position: relative; align-self: center; width: 16px; height: 16px; }
-.cmx-qa__x::before, .cmx-qa__x::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; margin-top: -0.75px; background: currentColor;
-  transition: transform 0.4s var(--ease-settle); }
-.cmx-qa__x::after { transform: rotate(90deg); }
-.cmx-qa[open] .cmx-qa__x::after { transform: rotate(0deg); }
-.cmx-qa[open] .cmx-qa__x::before { transform: rotate(180deg); }
-.cmx-qa__q:focus-visible { outline-offset: 2px; }
-@media (hover: hover) { .cmx-qa__q:hover .cmx-qa__t { color: var(--green-text); } }
-.cmx-qa__a { padding: 0 36px clamp(24px, 3.4vh, 32px) 0; }
-.cmx-qa__a p { max-width: 36em; font-size: var(--t-lede); line-height: 1.5; color: var(--graphite); text-wrap: pretty; }
-/* the answer opens (where the browser can animate a details' content) */
-.cmx-qa::details-content { block-size: 0; overflow: clip; transition: block-size 0.45s var(--ease-settle), content-visibility 0.45s allow-discrete; }
-.cmx-qa[open]::details-content { block-size: auto; }
+.cmx-faq__note { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 24em; font-size: var(--type-caption); line-height: var(--type-caption-lh); color: var(--muted); }
 
 /* ================================================================ tablets */
-@media (max-width: 1099px) {
-  .cmx-ways__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cmx-ch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 
 /* ================================================================ phones and portrait tablets */
 @media (max-width: 859px) {
@@ -191,17 +150,12 @@
   .cmx-hero__art { justify-self: center; width: min(100%, 520px); }
   .cmx-stats__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cmx-stat { padding: 24px 16px; }
-  .cmx-way { padding: 24px 16px 28px; }
   .cmx-events, .cmx-faq { grid-template-columns: minmax(0, 1fr); }
   .cmx-sticky { position: static; }
   .cmx-ev__a { grid-template-columns: minmax(0, 1fr) 16px; gap: 6px 14px; }
-  .cmx-ev__d { grid-column: 1; font-size: var(--t-small); }
+  .cmx-ev__d { grid-column: 1; }
   .cmx-ev__main { grid-column: 1; }
   .cmx-ev__go { grid-column: 2; grid-row: 1 / span 2; }
-  .cmx-ways__list { grid-template-columns: minmax(0, 1fr); }
-  .cmx-ch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cmx-ch__a { padding: 18px 16px 20px; }
-  .cmx-qa__a { padding: 0 0 24px; }
   .cmx-legion__foot { flex-direction: column; align-items: flex-start; }
 }
 
@@ -221,18 +175,14 @@
 }
 
 /* the latest past events, listed under the upcoming ones when those are few: a small label, then the same rows, quieter */
-.cmx-ev__past-h { margin-top: clamp(40px, 6vh, 64px); padding-bottom: 14px; font: 400 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cmx-ev__past-h { margin-top: clamp(40px, 6vh, 64px); padding-bottom: 14px; font: 400 var(--type-label)/1 var(--mono); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: var(--muted); }
 .cmx-ev--past .cmx-ev__a, .cmx-ev--past .cmx-ev__d { color: var(--muted); }
 .cmx-ev--past .cmx-ev__a:hover, .cmx-ev--past .cmx-ev__a:focus-visible { color: inherit; }
 /* the events list when the calendar has none coming up */
-.cmx-ev__none { padding: clamp(24px, 4vh, 40px) 0; font-size: var(--t-lede); line-height: 1.4; color: var(--muted); }
+.cmx-ev__none { padding: clamp(24px, 4vh, 40px) 0; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: var(--muted); }
 .cmx-ev__none a { text-decoration: underline; text-underline-offset: 0.18em; }
 
 /* ================================================================ narrow phones: one channel per row (two leave the line and the handle too narrow) */
-@media (max-width: 599px) {
-  .cmx-ch { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* ================================================================ 4 · the Legion's badge (./LegionBadge.tsx, Figma 1226:110): on the band's right, beside the heading and the
    statement, about a fifth of the band; the text keeps its own measure, only stopping short of the badge. On phones it sits above the heading. */
 .cmx-legion__in { --lb-w: clamp(260px, 22vw, 440px); position: relative; }

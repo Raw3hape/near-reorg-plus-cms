@@ -6,14 +6,14 @@
 .qs .qs-hero__cta .ui-swap { rotate: 90deg; }
 
 /* ---------------------------------------------------------------- the proof row, the chapter, the light run, the press band, the FAQ */
-.qs .qs-proof .l-fig__v.qs-fig__v { white-space:normal; font-size:var(--t-h4); line-height:var(--t-h4-lh); letter-spacing:var(--t-h4-tr); text-wrap:balance; display:block}
+.qs .qs-proof .l-fig__v.qs-fig__v { white-space:normal; font-size:var(--type-lede); line-height:var(--type-lede-lh); letter-spacing:var(--type-lede-tr); text-wrap:balance; display:block}
 .qs .qs-proof .l-fig__c { margin-top:12px}
 .qs .qs-band .pb-band__intro .pb-h2 { max-width:15em}
-.qs .qs-band .pb-step__h { max-width:14em; font-size:clamp(1.75rem,.9rem + 1.7vw,2.75rem); line-height:1.06}
+.qs .qs-band .pb-step__h { max-width:14em; font-family:var(--type-h3-lg-font); font-size:var(--type-h3-lg); line-height:var(--type-h3-lg-lh)}
 .qs .qs-band .pb-idx__i:not(.is-on) b { color:#f5f4f1d1}
 .qs .qs-pair { grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
 .qs .qs-pair .pf-feat__text { gap:24px}
-.qs .qs-body { max-width:32em; font-size:var(--t-body)}
+.qs .qs-body { max-width:32em; font-size:var(--type-body)}
 .qs .qs-ph-cell { min-height:clamp(320px,46vh,460px); padding:0}
 .qs .qs-ph { position:absolute; inset:0}
 .qs .qs-scene-cell { padding:clamp(32px, 5vh, 56px) var(--l-pad); align-items:center; display:flex}
@@ -24,24 +24,24 @@
 .qs .qs-pts li:first-child:before { display:none}
 .qs .qs-ahead__row { grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
 .qs .qs-ahead__text { flex-direction:column; justify-content:space-between; gap:48px; min-height:clamp(360px,52vh,520px); padding-top:clamp(48px,7vh,72px); padding-bottom:clamp(44px,6vh,64px); display:flex}
-.qs .qs-ahead__h { text-wrap:balance; max-width:7em; font-size:clamp(3rem,1.2rem + 4.4vw,5.75rem)}
+.qs .qs-ahead__h { text-wrap:balance; max-width:7em; font-family:var(--type-display-font); font-size:var(--type-display)}
 .qs .qs-ahead__h .accent .pb-w { line-height:.92}
 .qs .qs-ahead__lede { max-width:24em; color:var(--ink)}
 .qs .qs-vs__row { grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
-.qs .qs-vs__th { font-family:var(--font-montreal-mono,ui-monospace, monospace); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding-top:18px; padding-bottom:16px; font-size:12px; line-height:1.2}
+.qs .qs-vs__th { font-family:var(--font-montreal-mono,ui-monospace, monospace); letter-spacing:var(--type-label-tr); text-transform:uppercase; color:var(--muted); padding-top:18px; padding-bottom:16px; font-size:var(--type-label); line-height:var(--type-label-lh)}
 .qs .qs-vs__th--near { color:var(--green-text)}
-.qs .qs-vs__alt,.qs .qs-vs__near { font-size:var(--t-body-l); line-height:var(--t-body-l-lh); letter-spacing:var(--t-body-l-tr); text-wrap:pretty; padding-top:26px; padding-bottom:28px}
+.qs .qs-vs__alt,.qs .qs-vs__near { font-size:var(--type-lede); line-height:var(--type-lede-lh); letter-spacing:var(--type-lede-tr); text-wrap:pretty; padding-top:26px; padding-bottom:28px}
 .qs .qs-vs__alt { color:var(--muted)}
 .qs .qs-vs__near { padding-left:calc(var(--l-pad) + 22px); color:var(--ink); position:relative}
 .qs .qs-vs__mk { left:var(--l-pad); background:var(--emerald); width:8px; height:8px; box-shadow:0 0 0 1px var(--ink); border-radius:50%; position:absolute; top:calc(22px + .5lh)}
 .qs .qs-rm__side { flex-direction:column; justify-content:flex-end; gap:18px; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex}
-.qs .qs-rm__sub { max-width:18em; font-family:var(--sans-display); font-weight:500; font-size:var(--t-h3); line-height:var(--t-h3-lh); letter-spacing:var(--t-h3-tr); text-wrap:balance}
+.qs .qs-rm__sub { max-width:18em; font-family:var(--type-h3-font); font-weight:var(--type-h3-w); font-size:var(--type-h3); line-height:var(--type-h3-lh); letter-spacing:var(--type-h3-tr); text-wrap:balance}
 .qs .qs-rm__line { grid-template-columns:minmax(0,1fr)}
 .qs .qs-rm__cv-cell { padding:0}
 .qs .qs-cv--roadmap { height:168px}
 .qs .qs-rm__cols { grid-template-columns:repeat(4,minmax(0,1fr))}
-.qs .qs-rm__col { font-size:var(--t-small); color:var(--graphite); padding-top:22px; padding-bottom:clamp(36px,5vh,48px); line-height:1.55}
-.qs .qs-rm__t { font-weight:500; font-size:var(--t-h4); line-height:var(--t-h4-lh); letter-spacing:var(--t-h4-tr); color:var(--ink); margin-bottom:10px; display:block}
+.qs .qs-rm__col { font-size:var(--type-small); color:var(--graphite); padding-top:22px; padding-bottom:clamp(36px,5vh,48px); line-height:var(--type-small-lh)}
+.qs .qs-rm__t { font-weight:var(--type-h4-w); font-size:var(--type-h4); line-height:var(--type-h4-lh); letter-spacing:var(--type-h4-tr); color:var(--ink); margin-bottom:10px; display:block}
 .qs .qs-rm__col.is-now .qs-rm__t { color:var(--ink)}
 .qs .qs-rm__b { text-wrap:pretty; max-width:22em; display:block}
 .qs .qs-rm__foot { grid-template-columns:minmax(0,1fr)}
@@ -50,31 +50,13 @@
 .qs .qs-press__row { grid-template-columns:repeat(3,minmax(0,1fr))}
 .qs .qs-press__i { flex-direction:column; align-items:flex-start; gap:22px; padding-top:clamp(40px,6vh,56px); padding-bottom:clamp(36px,5vh,48px); display:flex}
 .qs .qs-press__n { white-space:nowrap}
-.qs .qs-press__t { max-width:22em; font-size:var(--t-body); line-height:var(--t-body-lh); color:var(--graphite); text-wrap:pretty}
+.qs .qs-press__t { max-width:22em; font-size:var(--type-body); line-height:var(--type-body-lh); color:var(--graphite); text-wrap:pretty}
 .qs .qs-press__t b { color:var(--ink); font-weight:500}
-.qs .qs-press__a { font-size:var(--t-small); margin-top:auto}
+.qs .qs-press__a { font-size:var(--type-button); margin-top:auto}
 .qs .qs-faq__row { grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .qs .qs-faq__h { padding-top:clamp(48px,7vh,64px); padding-bottom:var(--l-pad); flex-direction:column; gap:36px; display:flex}
 .qs .qs-faq__ph { flex:1; min-height:240px; position:relative}
 .qs .qs-faq__list { padding:clamp(32px, 5vh, 48px) var(--l-pad) 32px}
-.qs .qs-q { border-bottom:var(--hair) solid var(--l-soft)}
-.qs .qs-q:first-child { border-top:var(--hair) solid var(--l-soft)}
-.qs .qs-q__s { cursor:pointer; grid-template-columns:40px minmax(0,1fr) 20px; align-items:center; gap:12px; padding:22px 0; list-style:none; display:grid}
-.qs .qs-q__s::-webkit-details-marker { display:none}
-.qs .qs-q__i { font:400 12px/1 var(--font-montreal-mono,ui-monospace, monospace); letter-spacing:.06em; color:var(--muted); font-variant-numeric:tabular-nums}
-.qs .qs-q__t { font-size:var(--t-h4); line-height:var(--t-h4-lh); letter-spacing:var(--t-h4-tr); color:var(--ink); text-wrap:pretty}
-.qs .qs-q__pm { width:20px; height:20px; box-shadow:inset 0 0 0 1px var(--line-strong); transition:background-color .3s var(--ease-tick), box-shadow .3s var(--ease-tick); border-radius:50%; position:relative}
-.qs .qs-q__pm i { background:var(--ink); height:1px; transition:transform .4s var(--ease-settle); margin-top:-.5px; position:absolute; top:50%; left:5px; right:5px}
-.qs .qs-q__pm i+i { transform:rotate(90deg)}
-.qs .qs-q[open] .qs-q__pm { background:var(--emerald); box-shadow:inset 0 0 0 1px var(--ink)}
-.qs .qs-q[open] .qs-q__pm i+i { transform:rotate(0)}
-.qs .qs-q__a { padding:0 32px 26px 52px}
-.qs .qs-q__a p { max-width:36em; font-size:var(--t-body); line-height:var(--t-body-lh); color:var(--graphite)}
-.qs .qs-q[open] .qs-q__a { animation:qs-open .5s var(--ease-settle) both}
-@keyframes qs-open{0%{opacity:0;translate:0 -6px}to{opacity:1;translate:none}}
-@media (hover:hover){
-  .qs .qs-q__s:hover .qs-q__pm { box-shadow:inset 0 0 0 1px var(--ink)}
-}
 @media (max-width:1099px){
   .qs .qs-rm__cols { grid-template-columns:repeat(2,minmax(0,1fr))}
   .qs .qs-rm__cols .qs-rm__col:nth-child(n+3) { border-top:var(--hair) solid var(--l-line)}
@@ -104,7 +86,7 @@
 .qs .qs-idx__go { color:inherit; text-decoration:none}
 .qs .qs-idx__go:hover b,.qs .qs-idx__go:focus-visible b { color:var(--emerald)}
 .qs .pb-idx__i.is-on b { color:var(--paper-0)}
-.qs .qs-step__pts { max-width:30em; font-size:var(--t-small); line-height:var(--t-small-lh); color:var(--muted); gap:8px; margin:18px 0 0; padding:0; list-style:none; display:grid}
+.qs .qs-step__pts { max-width:30em; font-size:var(--type-small); line-height:var(--type-small-lh); color:var(--muted); gap:8px; margin:18px 0 0; padding:0; list-style:none; display:grid}
 .qs .qs-step__pts li { padding-left:18px; position:relative}
 .qs .qs-step__pts li:before { content:""; background:var(--emerald); border-radius:50%; width:6px; height:6px; position:absolute; top:.62em; left:0}
 .qs .qs-step__pts b { color:var(--paper-0); font-weight:500}

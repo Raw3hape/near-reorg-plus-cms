@@ -2,7 +2,7 @@
 // chapter (its steps chosen by the page), Speed. Scale. Access., Chain Signatures, developers, the AI layer | NEAR One, Secure NEAR. Evolve NEAR. and
 // Go deeper, plus the small pieces they share (buttons, links, the Kepler word, the ruled spacer). No hooks here: the parts render on the server or the
 // client alike; the motion is the page's (./motion.ts finds them by their markup). Styles: ./protocol-b.css, under .pr-b.
-import { Button, TextLink } from "@/components/ui";
+import { Button, CardRow, FeatureCard, TextLink } from "@/components/ui";
 import { FitTiles } from "../../v3/proof-deeper/FitTiles";
 import { AI_LAYER, AI_SCALE, CHAIN_SIGNATURES, DEEPER, DEVELOPERS, NEAR_ONE, NIGHTSHADE, PRIVATE_SHARD, QUANTUM, RESHARDING, SECURE, SPEED, type Link } from "../content";
 
@@ -210,17 +210,12 @@ export function AiAndNearOne() {
   return (
     <section className="l-sec pb-two" aria-label="NEAR for AI, and the team that builds it">
       <Spacer />
-      <div className="l-row pb-two__row" data-row="">
+      {/* the shared FeatureCard (components/ui) on the system grid; h2: these two have no section head above them */}
+      <CardRow label="NEAR for AI, and the team that builds it">
         {[{ c: AI_LAYER, k: "ai", ic: "near-ai", a: AI_LAYER.cta }, { c: NEAR_ONE, k: "one", ic: "people", a: NEAR_ONE.link }].map(({ c, k, ic, a }) => (
-          <article key={k} className="l-cell pb-card" aria-labelledby={`pb-${k}-t`}>
-            <i className="pb-card__ic" data-icon={ic} aria-hidden="true" />
-            <h2 id={`pb-${k}-t`} className="pb-card__h" data-rv="">{c.h}</h2>
-            <p className="pb-sub" data-rv="">{c.sub}</p>
-            <p className="pb-body" data-rv="">{c.body}</p>
-            <p className="pb-card__a" data-rv=""><More l={a} /></p>
-          </article>
+          <FeatureCard key={k} size="lg" as="h2" icon={<i data-icon={ic} />} title={c.h} sub={c.sub} body={c.body} link={{ label: a.label, href: a.href, external: isExt(a.href) }} />
         ))}
-      </div>
+      </CardRow>
     </section>
   );
 }

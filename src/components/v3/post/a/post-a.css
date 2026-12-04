@@ -8,7 +8,7 @@
 .pa-crumb { display: flex; gap: 10px; margin-bottom: 28px; }
 .pa-crumb a { color: var(--ink); background: linear-gradient(currentColor, currentColor) 0 100% / 0 var(--hair) no-repeat; transition: background-size 0.4s var(--ease-settle); }
 .pa-crumb a:hover { background-size: 100% var(--hair); }
-.pa-h1 { max-width: 15em; font-family: var(--sans-display); font-weight: 500; font-size: clamp(2.5rem, 1.4rem + 3.6vw, 5rem); line-height: 1; letter-spacing: -0.032em; text-wrap: balance; }
+.pa-h1 { max-width: 15em; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); text-wrap: balance; }
 .pa-dek { display: flex; align-items: flex-end; padding-bottom: 44px; }
 
 .pa-facts { grid-template-columns: 4fr 4fr 4fr; }
@@ -16,14 +16,14 @@
 .pa-fact--by { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
 .pa-fact--by > span:last-child { display: flex; flex-direction: column; gap: 4px; }
 .pa-fact__l { font: 500 var(--t-label)/var(--t-label-lh) var(--sans); letter-spacing: var(--t-label-tr); text-transform: uppercase; color: var(--muted); }
-.pa-fact--by .pa-fact__l { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--t-small); }
-.pa-fact__v { font-size: var(--t-body); font-weight: 500; }
+.pa-fact--by .pa-fact__l { text-transform: none; letter-spacing: var(--type-small-tr); font-weight: 400; font-size: var(--type-small); }
+.pa-fact__v { font-size: var(--type-body); font-weight: 500; }
 .pa-fact--share { align-items: flex-end; }
 
 .pa-hero__cell { padding: 0; }
 .pa-hero__ph { aspect-ratio: 21 / 9; }
 .pa-hero__ph .bl-img { object-position: right center; }
-.pa-cap__t { padding-top: 14px; padding-bottom: 14px; font-size: var(--t-caption); line-height: var(--t-caption-lh); color: var(--muted); }
+.pa-cap__t { padding-top: 14px; padding-bottom: 14px; font-size: var(--type-caption); line-height: var(--type-caption-lh); color: var(--muted); }
 
 /* the reading row */
 .pa-read { grid-template-columns: var(--side) minmax(0, 1fr) var(--side); }
@@ -31,10 +31,10 @@
 .pa-toc { position: sticky; top: 112px; padding-right: 8px; }
 .pa-toc__h { margin-bottom: 18px; }
 .pa-toc ol { display: grid; gap: 2px; }
-.pa-toc a { position: relative; display: grid; grid-template-columns: 28px 1fr; padding: 8px 0; font-size: var(--t-small); line-height: 1.35; color: var(--muted); transition: color 0.2s var(--ease-tick); }
+.pa-toc a { position: relative; display: grid; grid-template-columns: 28px 1fr; padding: 8px 0; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--muted); transition: color 0.2s var(--ease-tick); }
 .pa-toc a:hover { color: var(--ink); }
 .pa-toc a[aria-current="true"] { color: var(--ink); font-weight: 500; }
-.pa-toc__n { font: 500 11px/1.9 var(--mono); color: var(--muted); }
+.pa-toc__n { font: 500 var(--type-mono)/var(--type-mono-lh) var(--mono); color: var(--muted); }
 .pa-toc a[aria-current="true"] .pa-toc__n { color: var(--green-text); }
 .pa-toc a::before { content: ""; position: absolute; left: -14px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--emerald); scale: 0; transition: scale 0.3s var(--ease-settle); }
 .pa-toc a[aria-current="true"]::before { scale: 1; }
@@ -47,12 +47,12 @@
 .pa-keys { margin-bottom: 44px; padding: 22px 24px; box-shadow: inset 0 0 0 var(--hair) var(--l-line); max-width: var(--col); }
 .pa-keys__h { margin-bottom: 12px; color: var(--green-text); }
 .pa-keys ul { display: grid; gap: 10px; counter-reset: k; }
-.pa-keys li { position: relative; padding-left: 30px; font-size: var(--t-body); line-height: 1.5; counter-increment: k; }
-.pa-keys li::before { content: counter(k); position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ink); font: 500 11px/1 var(--mono); }
+.pa-keys li { position: relative; padding-left: 30px; font-size: var(--type-body); line-height: var(--type-body-lh); counter-increment: k; }
+.pa-keys li::before { content: counter(k); position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ink); font: 500 var(--type-mono)/1 var(--mono); }
 
 /* headings: the number in the margin, mono green */
 .pst-a .pb-h2 { position: relative; }
-.pst-a .pb-h2__n { display: block; margin-bottom: 10px; font: 500 12px/1 var(--mono); letter-spacing: 0.06em; color: var(--green-text); }
+.pst-a .pb-h2__n { display: block; margin-bottom: 10px; font: 500 var(--type-mono)/1 var(--mono); letter-spacing: var(--type-mono-tr); color: var(--green-text); }
 .pst-a .pb-h2::before { content: ""; display: block; width: 40px; height: var(--hair); margin-bottom: 18px; background: var(--ink); }
 
 /* notes float into the right-hand margin cell */
@@ -75,12 +75,12 @@
 .pa-end__tags, .pa-end__share { display: flex; align-items: center; min-height: 88px; }
 .pa-end__share { justify-content: flex-end; }
 .pa-author__cell { display: flex; gap: 20px; align-items: flex-start; padding-top: 32px; padding-bottom: 36px; }
-.pst-a .pa-author__av { width: 56px; height: 56px; font-size: 16px; }
-.pa-author__n { font-size: var(--t-h4); font-weight: 500; }
-.pa-author__b { margin-top: 6px; max-width: 40em; color: var(--graphite); font-size: var(--t-body); line-height: 1.5; }
+.pst-a .pa-author__av { width: 56px; height: 56px; font-size: var(--type-body); }
+.pa-author__n { font-size: var(--type-h4); font-weight: var(--type-h4-w); }
+.pa-author__b { margin-top: 6px; max-width: 40em; color: var(--graphite); font-size: var(--type-body); line-height: var(--type-body-lh); }
 
 .pa-more-h__cell { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 72px; padding-bottom: 28px; }
-.pa-more-t { font-family: var(--sans-display); font-weight: 500; font-size: var(--t-section); line-height: var(--t-h2s-lh); letter-spacing: var(--t-h2s-tr); }
+.pa-more-t { font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
 .pa-more { grid-template-columns: repeat(3, 1fr); }
 .pa-more__cell { padding: 0; }
 

@@ -4,7 +4,7 @@
 .cs-nl .l-lede { margin-inline: auto; }
 .cs-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0; }
 .cs-form { margin-top: clamp(32px, 5vh, 56px); text-align: left; }
-.cs-form__h { margin: 0 0 4px; font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--ink); }
+.cs-form__h { margin: 0 0 4px; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--ink); }
 .cs-form__sub { color: var(--graphite); }
 /* off the ruled grid (no `ruled`), the grid's rule along the photo's top edge has nothing to join: hidden */
 .cs-page:not(.cs-page--ruled) .l-bleed-wrap::before { display: none; }

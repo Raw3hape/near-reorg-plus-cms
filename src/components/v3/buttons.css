@@ -22,7 +22,7 @@
 :root[data-version="v3"] .hero .cta {
   width: auto; height: 48px; padding: 0 22px; gap: 10px; border-radius: 999px; overflow: visible;
   background: var(--b-ink); color: var(--b-paper);
-  font-family: var(--b-sans); font-size: 15px; font-weight: 500; line-height: 1.2; letter-spacing: -0.003em;
+  font-family: var(--b-sans); font-size: var(--type-button); font-weight: var(--type-button-w); line-height: var(--type-button-lh); letter-spacing: var(--type-button-tr);
   transition: transform var(--b-tick) var(--b-ease-tick), background-color var(--b-tick) var(--b-ease-tick), color var(--b-tick) var(--b-ease-tick);
 }
 :root[data-version="v3"] .hero .cta::before, :root[data-version="v3"] .hero .cta::after { content: none; }
@@ -33,20 +33,20 @@
 :root[data-version="v3"] .hero .cta:hover, :root[data-version="v3"] .hero .cta:focus-visible { color: var(--b-paper); transform: translateY(-1px); }
 :root[data-version="v3"] .hero .cta:hover .arr, :root[data-version="v3"] .hero .cta:focus-visible .arr { --arr: var(--b-emerald); transform: translateX(3px); transition-duration: var(--b-tick); transition-timing-function: var(--b-ease-tick); }
 :root[data-version="v3"] .hero .cta:focus-visible { outline: 2px solid var(--b-ink); outline-offset: 3px; }
-@media (max-width: 760px) { :root[data-version="v3"] .hero .cta { width: auto; height: 48px; font-size: 15px; } }
+@media (max-width: 760px) { :root[data-version="v3"] .hero .cta { width: auto; height: 48px; } }
 
 /* ---------------------------------------------------------------- 2 · the Stack's links → b10's .sk-more__a: no underline; an emerald hairline sweeps in on hover */
 :root[data-version="v3"] .stk .stk-more, :root[data-version="v3"] .stk .stk-url {
   text-decoration: none; background: linear-gradient(var(--b-emerald), var(--b-emerald)) 0 100% / 0 1px no-repeat;
   transition: background-size 320ms var(--b-ease-settle);
 }
-:root[data-version="v3"] .stk .stk-more { display: inline-flex; align-items: center; gap: 6px; font-family: var(--b-sans); font-size: var(--b-ui); font-weight: 500; letter-spacing: -0.003em; color: var(--color-on-dark); }
+:root[data-version="v3"] .stk .stk-more { display: inline-flex; align-items: center; gap: 6px; font-family: var(--b-sans); font-size: var(--type-small); font-weight: 500; letter-spacing: var(--type-small-tr); color: var(--color-on-dark); }
 :root[data-version="v3"] .stk .stk-more:hover, :root[data-version="v3"] .stk .stk-more:focus-visible,
 :root[data-version="v3"] .stk .stk-url:hover, :root[data-version="v3"] .stk .stk-url:focus-visible { text-decoration: none; background-size: 100% 1px; }
 
 /* ---------------------------------------------------------------- 3 · Go deeper's filters → b10's .l-tab: Montreal 500, muted; the chosen one inks up and the emerald dot marks it */
 :root[data-version="v3"] .gd .gd-filter {
-  font-family: var(--b-sans); font-size: var(--b-ui); font-weight: 500; letter-spacing: -0.003em; text-transform: none; color: var(--b-muted);
+  font-family: var(--b-sans); font-size: var(--type-small); font-weight: 500; letter-spacing: var(--type-small-tr); text-transform: none; color: var(--b-muted);
   transition: color 0.2s var(--b-ease-tick);
 }
 :root[data-version="v3"] .gd .gd-filter::before { width: 6px; height: 6px; border-radius: 50%; background: var(--b-emerald); transition: transform 0.6s var(--b-ease-settle); }
@@ -54,7 +54,7 @@
 
 /* "View everything" → b10's .l-link: Montreal 500, a drawn arrow; hover: a hairline sweeps under it, the arrow steps 4 px */
 :root[data-version="v3"] .gd .gd-all {
-  gap: 10px; min-height: 0; padding: 6px 0; font-family: var(--b-sans); font-size: var(--b-ui); font-weight: 500; line-height: 1.2; letter-spacing: -0.003em; text-transform: none;
+  gap: 10px; min-height: 0; padding: 6px 0; font-family: var(--b-sans); font-size: var(--type-small); font-weight: 500; line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr); text-transform: none;
   color: var(--b-ink); text-decoration: none;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 var(--b-hair) no-repeat; transition: background-size 0.4s var(--b-ease-settle);
 }
@@ -72,7 +72,7 @@
 :root[data-version="v3"] .og .og-btn {
   height: 48px; min-height: 48px; gap: 0; padding: 0 24px; border: 0; border-radius: 999px; overflow: visible;
   color: var(--b-ink); background: transparent; box-shadow: inset 0 0 0 1px var(--b-ink);
-  font-family: var(--b-sans); font-size: var(--b-ui); font-weight: 500; line-height: 1.2; letter-spacing: -0.003em; text-transform: none;
+  font-family: var(--b-sans); font-size: var(--type-button); font-weight: var(--type-button-w); line-height: var(--type-button-lh); letter-spacing: var(--type-button-tr); text-transform: none;
   transition: background-color 0.2s var(--b-ease-tick), color 0.2s var(--b-ease-tick), padding 0.3s var(--b-ease-settle);
 }
 :root[data-version="v3"] .og .og-btn::before {
@@ -85,11 +85,11 @@
   :root[data-version="v3"] .og .og-btn:hover { padding-left: 38px; color: var(--b-paper); background: var(--b-ink); }
   :root[data-version="v3"] .og .og-btn:hover::before { transform: scale(1); }
 }
-@media (max-width: 760px) { :root[data-version="v3"] .og .og-btn { height: 48px; min-height: 48px; font-size: var(--b-ui); } }
+@media (max-width: 760px) { :root[data-version="v3"] .og .og-btn { height: 48px; min-height: 48px; } }
 
 /* ---------------------------------------------------------------- 5 · Get into NEAR's actions → b10's .l-path__go: Montreal 500 in sentence case;
    on the row's hover a hairline sweeps under the label and the ↗ steps out */
-:root[data-version="v3"] [data-btn="path"] { gap: 8px; min-height: 0; font-family: var(--b-sans); font-size: var(--b-ui); font-weight: 500; line-height: 1.2; letter-spacing: -0.003em; text-transform: none; }
+:root[data-version="v3"] [data-btn="path"] { gap: 8px; min-height: 0; font-family: var(--b-sans); font-size: var(--type-button); font-weight: var(--type-button-w); line-height: var(--type-button-lh); letter-spacing: var(--type-button-tr); text-transform: none; }
 :root[data-version="v3"] [data-btn-l] { padding: 4px 0; margin: 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 var(--b-hair) no-repeat; transition: background-size 0.4s var(--b-ease-settle); }
 :root[data-version="v3"] [data-btn-x] { width: 10px; height: 10px; transition: translate 0.24s var(--b-ease-tick), transform 0.24s var(--b-ease-tick); }
 @media (hover: hover) {
@@ -108,7 +108,7 @@
 :root[data-version="v3"] [data-btn="field"] input { padding: 0; font-family: var(--b-sans); }
 :root[data-version="v3"] [data-btn="submit"] {
   gap: 10px; padding: 0 0 0 4px; border: 0; background: none; color: var(--b-ink); overflow: visible;
-  font-family: var(--b-sans); font-size: var(--b-ui); font-weight: 500; line-height: 1.2; letter-spacing: -0.003em;
+  font-family: var(--b-sans); font-size: var(--type-button); font-weight: var(--type-button-w); line-height: var(--type-button-lh); letter-spacing: var(--type-button-tr);
 }
 :root[data-version="v3"] [data-btn="submit"]::before {
   position: static; inset: auto; z-index: 0; flex: none; width: 6px; height: 6px; margin-right: -16px; border-radius: 50%; background: var(--b-emerald);

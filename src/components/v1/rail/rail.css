@@ -16,17 +16,17 @@
 
 /* ───────── the stacked page (the section's real text; the only thing screen readers get) ───────── */
 .rail__static { position: relative; z-index: 1; padding: calc(var(--nav-h) + 7svh) var(--m) calc(8 * var(--u)); }
-.rail__h { margin: 0; font-weight: 400; font-size: clamp(30px, calc(4.6 * var(--u)), 90px); line-height: 1.05; letter-spacing: -.005em; }
+.rail__h { margin: 0; font-weight: var(--type-h2-w); font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
 .rail__s { display: block; }
-.rail__problem { margin: calc(5 * var(--u)) 0 0; max-width: 20em; font-size: var(--hp); line-height: 1.1; letter-spacing: -.035em; }
-.rail__answer { margin: calc(5 * var(--u)) 0 0; font-size: clamp(26px, calc(3.86 * var(--u)), 76px); line-height: 1.1; letter-spacing: -.01em; }
+.rail__problem { margin: calc(5 * var(--u)) 0 0; max-width: 20em; font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); }
+.rail__answer { margin: calc(5 * var(--u)) 0 0; font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
 .rail__mark { position: relative; display: inline-block; isolation: isolate; }
 .rail__mark::before { content: ""; position: absolute; z-index: -1; left: -.12em; right: -.1em; top: .08em; bottom: -.04em; background: var(--green); }
 .rail__list { list-style: none; margin: calc(6 * var(--u)) 0 0; padding: 0; display: grid; gap: calc(5 * var(--u)); }
 .rail__list li { display: grid; gap: 12px; align-items: center; }
 .rail__list .rail__art { position: relative; width: min(100%, 380px); aspect-ratio: 4 / 3; }
-.rail__list h3 { margin: 0; font-weight: 400; font-size: var(--h2); line-height: 1.1; letter-spacing: -.04em; }
-.rail__list p { margin: 0; max-width: 30em; text-wrap-style: pretty; font-size: var(--pp); line-height: 1.37; letter-spacing: -.012em; }
+.rail__list h3 { margin: 0; font-weight: var(--type-h2-w); font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
+.rail__list p { margin: 0; max-width: 30em; text-wrap-style: pretty; font-size: var(--type-body); line-height: var(--type-body-lh); letter-spacing: var(--type-body-tr); }
 @media (min-width: 900px) {
   .rail__list li { grid-template-columns: minmax(0, 1fr) minmax(0, 380px); column-gap: calc(5 * var(--u)); row-gap: 10px; }
   .rail__list .rail__art { grid-column: 2; grid-row: 1 / span 2; }
@@ -70,25 +70,25 @@ html[data-ly-dark] .layer { background: #262626; }
 /* fixed on the stage, top left: the three phrases (384:8605), then the title (384:9555).
    Lawrence's layout (StoryRail .connect): the three lines set tight, 1.05 apart (the line boxes keep 1.24 for the NEAR node and the masks; the bottom margin, collapsing with the next top, pulls
    them in), from his inset (the page margin inside a 1440 px column); our Montreal 400. */
-.rs__conn { position: absolute; left: var(--ml); top: 13.7%; font-size: var(--cs); line-height: 1.24; letter-spacing: -.005em; }
+.rs__conn { position: absolute; left: var(--ml); top: 13.7%; font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
 .rs { --dock-y: .118; }
 .rs__conn .cl { margin: -.09em 0 -.52em -.1em; display: block; width: max-content; white-space: nowrap; }
 /* line 3 sits in a slot that docks (translate + scale, JS); NEAR is ONE node above the spacers (.ns in line 3, .ns2 in the title), moved and resized by JS (origin: its text's top left) */
 .rs__slot { position: relative; width: max-content; transform-origin: 0 0; }
 .rs__conn .cl2 > span, .rs__ans > span { display: inline-block; white-space: pre; vertical-align: top; }
 .rs .ns { display: inline-block; height: 1.24em; vertical-align: top; }
-.rs__near { position: absolute; left: 0; top: 0; font-size: var(--cs); line-height: 1.24; letter-spacing: -.005em; white-space: nowrap; transform-origin: .1em .09em; z-index: 1; }
-.rs__ans { position: absolute; left: var(--ml); top: calc(12.6% - .07 * var(--ct)); margin: -.09em 0 -.24em -.1em; font-size: var(--ct); line-height: 1.24; letter-spacing: -.005em; white-space: nowrap; }
+.rs__near { position: absolute; left: 0; top: 0; font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); white-space: nowrap; transform-origin: .1em .09em; z-index: 1; }
+.rs__ans { position: absolute; left: var(--ml); top: calc(12.6% - .07 * var(--ct)); margin: -.09em 0 -.24em -.1em; font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); white-space: nowrap; }
 /* the problem (384:9085): big, top left, its foot 56 px above the line; it climbs in word by word (a window per word) and dissolves */
 .rs__problem { position: absolute; left: var(--ml);   /* on the thesis' inset (Lawrence's column) */
-   bottom: calc(100% - var(--rail-y) + 56px); width: min(46rem, 50vw); font-size: var(--hp); line-height: 1.1; letter-spacing: -.035em; }
+   bottom: calc(100% - var(--rail-y) + 56px); width: min(46rem, 50vw); font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); }
 .rs__problem p { margin: 0; }
 .rs__problem .sk { height: 1.1em; padding-bottom: .22em; margin-bottom: -.22em; }
 .rs__mk { position: relative; display: inline-block; isolation: isolate; --mark: 0; }
 .rs__mk::before { content: ""; position: absolute; z-index: -1; left: -.12em; right: -.1em; top: .08em; bottom: -.04em; background: var(--green); transform-origin: 0 50%; transform: scaleX(var(--mark)); }
 
 /* the line's furniture: the end labels hang from it near its two ends (in the world). Lawrence's (StoryRail .end): h3 size, 24 px under the line, at 5 / 95 vw; Montreal 400 */
-.rs__end { position: absolute; left: var(--x); top: calc(var(--rail-y) + 24px); font-size: clamp(24px, calc(1.314rem + .762vw), 32px); line-height: 1.1; letter-spacing: -.005em; white-space: nowrap; }
+.rs__end { position: absolute; left: var(--x); top: calc(var(--rail-y) + 24px); font-family: var(--type-h3-font); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); white-space: nowrap; }
 .rs__end b { font-weight: 400; } .rs__end em { font-style: normal; color: var(--ink-2); margin-left: .375em; }
 .rs__end--r { transform: translateX(-100%); }
 /* Lawrence's rail furniture (StoryRail "horizon"): NEAR's green tile with the official black N (icon.svg, unaltered, at 92 % of the tile), its corner a quarter of its side.
@@ -109,8 +109,8 @@ html[data-ly-dark] .layer { background: #262626; }
 /* the problem's illustration (rail/vig2 problem, Figma 459:527), fixed on the stage to the right of the paragraph (384:9085), standing above the line like the stations' art */
 .rs__gate { position: absolute; left: 71%; bottom: calc(100% - var(--rail-y) + 26px); width: min(calc(var(--art-h) * 1.3), 46vw); aspect-ratio: 1; transform: translateX(-50%); pointer-events: none; }
 @media (max-width: 760px) { .rs__gate { display: none; } }
-.rs__title { position: absolute; left: 0; top: calc(var(--rail-y) + var(--tt)); transform: translateX(-50%); margin: 0; white-space: nowrap; text-align: center; font-size: var(--h2); line-height: 1.1; letter-spacing: -.04em; }
-.rs__line { position: absolute; left: 0; top: calc(var(--rail-y) + var(--tt) + 1.57 * var(--h2)); width: var(--line-w); transform: translateX(-50%); margin: 0; text-align: center; font-size: var(--pp); line-height: 1.3; letter-spacing: -.012em; text-wrap-style: pretty; }
+.rs__title { position: absolute; left: 0; top: calc(var(--rail-y) + var(--tt)); transform: translateX(-50%); margin: 0; white-space: nowrap; text-align: center; font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
+.rs__line { position: absolute; left: 0; top: calc(var(--rail-y) + var(--tt) + 1.57 * var(--h2)); width: var(--line-w); transform: translateX(-50%); margin: 0; text-align: center; font-size: var(--type-body); line-height: var(--type-body-lh); letter-spacing: var(--type-body-tr); text-wrap-style: pretty; }
 /* the staircase: every word is a window and the word inside rises through it, bottom to top */
 .sk { display: inline-block; overflow: hidden; vertical-align: top; height: 1.3em; padding: 0 .06em; margin: 0 -.06em; }
 .si { display: inline-block; will-change: transform, opacity; }
@@ -130,11 +130,11 @@ html[data-ly-dark] .layer { background: #262626; }
   .rail__problem { max-width: none; }
   .rs__problem { width: calc(100vw - 2 * var(--m)); bottom: calc(100% - var(--rail-y) + 40px); }
   .rail__static { padding-top: calc(var(--nav-h) + 40px); }
-  .rail__h { font-size: clamp(28px, 7.4vw, 48px); } .rail__answer { margin-top: 44px; font-size: clamp(24px, 6.4vw, 40px); }
+  .rail__h { font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); } .rail__answer { margin-top: 44px; font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); }
   .rail__list { margin-top: 64px; gap: 56px; }
   .rs { --tile: 28px; --hub: 40px; --rail-y: 62%; --art-w: min(300px, 76vw); --art-h: min(calc(var(--art-w) * .9), var(--art-cap, 2000px)); --cs: clamp(25px, 7.1vw, 40px); --ct: min(calc(var(--cs) * .84), calc((100vw - 2 * var(--m)) / 13.6)); --line-w: calc(100vw - 2 * var(--m)); --tt: 20px; }
   .rs__conn { top: 14%; }
-  .rs__end { top: calc(var(--rail-y) + 14px); font-size: clamp(14px, 4vw, 17px); }
+  .rs__end { top: calc(var(--rail-y) + 14px); font-size: var(--type-body); }
   .rs__art { bottom: calc(100% - var(--rail-y) + 22px); }
   .rs__fin { bottom: calc(100% - var(--rail-y) + 4px); }
 }
