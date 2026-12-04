@@ -11,30 +11,55 @@ const REVIEW_ENDPOINT = "/api/review";
 const REVIEW_PROJECT = "near-org";
 const REVIEW_UI_COOKIE = "near_review_ui";
 
-// The widget draws its button inside a closed shadow root and has no option for a text label, so the label is ours: a pill set
-// just left of the button, in the same colour, that opens the panel. Hidden while the panel is open or a comment is being placed.
+// The widget draws its button inside a closed shadow root and has no option for a text label (nor a way to open its menu or start a
+// comment from outside), so the label is ours and only says what the button is: a pill set just left of it, in the same colour, that
+// clicks pass through. It hides while the button's menu is open (it would sit on "Show sidebar"), while the panel is open and while
+// a comment is being placed.
 const REVIEW_LABEL = "Site feedback";
 const REVIEW_ACCENT = "#0b5fff";   // the widget's accent (accentColor) and the label's background, kept as one
 const FAB = { size: 54, edge: 24 };   // the widget's button: 54px, 24px from the bottom-right corner (sp-fab--bottom-right)
 const LABEL_H = 36;
 
-function makeLabel(open: () => void) {
-  const el = document.createElement("button");
-  el.type = "button";
+type Hide = "menu" | "panel" | "annotating";
+
+function makeLabel() {
+  const el = document.createElement("span");
   el.textContent = REVIEW_LABEL;
   el.setAttribute("data-review-label", "");
+  el.setAttribute("aria-hidden", "true");   // the button has its own accessible name; this is its caption for the eye
   el.style.cssText = [
-    "position:fixed", "z-index:2147483646",
+    "position:fixed", "z-index:2147483646", "display:flex", "align-items:center",
     `bottom:${FAB.edge + (FAB.size - LABEL_H) / 2}px`, `right:${FAB.edge + FAB.size + 10}px`,
-    `height:${LABEL_H}px`, "padding:0 16px", "border:0", "border-radius:999px",
+    `height:${LABEL_H}px`, "padding:0 16px", "border-radius:999px",
     `background:${REVIEW_ACCENT}`, "color:#fff", "font:500 14px/1 var(--sans, system-ui, sans-serif)", "white-space:nowrap",
     `box-shadow:0 8px 24px color-mix(in srgb, ${REVIEW_ACCENT} 36%, transparent), 0 2px 6px rgba(0,0,0,.12)`,
-    "cursor:pointer", "opacity:0", "transition:opacity .3s ease",
+    "pointer-events:none", "user-select:none", "opacity:0", "transition:opacity .2s ease",
   ].join(";");
-  el.addEventListener("click", open);
   document.body.append(el);
-  requestAnimationFrame(() => { el.style.opacity = "1"; });
-  return { show: (on: boolean) => { el.style.display = on ? "" : "none"; }, remove: () => el.remove() };
+
+  const hidden = new Set<Hide>();
+  const paint = () => { el.style.opacity = hidden.size ? "0" : "1"; };
+  const set = (why: Hide, on: boolean) => { if (on) hidden.add(why); else hidden.delete(why); paint(); };
+
+  // The menu: a click on the button toggles it, any other click (an item, the page) or Escape closes it. Clicks inside a closed
+  // shadow root reach the document with the host as their target, so the button is found by where the click landed.
+  const onFab = (e: MouseEvent) => {
+    const x = window.innerWidth - e.clientX, y = window.innerHeight - e.clientY;
+    return x >= FAB.edge && x <= FAB.edge + FAB.size && y >= FAB.edge && y <= FAB.edge + FAB.size;
+  };
+  const onClick = (e: MouseEvent) => {
+    const host = e.target instanceof Element && e.target.tagName === "SITEPING-WIDGET";
+    set("menu", host && onFab(e) ? !hidden.has("menu") : false);
+  };
+  const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") set("menu", false); };
+  document.addEventListener("click", onClick, true);
+  document.addEventListener("keydown", onKey, true);
+  requestAnimationFrame(paint);
+
+  return {
+    set,
+    remove: () => { document.removeEventListener("click", onClick, true); document.removeEventListener("keydown", onKey, true); el.remove(); },
+  };
 }
 
 const inReviewMode = () => document.cookie.split("; ").includes(`${REVIEW_UI_COOKIE}=1`);
@@ -56,7 +81,7 @@ export function ReviewWidget() {
     }).then((widget) => {
       if (!widget || cancelled) return;
       const { initSiteping, isSitepingError } = widget;
-      const label = makeLabel(() => instance.open());   // opens on click, after init has run
+      const label = makeLabel();
       const instance = initSiteping({
         endpoint: REVIEW_ENDPOINT,
         projectName: REVIEW_PROJECT,
@@ -65,10 +90,10 @@ export function ReviewWidget() {
         accentColor: REVIEW_ACCENT,
         enableScreenshot: true,
         deepLink: true, // ?siteping=<id> from the CMS inbox opens that comment
-        onOpen: () => label.show(false),
-        onClose: () => label.show(true),
-        onAnnotationStart: () => label.show(false),
-        onAnnotationEnd: () => label.show(true),
+        onOpen: () => label.set("panel", true),
+        onClose: () => { label.set("panel", false); label.set("menu", false); },
+        onAnnotationStart: () => { label.set("annotating", true); label.set("menu", false); },
+        onAnnotationEnd: () => label.set("annotating", false),
         onError: (error) => {
           // the link was revoked or expired (or the CMS session ended): leave review mode in this browser
           if (isSitepingError(error) && error.code === "AUTH" && error.status === 401) {
