@@ -53,7 +53,7 @@ describe('tool list', () => {
   it('exposes the expected tools and nothing that deletes, restores or bulk-edits', async () => {
     const { client } = await connect()
     const names = (await client.listTools()).tools.map((t) => t.name)
-    expect([...names].sort()).toEqual(['whoami', 'list_posts', 'get_post', 'create_draft', 'update_post', 'update_live_post', 'publish_post', 'schedule_post', 'unpublish_post', 'upload_media', 'update_media', 'list_media', 'list_tags', 'list_categories', 'create_tag', 'create_category', 'list_upload_files', 'open_upload_folder', 'import_docx', 'import_google_doc'].sort())
+    expect([...names].sort()).toEqual(['whoami', 'list_posts', 'get_post', 'create_draft', 'update_post', 'update_live_post', 'publish_post', 'schedule_post', 'unpublish_post', 'upload_media', 'update_media', 'list_media', 'list_tags', 'list_categories', 'create_tag', 'create_category', 'list_upload_files', 'open_upload_folder', 'import_docx', 'import_google_doc', 'list_comments', 'get_comment', 'resolve_comment', 'reply_comment'].sort())
     expect(names.filter((n) => /delete|remove|restore|bulk|replace|revoke|banner|preview|duplicate/.test(n))).toEqual([])
     const tools = (await client.listTools()).tools
     // Everything that changes the public site asks the person first (Claude's approval prompt).
@@ -74,7 +74,7 @@ describe('tool list', () => {
     expect(instructions).not.toMatch(/banner|teamNotes|near\.org/i)
 
     const prompts = (await client.listPrompts()).prompts
-    expect(prompts.map((p) => p.name)).toEqual(['onboarding', 'draft_from_word', 'ready_to_publish'])
+    expect(prompts.map((p) => p.name)).toEqual(['onboarding', 'draft_from_word', 'ready_to_publish', 'review_comments'])
     const word = await client.getPrompt({ name: 'draft_from_word', arguments: { file: 'launch.docx' } })
     expect((word.messages[0].content as { text: string }).text).toContain('"launch.docx"')
     const onboarding = await client.getPrompt({ name: 'onboarding' })

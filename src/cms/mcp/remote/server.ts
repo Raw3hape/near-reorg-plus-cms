@@ -6,6 +6,7 @@ import type { CurrentSession } from '@/cms/lib/session'
 import type { Api } from '../client'
 import { GUIDE_URI, REMOTE_INSTRUCTIONS, REMOTE_PROMPTS } from '../guide'
 import { assetTools } from '../tools/assets'
+import { commentTools } from '../tools/comments'
 import { importTools } from '../tools/import'
 import { postTools } from '../tools/posts'
 import { readTools } from '../tools/read'
@@ -20,7 +21,7 @@ const LOCAL_ONLY = new Set(['upload_media', 'list_upload_files', 'open_upload_fo
  */
 export function createRemoteServer(actor: CurrentSession, api: Api) {
   const server = new McpServer({ name: 'near-cms', title: 'NEAR CMS', version: '2.0.0' }, { instructions: REMOTE_INSTRUCTIONS })
-  const tools = [...readTools, ...postTools, ...importTools, ...assetTools]
+  const tools = [...readTools, ...postTools, ...importTools, ...assetTools, ...commentTools]
     .filter((tool) => !LOCAL_ONLY.has(tool.name) && tool.requires.every((permission) => canActor(actor.user, permission)))
   register(server, { ok: true, origin: api.origin, host: new URL(api.origin).host, uploadDir: null }, () => ({ api, uploadDir: null }), tools)
   for (const prompt of REMOTE_PROMPTS) {

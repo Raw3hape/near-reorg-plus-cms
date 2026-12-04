@@ -9,7 +9,7 @@ import { adminFetch } from '@/cms/lib/client'
 import type { ConnectedApp } from '@/cms/lib/people/oauth-grants'
 import { formatAdminDate } from '@/cms/lib/utils'
 
-const SCOPE_LABEL: Record<string, string> = { 'cms:read': 'Read', 'cms:write': 'Write drafts', 'media:write': 'Add images', 'cms:publish': 'Publish' }
+const SCOPE_LABEL: Record<string, string> = { 'cms:read': 'Read', 'cms:write': 'Write drafts', 'media:write': 'Add images', 'cms:publish': 'Publish', 'review:read': 'Read comments', 'review:write': 'Answer comments' }
 const statusVariant = { active: 'secondary', expired: 'outline', revoked: 'destructive' } as const
 
 /** The Claude connections made with the connector, and a way to end each one. */

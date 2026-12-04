@@ -21,6 +21,10 @@ export const PERMISSIONS = [
   // Comments (review links and the comments left through them): ADMIN and PUBLISHER, never an API token or Claude
   // (not in TOKEN_CAP nor any OAuth scope). Deleting every comment at once stays ADMIN only (src/cms/lib/review/access.ts).
   'review:manage',
+  // The comments themselves through the API and Claude (src/cms/lib/review/inbox.ts): read them with what they carry (reviewers'
+  // names and addresses, screenshots), set their status, reply as the team. Never links, never deletes (those stay review:manage).
+  'review:read',
+  'review:write',
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
@@ -40,6 +44,8 @@ const PUBLISHER: Permission[] = [
   'taxonomy:manage',
   'apitoken:manage',
   'review:manage',
+  'review:read',
+  'review:write',
 ]
 
 const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
@@ -51,8 +57,8 @@ export const can = (role: Role | null | undefined, permission: Permission) =>
   !!role && ROLE_PERMISSIONS[role].has(permission)
 
 // The most an API token can ever do, whatever its owner's role: write blog content, upload and
-// describe media, add categories and tags. No deletes, no lock takeover and nothing outside the
-// blog. src/cms/lib/posts/token-rules.ts narrows this further (a published post keeps its URL).
+// describe media, add categories and tags, read and answer the site's comments. No deletes, no
+// lock takeover and nothing else outside the blog. src/cms/lib/posts/token-rules.ts narrows this further (a published post keeps its URL).
 export const TOKEN_CAP: ReadonlySet<Permission> = new Set<Permission>([
   'admin:access',
   'content:read',
@@ -61,6 +67,8 @@ export const TOKEN_CAP: ReadonlySet<Permission> = new Set<Permission>([
   'media:upload',
   'media:edit',
   'taxonomy:manage',
+  'review:read',
+  'review:write',
 ])
 
 export type Via = 'session' | 'token'
@@ -74,6 +82,8 @@ export const SCOPE_PERMISSIONS: Record<string, readonly Permission[]> = {
   'cms:write': ['post:write', 'taxonomy:manage'],
   'media:write': ['media:upload', 'media:edit'],
   'cms:publish': ['post:publish'],
+  'review:read': ['review:read'],
+  'review:write': ['review:write'],
 }
 export const SCOPES = Object.keys(SCOPE_PERMISSIONS)
 export const scopesAllow = (scopes: readonly string[], permission: Permission) =>

@@ -59,7 +59,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('remote MCP over HTTP (database)
     const init = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }
     const res = await call({}, init)
     expect(res.status).toBe(401)
-    expect(res.headers.get('www-authenticate')).toBe(`Bearer resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource/api/mcp", scope="cms:read cms:write media:write cms:publish"`)
+    expect(res.headers.get('www-authenticate')).toBe(`Bearer resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource/api/mcp", scope="cms:read cms:write media:write cms:publish review:read review:write"`)
     const bad = await call({ authorization: `Bearer ncma_${'x'.repeat(43)}` }, init)
     expect(bad.status).toBe(401)
     expect(bad.headers.get('www-authenticate')).toContain('error="invalid_token"')
@@ -103,6 +103,62 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('remote MCP over HTTP (database)
     // Live posts change only through update_live_post (Claude asks the person first).
     expect((await run('update_post', { id: post.id, title: 'Other' })).text).toMatch(/update_live_post/)
     expect((await run('update_live_post', { id: post.id, html: '<p>Hello again</p>', changeSummary: 'Second paragraph' })).isError).toBe(false)
+  })
+
+  it('reads, resolves and answers the site comments only with their scopes', async () => {
+    const { REVIEW_PROJECT } = await import('@/cms/lib/review/config')
+    const feedback = await db.sitepingFeedback.create({
+      data: {
+        projectName: REVIEW_PROJECT, type: 'bug', message: `${prefix} The hero overlaps the menu`, url: '/protocol', viewport: '1440x900',
+        userAgent: 'Mozilla/5.0 Test', authorName: 'Reviewer', authorEmail: 'reviewer@example.com', clientId: `${prefix}-f`,
+        screenshotUrl: 'https://elsewhere.test/cms/review/a.webp', diagnostics: { console: [{ level: 'error', message: 'boom' }] },
+        annotations: { create: {
+          cssSelector: 'main h1', xpath: '/html/body/main/h1', textSnippet: 'Protocol', elementTag: 'H1', textPrefix: '', textSuffix: '',
+          fingerprint: 'fp', neighborText: 'The settlement layer', xPct: 10, yPct: 20, wPct: 30, hPct: 5, scrollX: 0, scrollY: 0,
+          viewportW: 1440, viewportH: 900,
+        } },
+        comments: { create: { body: 'Seen on Safari too', authorName: 'Reviewer', authorEmail: 'reviewer@example.com', clientId: `${prefix}-c` } },
+      },
+    })
+    try {
+      const reader = await client((await connection(['cms:read'])).token)
+      expect((await reader.c.listTools()).tools.map((t) => t.name)).not.toContain('list_comments')
+
+      const { token } = await connection(['cms:read', 'review:read'])
+      const viewer = await client(token)
+      const names = (await viewer.c.listTools()).tools.map((t) => t.name)
+      expect(names).toEqual(expect.arrayContaining(['list_comments', 'get_comment']))
+      expect(names).not.toContain('reply_comment')
+      const list = await viewer.run('list_comments', { url: '/protocol', q: prefix })
+      expect(list.isError).toBe(false)
+      expect(list.text).toContain(feedback.id)
+      expect(list.text).toContain('"replies": 1')
+      expect((await viewer.run('list_comments', { status: 'resolved', q: prefix })).text).not.toContain(feedback.id)
+      const one = await viewer.run('get_comment', { id: feedback.id })
+      for (const part of ['reviewer@example.com', 'Mozilla/5.0 Test', 'main h1', 'The settlement layer', 'Seen on Safari too', '"boom"']) expect(one.text).toContain(part)
+      expect(one.text).toContain('could not be loaded') // a screenshot from another origin is never fetched
+      expect((await viewer.run('get_comment', { id: 'missing' })).text).toMatch(/404/)
+
+      const { grant, token: writeToken } = await connection(['cms:read', 'review:read', 'review:write'])
+      const writer = await client(writeToken)
+      expect((await writer.run('resolve_comment', { id: feedback.id, status: 'resolved' })).isError).toBe(false)
+      let row = await db.sitepingFeedback.findUniqueOrThrow({ where: { id: feedback.id } })
+      expect(row.status).toBe('resolved')
+      expect(row.resolvedAt).not.toBeNull()
+      expect((await writer.run('resolve_comment', { id: feedback.id, status: 'open' })).isError).toBe(false)
+      row = await db.sitepingFeedback.findUniqueOrThrow({ where: { id: feedback.id } })
+      expect(row.resolvedAt).toBeNull()
+
+      const reply = await writer.run('reply_comment', { id: feedback.id, body: 'Fixed in the next deploy' })
+      expect(reply.isError).toBe(false)
+      const replies = await db.sitepingComment.findMany({ where: { feedbackId: feedback.id }, orderBy: { createdAt: 'asc' } })
+      expect(replies.at(-1)).toMatchObject({ body: 'Fixed in the next deploy', authorName: 'Remote', authorEmail: `${prefix}@near.org`, authorRole: 'team' })
+      const audit = await db.auditLog.findFirst({ where: { entityId: feedback.id, action: 'REVIEW_COMMENT_REPLY' } })
+      expect(audit?.apiTokenId).toBe(grant.id)
+    } finally {
+      await db.sitepingFeedback.delete({ where: { id: feedback.id } })
+      await db.rateLimit.deleteMany({ where: { key: `review:reply:${userId}` } })
+    }
   })
 
   it('stops working as soon as the connection is revoked', async () => {

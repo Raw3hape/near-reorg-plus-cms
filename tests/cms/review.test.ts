@@ -51,6 +51,11 @@ describe('comments: rules without a database', () => {
     expect(can('PUBLISHER', 'review:manage')).toBe(true)
     expect(TOKEN_CAP.has('review:manage')).toBe(false)
     expect(canActor({ role: 'ADMIN', via: 'token' }, 'review:manage')).toBe(false)
+    // The comments themselves (not the links) reach tokens and Claude, only through their own scopes.
+    expect(TOKEN_CAP.has('review:read') && TOKEN_CAP.has('review:write')).toBe(true)
+    expect(canActor({ role: 'PUBLISHER', via: 'token', scopes: ['cms:read'] }, 'review:read')).toBe(false)
+    expect(canActor({ role: 'PUBLISHER', via: 'token', scopes: ['cms:read', 'review:read'] }, 'review:read')).toBe(true)
+    expect(canActor({ role: 'PUBLISHER', via: 'token', scopes: ['cms:read', 'review:read'] }, 'review:write')).toBe(false)
   })
 
   it('draws 10-character codes from A–Z a–z 0–9', () => {

@@ -3,6 +3,9 @@ import { bindActor } from '@/cms/lib/auth'
 import { cmsOrigin } from '@/cms/lib/email'
 import type { CurrentSession } from '@/cms/lib/session'
 import * as categories from '@/app/(cms)/api/admin/categories/route'
+import * as commentItem from '@/app/(cms)/api/admin/comments/[id]/route'
+import * as commentReplies from '@/app/(cms)/api/admin/comments/[id]/replies/route'
+import * as comments from '@/app/(cms)/api/admin/comments/route'
 import * as importGoogleDoc from '@/app/(cms)/api/admin/import/google-doc/route'
 import * as mediaItem from '@/app/(cms)/api/admin/media/[id]/route'
 import * as media from '@/app/(cms)/api/admin/media/route'
@@ -16,7 +19,7 @@ import { cmsError, type Api } from '../client'
 // The remote connector's tools are the same as the local MCP's, written against the /api/admin HTTP
 // API. Here that API is called in process: the OAuth actor is attached to a Request built for the
 // call (bindActor) and the route handler runs as usual, with its own permission checks, rate limits
-// and audit. Only the calls the tools make are reachable: no DELETE, no bulk, no people, no tokens.
+// and audit. Only the calls the tools make are reachable: no DELETE, no bulk, no people, no tokens, no review links.
 
 type Handler = (req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>
 type Rule = [method: string, pattern: RegExp, handler: Handler]
@@ -37,6 +40,10 @@ const RULES: Rule[] = [
   ['GET', /^\/api\/admin\/media$/, media.GET as Handler],
   ['PATCH', new RegExp(`^/api/admin/media/${ID}$`), mediaItem.PATCH as Handler],
   ['POST', /^\/api\/admin\/import\/google-doc$/, importGoogleDoc.POST as Handler],
+  ['GET', /^\/api\/admin\/comments$/, comments.GET as Handler],
+  ['GET', new RegExp(`^/api/admin/comments/${ID}$`), commentItem.GET as Handler],
+  ['PATCH', new RegExp(`^/api/admin/comments/${ID}$`), commentItem.PATCH as Handler],
+  ['POST', new RegExp(`^/api/admin/comments/${ID}/replies$`), commentReplies.POST as Handler],
 ]
 
 const HINTS: Record<number, string> = {

@@ -8,6 +8,8 @@ const SCOPE_TEXT: Record<string, { label: string; detail: string; optional: bool
   'cms:write': { label: 'Write drafts', detail: 'Create and edit drafts and scheduled posts, add categories and tags.', optional: true },
   'media:write': { label: 'Add images', detail: 'Upload images (for example from a Google Doc) and describe them.', optional: true },
   'cms:publish': { label: 'Publish, schedule and unpublish', detail: 'Claude asks you before each one.', optional: true },
+  'review:read': { label: 'Read site comments', detail: 'The comments left through review links, with their screenshots and who left them.', optional: true },
+  'review:write': { label: 'Resolve and reply to comments', detail: 'Change a comment\'s status and reply in its thread as you. Claude asks you before each one.', optional: true },
 }
 
 type Props = {
