@@ -4,19 +4,23 @@ import { useEffect, useRef } from "react";
 import type * as THREE_NS from "three";
 import { VIEWBOX } from "./geometry";
 import { PIECES as MODEL } from "./matte/model";
+import { PICKERS } from "./matte/pick";
+import { YAW, FORMS, TURN_MS, yawForming } from "./turn";
 
 // Home v6's Stack, lit matte (D149): the drawing (StackArtV7) still runs everything (the build, the hover, the parting, the hover box, the list's rows)
 // and still takes the pointer, but it is not seen: a three.js canvas over it draws the same pieces lit (./matte/gl.ts). Each frame something moves, the
 // canvas reads where the drawing has each piece and how it is painted (its drop, its parting, its fade, its colour: green, dark, ghost or hot), from the
 // drawing's own computed styles, and lights them there: one motion (the drawing's CSS), so the lit pieces can't drift from the ones the pointer finds.
 // Without WebGL the drawing shows as before.
+// turn (the homepage, ./turn.ts): the lit stack turns about its axis as it forms, to the drawing's own 45° (D337; D334 turned it with the scroll, as
+// r44's tower); the pointer then finds pieces on the 3D model (./matte/pick.ts), since the drawing under it stays the 45° view. Reduced motion: no turn.
 const [, , VW, VH] = VIEWBOX.split(" ").map(Number);
 const PIECES = ["cube0", "cube1", "cube2", "cube3", "cube4", "cube5", "intents", "ironclaw", "cloud", "market", "com"] as const;
 type Layer = "protocol" | "intents" | "ai" | "com";
 /* each layer's left-face green (the colour sampled; tokens.css, NEAR Intents as v6 tones it): what the paint (gl.ts ALBEDO) stands for */
 const LEFT: Record<Layer, string> = { protocol: "#3cc994", intents: "#72d9ac", ai: "#33b482", com: "#1e7a55" };
 
-export function StackMatteV7() {
+export function StackMatteV7({ turn = false }: { turn?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current, art = canvas?.parentElement, svg = art?.querySelector<SVGSVGElement>("svg.stk7");
@@ -85,7 +89,7 @@ export function StackMatteV7() {
       const base = svg.querySelector(".s7-base")!, front = svg.querySelector(".s7-front")!;
       const ring = (k: string) => svg.querySelector<SVGGElement>(`:scope > .s7-ring[data-ring="${k}"]`)!;
       const rings = { intents: ring("intents"), ai: ring("ai"), com: ring("com") };
-      const states = PIECES.map(() => ({ dy: 0, alpha: 1, present: 1, top: false, lift: 0, dark: 0, line: 0, color: new THREE.Color(), hot: [] as number[], hotColor: new THREE.Color(), passing: false }));
+      const states = PIECES.map(() => ({ dy: 0, alpha: 1, present: 1, top: false, lift: 0, dark: 0, line: 0, color: new THREE.Color(), hot: [] as number[], hotColor: new THREE.Color(), passing: false, glass: 0 }));
       const sample = () => {
         /* the pillar: the copy that shows (the front one while parted or lit whole, else the one drawn in) */
         const copy = num(cs(front).opacity, 0) > 0.5 ? front : base;
@@ -96,8 +100,11 @@ export function StackMatteV7() {
           const arriving = svg.hasAttribute("data-build") && (!g.hasAttribute("data-in") || g.hasAttribute("data-new"));
           /* the pillar together (not parted): a cube lands as the drawing's comes within 6 units, its last 12 twice as fast. The drawing's drop eases out
              slowly, and a cube a few units over the one under it showed that one's top as a gap in the column (D150, Lawrence: no gaps when together) */
-          const d = ty(g), ad = Math.abs(d);
-          st.dy = spread || ad >= 12 ? d : Math.sign(d) * Math.max(0, ad - 6) * 2; st.present = o; st.passing = arriving;
+          /* ...and lands outright from 4 units: a 1–3 unit gap, for one frame, drew its edge and the next cube's top as one doubled, dotted line (D338
+             critic: "two coincident outlines fighting" at each touchdown) */
+          const d = ty(g), ad = Math.abs(d), near = Math.max(0, ad - 6) * 2;
+          st.dy = spread || ad >= 12 ? d : near < 4 ? 0 : Math.sign(d) * near; st.present = o; st.passing = arriving;
+          st.glass = o;   /* there as far as the cube is: where its body is see-through, what is behind it is frosted (gl.ts FROST_PX) */
           st.top = copy === front && spread && g.hasAttribute("data-on");   /* the hovered cube, over everything (D129) */
           const fo = num(cs(l).fillOpacity);
           /* a ghost cube's .72; arriving, its fade is the cube's own (the green's is later, for the outline), solid by a third of it (see-through for longer, a
@@ -114,14 +121,19 @@ export function StackMatteV7() {
         (["intents", "ai", "com"] as const).forEach((k) => {
           const r = rings[k], o = num(cs(r).opacity), dy = ty(r);
           const parts = k === "ai" ? (["ironclaw", "cloud", "market"] as const).map((s) => r.querySelector(`.s7-seg[data-seg="${s}"]`)!) : [r];
-          const arriving = svg.hasAttribute("data-build") && (!r.hasAttribute("data-in") || r.hasAttribute("data-new"));   /* D203: its wireframe first, as a cube's */
+          /* D203: its wireframe first, as a cube's; D335: an outline only until its row is reached (data-wire), see-through and bodiless the same way */
+          const arriving = svg.hasAttribute("data-build") && (!r.hasAttribute("data-in") || r.hasAttribute("data-new") || r.hasAttribute("data-wire"));
           parts.forEach((p, j) => {
             const st = states[k === "intents" ? 6 : k === "ai" ? 7 + j : 10];
-            st.dy = dy; st.present = o; st.passing = arriving;
+            st.dy = dy; st.passing = arriving;
+            /* there as far as its outline is (an outline ring frosts what it passes in front of, gl.ts FROST_PX) */
+            st.glass = o * (k === "ai" ? num(cs(p).opacity) : 1);
             /* a dark ring solid (the drawing has it a little see-through, .84, to show the pillar behind it faintly; lit, the ghost pillar through graphite
                read murky, D149 critic) */
             const fo = arriving ? num(cs(p.querySelector(".s7-l")!).fillOpacity) : 1;
             st.alpha = (arriving ? Math.min(o, fo) : Math.min(1, o * 2.5)) * (k === "ai" ? num(cs(p).opacity) : 1);
+            /* its shadows and occlusion with its body: an outline (D335) shades nothing (the critic: as o, it laid a smoked band on the pillar) */
+            st.present = arriving ? Math.min(o, fo) : o;
             /* its paint from a box not running hot; a hovered NEAR AI box's bar runs hot alone (D203): those boxes, painted from one of theirs */
             const hotBoxes = k === "ai" ? [...p.querySelectorAll<SVGGElement>(":scope > [data-box][data-hot]")] : [];
             const base = (hotBoxes.length && p.querySelector(":scope > [data-box]:not([data-hot]) > .s7-l")) || p.querySelector(".s7-l")!;
@@ -135,7 +147,7 @@ export function StackMatteV7() {
         });
         return { pieces: states, mark, joined: !spread };
       };
-      const keyOf = (s: ReturnType<typeof sample>) => s.mark.toFixed(3) + +s.joined + s.pieces.map((p) => `${p.dy.toFixed(2)},${p.alpha.toFixed(3)},${p.present.toFixed(3)},${+p.top},${p.lift.toFixed(4)},${p.dark.toFixed(3)},${p.line.toFixed(3)},${p.color.getHexString()},${p.hot.join(".")}:${p.hot.length ? p.hotColor.getHexString() : ""}${p.passing ? "p" : ""}`).join("|");
+      const keyOf = (s: ReturnType<typeof sample>) => s.mark.toFixed(3) + +s.joined + s.pieces.map((p) => `${p.dy.toFixed(2)},${p.alpha.toFixed(3)},${p.present.toFixed(3)},${+p.top},${p.lift.toFixed(4)},${p.dark.toFixed(3)},${p.line.toFixed(3)},${p.color.getHexString()},${p.hot.join(".")}:${p.hot.length ? p.hotColor.getHexString() : ""}${p.passing ? "p" : ""},${p.glass.toFixed(3)}`).join("|");
 
       /* the canvas over the drawing: its viewBox where the svg shows it (meet: centred), plus room above and below for what moves past it */
       let size = "";
@@ -150,18 +162,42 @@ export function StackMatteV7() {
         if (k !== size) { size = k; gl.resize(Math.round(w), Math.round(h), dpr); last = ""; }
       };
 
+      /* the turn (./turn.ts, D337): on the build's clock (StackArtV7's), as the pieces come down; formed, 45° and still */
+      const turning = turn && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const clock = () => FORMS.get(svg)?.() ?? null;
+      /* the canvas ready while the stack is already forming (three.js loaded late: a cold cache, or a jump from far above): the flat drawing showed it at
+         45° so far, so this time it holds 45° rather than appearing part-turned and swinging back (D337 critic); the next time it forms, it turns */
+      let joinedLate = (clock() ?? 0) > 0;
+      const aim = () => {
+        if (!turning) return YAW.rest;
+        const ms = clock();
+        if (joinedLate) { if (ms === null) joinedLate = false; else return YAW.rest; }
+        return yawForming(ms);
+      };
+      let yaw = aim();
+      if (turning) PICKERS.set(svg, (x, y) => { const r = canvas.getBoundingClientRect(); return gl.pick(x - r.left, y - r.top); });
+
       /* drawn only when something moves: a transition or animation starting in the drawing, or a state change, keeps the loop going a while (the
          longest the drawing has is a ring's .96 s settle, and the arrival mark's 1.4 s: D203) */
-      let last = "", raf = 0, until = 0;
+      let last = "", raf = 0, until = 0, moving = 0, held: ReturnType<typeof sample> | null = null;
       const tick = () => {
         raf = 0;
-        const s = sample(), k = keyOf(s);
-        if (k !== last) { last = k; gl.render(s); }
+        const now = performance.now();
+        if (turning) {
+          yaw = aim();
+          /* still forming: kept drawing to the end of the turn */
+          const ms = clock();
+          if (ms !== null && ms < TURN_MS) until = Math.max(until, now + 50);
+        }
+        /* the drawing read again only while it moves (a kick) */
+        if (!held || now < moving) held = sample();
+        const s = held, k = keyOf(s) + (turning ? `|${yaw.toFixed(2)}` : "");
+        if (k !== last) { last = k; gl.render({ ...s, yaw }); }
         if (performance.now() < until) raf = requestAnimationFrame(tick);
       };
-      const kick = () => { until = Math.max(until, performance.now() + 1600); if (!raf) raf = requestAnimationFrame(tick); };
+      const kick = () => { until = moving = Math.max(until, performance.now() + 1600); if (!raf) raf = requestAnimationFrame(tick); };
       const mo = new MutationObserver(kick);
-      mo.observe(svg, { attributes: true, subtree: true, attributeFilter: ["data-in", "data-new", "data-fill", "data-lit", "data-spread", "data-on", "data-hot", "data-seg-lit", "data-build"] });
+      mo.observe(svg, { attributes: true, subtree: true, attributeFilter: ["data-in", "data-new", "data-fill", "data-wire", "data-lit", "data-spread", "data-on", "data-hot", "data-seg-lit", "data-build"] });
       const ev = ["transitionrun", "transitionstart", "animationstart"] as const;
       ev.forEach((e) => svg.addEventListener(e, kick));
       const ro = new ResizeObserver(() => { place(); kick(); });
@@ -175,11 +211,12 @@ export function StackMatteV7() {
       kick();
       cleanup = () => {
         cancelAnimationFrame(raf); mo.disconnect(); ro.disconnect(); window.removeEventListener("resize", onResize);
+        PICKERS.delete(svg);
         ev.forEach((e) => svg.removeEventListener(e, kick));
         svg.removeAttribute("data-gl"); gl.dispose();
       };
     })();
     return () => { dead = true; near.disconnect(); cleanup(); };
-  }, []);
+  }, [turn]);
   return <canvas ref={ref} className="s7-gl" aria-hidden="true" hidden />;
 }

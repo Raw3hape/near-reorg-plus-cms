@@ -5,7 +5,9 @@ import { VIEWBOX, PILLAR, CUBES, INTENTS, COM, AI, COVERS, FRONT, type Box } fro
 import { TIPS, PRODUCTS } from "./tips";
 import { EDGES, UNDER_FRONT, fullEdges, type BoxEdges } from "./edges";
 import { StackMatteV7 } from "./StackMatteV7";
-import { AI_BAR } from "./matte/model";
+import { AI_BAR, PIECES as MODEL } from "./matte/model";
+import { PICKERS, type Hit } from "./matte/pick";
+import { PIN, RINGS, WIRE, TURN_MS, FORMS } from "./turn";   /* the pin, the rings' landings and the outlines' timing, shared with the turn */
 import "./stack-v7.css";
 
 // Home v6's Stack drawing (D124), after the near.org CMS preview's "The NEAR Stack": v1's drawing (same geometry, same greens) with
@@ -142,8 +144,10 @@ const Ring = ({ k, only, mark }: { k: keyof typeof BOXES; only?: number[]; mark?
 /* a front box (FRONT): its original hides while the copy over the parted pillar shows, so its outline isn't drawn twice */
 const fb = (k: keyof typeof FRONT, i: number) => (FRONT[k].includes(i) ? "s7-fb" : undefined);
 
-/* look: "matte" draws the pieces lit, in three.js, over this drawing (D149: StackMatteV7); "flat", the drawing as it is */
-export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
+/* look: "matte" draws the pieces lit, in three.js, over this drawing (D149: StackMatteV7); "flat", the drawing as it is.
+   turn (the homepage): the lit pieces turn about the pillar with the scroll (./turn.ts); this drawing stays the 45° view, so while they turn the pointer
+   is looked up on the 3D model (./matte/pick.ts) and the rest of the hover (the light, the box, the parting) runs here as before */
+export function StackArtV7({ look = "flat", turn = false }: { look?: "flat" | "matte"; turn?: boolean }) {
   const svgRef = useRef<SVGSVGElement>(null), tipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -156,38 +160,66 @@ export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
     const all = (sel: string) => svg.querySelectorAll<SVGElement>(sel);
 
     // ---- the build
-    let cubesIn = 0, ringsIn = 0, built = false;
+    let cubesIn = 0, wiresIn = 0, ringsIn = 0, built = false;
     /* a piece coming in (D135): its outline fades up as it drops, its green a beat later and slower (data-new, stack-v7.css); the mark goes once it has */
     const NEW_MS = 1400, newT = new Map<Element, number>();
-    const arrive = (e: Element, on: boolean) => {
-      if (on && !e.hasAttribute("data-in")) {
-        e.setAttribute("data-new", ""); window.clearTimeout(newT.get(e));
-        newT.set(e, window.setTimeout(() => { e.removeAttribute("data-new"); newT.delete(e); }, NEW_MS));
-      }
-      e.toggleAttribute("data-in", on);
+    const fresh = (e: Element) => {
+      e.setAttribute("data-new", ""); window.clearTimeout(newT.get(e));
+      newT.set(e, window.setTimeout(() => { e.removeAttribute("data-new"); newT.delete(e); }, NEW_MS));
     };
-    const showCubes = (n: number) => { cubesIn = n; for (let i = 0; i < CUBES; i++) all(`.s7-cube[data-cube="${i}"]`).forEach((e) => arrive(e, i >= CUBES - n)); };
-    /* a ring comes in (data-fill: it can be hovered at once), its outline first and its green after (D135; D127 had it green from the first frame) */
+    const arrive = (e: Element, on: boolean) => { if (on && !e.hasAttribute("data-in")) fresh(e); e.toggleAttribute("data-in", on); };
+    let pillarAt = 0;   /* when the pillar's drop began (its first cube) */
+    /* the turn's clock (./turn.ts, D337): from when the pillar started to drop, so the stack turns as it forms and holds once formed. Going away and coming
+       back while still in sight keeps it formed (no turn back); gone and faded (.5 s after the last cube left), it starts again from the top */
+    let formAt = 0, goneAt = -Infinity;
+    const GONE_MS = 500;
+    const showCubes = (n: number) => {
+      const now = performance.now();
+      /* (coming back before it had all gone, as if it had run from empty: the outlines keep their place after it, D335 critic) */
+      if (n > cubesIn && wiresIn === 0) pillarAt = now - (n - 1) * 88;
+      if (cubesIn === 0 && n > 0 && (!formAt || now - goneAt > GONE_MS)) formAt = now;
+      if (cubesIn > 0 && n === 0) goneAt = now;
+      cubesIn = n; for (let i = 0; i < CUBES; i++) all(`.s7-cube[data-cube="${i}"]`).forEach((e) => arrive(e, i >= CUBES - n));
+    };
+    const formClock = () => {
+      const now = performance.now();
+      if (!formAt || (cubesIn === 0 && now - goneAt > GONE_MS)) return null;
+      return now - formAt;
+    };
+    /* a ring (D335, Lawrence): its outline drops in on its own (data-wire), the three one after another, overlapping, from when the pillar's drop is two
+       thirds done; each stays an outline (hoverable as it is: D336) until its row is reached, then its green fills in where it is (data-fill). Before, the
+       ring dropped in outline first and green straight after, on its row (D135, D203). WIRE: the pillar's drop runs 5 x 88 ms + .88 s = 1.32 s, two thirds
+       is .88 s; each outline .2 s after the one before, so three drop at once for a while (a ring's drop is .96 s); a ring fills no sooner than .42 s after
+       its outline came, so a quick scroll still shows the outline first (WIRE: ./turn.ts, the turn runs to the last outline's landing) */
+    const wiredAt = [0, 0, 0];
     const RING_KEYS = ["intents", "ai", "com"] as const;
-    const showRing = (k: number, on: boolean) => { rings[k].forEach((r) => { arrive(r, on); r.toggleAttribute("data-fill", on); }); svg.toggleAttribute(`data-has-${RING_KEYS[k]}`, on); };
+    const setRing = (k: number, to: 0 | 1 | 2) => {   /* 0: out, 1: the outline, 2: filled */
+      rings[k].forEach((r) => {
+        if (to === 1 && !r.hasAttribute("data-in")) wiredAt[k] = performance.now();
+        if (to === 2 && r.hasAttribute("data-wire")) fresh(r);   /* the green fills in where it is, at the arrival's pace */
+        arrive(r, to > 0); r.toggleAttribute("data-wire", to === 1); r.toggleAttribute("data-fill", to === 2);
+      });
+      svg.toggleAttribute(`data-has-${RING_KEYS[k]}`, to === 2);
+    };
     /* the target, from the scroll. Pinned (desktop: motion.ts pins the band for 1.8 screens and steps the list, a quarter each): nothing while the band comes
-       into frame (and no row lit: data-s7-pre); once it lands (the pin starts), 01 NEAR Protocol lights and the pillar drops in, a canned run of its six cubes;
-       then each ring just after its row takes over (02 NEAR Intents, 03 NEAR AI, 04 near.com). Scrolling back takes them away in the same places (D127).
+       into frame (and no row lit: data-s7-pre); once it lands (the pin starts), 01 NEAR Protocol lights and the pillar drops in, a canned run of its six cubes,
+       the three rings' outlines with it (w); then each ring fills just after its row takes over (r: 02 NEAR Intents, 03 NEAR AI, 04 near.com). Scrolling back
+       takes them away in the same places (D127): a ring back to its outline, and above the landing, everything.
        Elsewhere: when the drawing comes into view (the observer below), the whole build plays */
-    const PIN = 1.8, RINGS = [0.255, 0.505, 0.755];
     let entered = false, landed = false;
     const target = () => {
-      if (!PINNED.matches) { root.removeAttribute("data-s7-pre"); return entered ? { c: CUBES, r: 3 } : { c: 0, r: 0 }; }
+      if (!PINNED.matches) { root.removeAttribute("data-s7-pre"); return entered ? { c: CUBES, w: 3, r: 3 } : { c: 0, w: 0, r: 0 }; }
       const p = -root.getBoundingClientRect().top / (PIN * window.innerHeight);
       /* landed at the pin's start (let go a little above it, so a to-and-fro on the line doesn't flicker it), or as soon as the text has settled
          (D135: StackEnterV7's data-s7-settled, while the band is still coming up under it) */
       landed = p >= (landed ? -0.02 : 0) || root.hasAttribute("data-s7-settled");
       root.toggleAttribute("data-s7-pre", !landed);
-      if (!landed) return { c: 0, r: 0 };
+      if (!landed) return { c: 0, w: 0, r: 0 };
       /* a ring goes only 3 % (about 50 px) back of where it came, so scrolling to and fro on the line doesn't flicker it */
-      return { c: CUBES, r: RINGS.filter((t, k) => p >= (k < ringsIn ? t - 0.03 : t)).length };
+      return { c: CUBES, w: 3, r: RINGS.filter((t, k) => p >= (k < ringsIn ? t - 0.03 : t)).length };
     };
-    /* step toward the target one piece at a time (a jump still shows the pieces one by one): building, the cubes then the rings; taking away, the rings then the cubes */
+    /* step toward the target one piece at a time (a jump still shows the pieces one by one): building, the cubes, the outlines (on their own clock), then the
+       fills; taking away, the fills, the outlines, then the cubes */
     let stepping = 0, raf = 0;
     /* once built, a list row hovered meanwhile (data-hl, written while the pillar was still coming in) lights now */
     const setBuilt = () => { const was = built; built = cubesIn === CUBES; if (built && !was) { if (over && lastMove) onMove(lastMove); else syncHl(); } };
@@ -198,39 +230,52 @@ export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
       if (sr.bottom < 0 || sr.top > window.innerHeight) {
         window.clearTimeout(stepping); stepping = 0;
         const t = target();
-        for (let k = 2; k >= t.r; k--) if (k < ringsIn) showRing(k, false);
-        ringsIn = Math.min(ringsIn, t.r); showCubes(t.c);
-        for (; ringsIn < t.r; ringsIn++) showRing(ringsIn, true);
+        showCubes(t.c);
+        if (t.c) formAt = Math.min(formAt || Infinity, performance.now() - TURN_MS);   /* came in out of sight: formed already, no turn left to see */
+        for (let k = 0; k < 3; k++) setRing(k, k < t.r ? 2 : k < t.w ? 1 : 0);
+        wiresIn = t.w; ringsIn = t.r;
         setBuilt(); if (!built) setLit(null);
         return;
       }
-      /* a step already waiting: it reads the target when it runs, so the scroll doesn't hurry the run (a cube every 190 ms holds while scrolling) */
+      /* a step already waiting: it reads the target when it runs, so the scroll doesn't hurry the run (a cube every 88 ms holds while scrolling) */
       if (stepping) return;
+      /* when the next outline or fill may come (ms from now): an outline on the pillar's clock, a fill after its outline */
+      const wireIn = () => Math.max(pillarAt + WIRE.at + wiresIn * WIRE.gap, wiresIn ? wiredAt[wiresIn - 1] + WIRE.gap : 0) - performance.now();
+      const fillIn = () => wiredAt[ringsIn] + WIRE.fill - performance.now();
       const go = () => {
         stepping = 0;
         const t = target();
-        if (ringsIn > t.r || (ringsIn > 0 && cubesIn > t.c)) { ringsIn--; showRing(ringsIn, false); }
+        let wait = 0;
+        if (ringsIn > t.r || (ringsIn > 0 && (wiresIn > t.w || cubesIn > t.c))) { ringsIn--; setRing(ringsIn, 1); }
+        else if (wiresIn > t.w || (wiresIn > 0 && cubesIn > t.c)) { wiresIn--; setRing(wiresIn, 0); }
         else if (cubesIn > t.c) showCubes(cubesIn - 1);
         else if (cubesIn < t.c) showCubes(cubesIn + 1);
-        else if (ringsIn < t.r) { showRing(ringsIn, true); ringsIn++; }
-        else { setBuilt(); return; }
+        else {
+          const canFill = ringsIn < t.r && ringsIn < wiresIn, canWire = wiresIn < t.w;
+          if (canFill && fillIn() <= 0) { setRing(ringsIn, 2); ringsIn++; }
+          else if (canWire && wireIn() <= 0) { setRing(wiresIn, 1); wiresIn++; }
+          else if (canFill || canWire) wait = Math.min(canFill ? fillIn() : Infinity, canWire ? wireIn() : Infinity);
+          else { setBuilt(); return; }
+        }
         setBuilt();
         if (!built) setLit(null);
+        if (wait > 0) { stepping = window.setTimeout(go, wait); return; }
         const t2 = target();
-        /* the pillar's canned drop: a cube every 88 ms, a ring 128 ms after the last piece, so each comes in well before the one before it has settled
-           (D203, Lawrence: more overlap, then 20 % quicker; it was 110 and 160, and D129's 190 and 240 with a shorter arrival); away at 70 */
-        if (t2.c !== cubesIn || t2.r !== ringsIn) stepping = window.setTimeout(go, t2.c > cubesIn ? 88 : t2.c < cubesIn ? 70 : 128);
+        /* the pillar's canned drop: a cube every 88 ms, so each comes in well before the one before it has settled (D203, Lawrence: more overlap, then
+           20 % quicker; it was 110, and D129's 190 with a shorter arrival); away at 70. Outlines and fills: when they are due (above), at once if they are */
+        if (t2.c !== cubesIn || t2.w !== wiresIn || t2.r !== ringsIn) stepping = window.setTimeout(go, t2.c > cubesIn ? 88 : t2.c < cubesIn || t2.w < wiresIn || t2.r < ringsIn ? 70 : 0);
       };
       go();
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync(); }); };
 
     let io: IntersectionObserver | null = null, near: IntersectionObserver | null = null;
-    if (RM) { showCubes(CUBES); built = true; ringsIn = 0; for (let k = 0; k < 3; k++) { showRing(k, true); ringsIn++; } }
+    if (RM) { showCubes(CUBES); built = true; for (let k = 0; k < 3; k++) setRing(k, 2); wiresIn = ringsIn = 3; }
     else {
       /* data-build (the pieces at rest, unbuilt) comes in the server's markup: set here, after the first paint, it started ~350 SVG transitions at once
          (fill, stroke, opacity: none of them composited) on every load, far above the drawing */
       svg.setAttribute("data-build", "");
+      FORMS.set(svg, formClock);
       /* unpinned: built when the drawing's top comes 18 % above the screen's foot, put away when it goes back below it (an observer, not a ScrollTrigger:
          this mounts before the pins above it exist, so a trigger's start would be measured thousands of px early) */
       io = new IntersectionObserver(([en]) => {
@@ -295,7 +340,7 @@ export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
       const hl = root!.getAttribute("data-hl");
       const k = ["intents", "ai", "com"].indexOf(hl ?? "");
       /* only what has come in: a row for a ring not yet in (or the pillar mid-build) lights nothing, rather than putting the whole drawing out */
-      setLit(hl === "protocol" && built ? "col" : k >= 0 && rings[k][0].hasAttribute("data-fill") ? hl : null);
+      setLit(hl === "protocol" && built ? "col" : k >= 0 && rings[k][0].hasAttribute("data-in") ? hl : null);
     }
     const [vx, vy, vw, vh] = VIEWBOX.split(" ").map(Number);
     const toDrawing = (e: PointerEvent) => { const r = svg.getBoundingClientRect(); return { x: vx + ((e.clientX - r.left) * vw) / r.width, y: vy + ((e.clientY - r.top) * vh) / r.height }; };
@@ -329,14 +374,34 @@ export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
         if (held) return ["cube", String(lit)];
         const i = partedCube(p.x, p.y); if (i >= 0) return ["cube", String(i)];
       }
+      const pk = PICKERS.get(svg);
+      if (pk) return fromModel(pk(e.clientX, e.clientY));
       const t = e.target instanceof Element ? e.target : null;
       const c = t?.closest<SVGElement>(".s7-cube[data-in]");
       if (c && built) return ["cube", c.dataset.cube];
-      const s = t?.closest<SVGElement>(".s7-ring[data-fill] .s7-seg");
+      const s = t?.closest<SVGElement>(".s7-ring:is([data-fill], [data-wire]) .s7-seg");
       /* each box lights on its own and the others fade, a product or not (Lawrence, D152; D124 lit the whole ring for a box that is no product of its own) */
       if (s) return ["ai", s.dataset.seg, t?.closest<SVGElement>("[data-box]")?.dataset.box];
-      const r = t?.closest<SVGElement>(".s7-ring[data-fill]");
+      const r = t?.closest<SVGElement>(".s7-ring:is([data-fill], [data-wire])");
       if (r) return [r.dataset.ring!];
+      return null;
+    };
+    /* the same from the 3D model (the turning stack): the nearest piece that is in, as the drawing's own hit has it (a cube once the pillar is built; a
+       ring once it has come in; a NEAR AI box by its place in the drawing's AI list, for its bar) */
+    const RING_OF = ["intents", "ai", "ai", "ai", "com"] as const;
+    /* a ring in: filled, or still its outline (D336: an outline is hovered as a filled ring is) */
+    const filled = (piece: number) => !!svg.querySelector(`.s7-ring[data-ring="${RING_OF[piece - 6]}"]:is([data-fill], [data-wire])`);
+    const fromModel = (hits: Hit[]): [string, string?, string?] | null => {
+      for (const { piece, box } of hits) {
+        if (piece < CUBES) {
+          if (!svg.querySelector(`.s7-cube[data-cube="${piece}"][data-in]`)) continue;
+          return built ? ["cube", String(piece)] : null;
+        }
+        if (!filled(piece)) continue;
+        const m = MODEL[piece];
+        if (m.seg) return ["ai", m.seg, m.svg?.[box] !== undefined ? String(m.svg[box]) : undefined];
+        return [m.key];
+      }
       return null;
     };
     /* a ring's own openings, and the narrow space between two rings, hit nothing: the pointer crossing one, from a piece to the next, put the light out and
@@ -349,7 +414,13 @@ export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
     let lastAxis = 0;
     const nearRing = (e: PointerEvent) => {
       const k = svg.getBoundingClientRect().width / vw;
-      const side = (dx: number, dy: number, reach: number[]) => reach.some((d) => !!document.elementFromPoint(e.clientX + dx * d * k, e.clientY + dy * d * k)?.closest(".s7-ring[data-fill]"));
+      const pk = PICKERS.get(svg);
+      const ringAt = (x: number, y: number) => {
+        if (!pk) return !!document.elementFromPoint(x, y)?.closest(".s7-ring:is([data-fill], [data-wire])");
+        const h = pk(x, y)[0];
+        return !!h && h.piece >= CUBES && filled(h.piece);
+      };
+      const side = (dx: number, dy: number, reach: number[]) => reach.some((d) => ringAt(e.clientX + dx * d * k, e.clientY + dy * d * k));
       for (let n = 0; n < AXES.length; n++) {
         const a = (lastAxis + n) % AXES.length, [dx, dy] = AXES[a];
         if ((side(dx, dy, NEAR) && side(-dx, -dy, FAR)) || (side(-dx, -dy, NEAR) && side(dx, dy, FAR))) { lastAxis = a; return true; }
@@ -363,7 +434,9 @@ export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
         tip.dataset.key = key!; tip.dataset.kind = d.kind ?? "card";
         tip.querySelector(".s7-tip__t")!.textContent = d.title;
         const set = (sel: string, text?: string) => { const el = tip.querySelector<HTMLElement>(sel)!; el.textContent = text ?? ""; el.hidden = !text; };
-        set(".s7-tip__sub", d.sub); set(".s7-tip__body", d.body); set(".s7-tip__facts", d.facts);   /* the facts in sentences (D136) */
+        /* D349 (Lawrence: "keep the green text but lose the secondary white text for all the hover cards"): a box is its title and green line
+           only. The white body and facts (D136) stay in tips.ts, unshown. */
+        set(".s7-tip__sub", d.sub); set(".s7-tip__body"); set(".s7-tip__facts");
       }
       /* beside the pointer: to its left (D136, Lawrence; D127 had it to the right), 16 px off, centred on it; kept on the screen and under the nav pill.
          Where the left has no room (narrow screens), it goes to the right rather than over the pointer (D136 critic) */
@@ -375,10 +448,22 @@ export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
       tip.setAttribute("data-show", "");
       art.setAttribute("data-tip", "");   /* above the list and the panels, which paint later (D136 critic) */
     };
+    /* D336: a ring lit lifts 6 units (stack-v7.css), off the pointer at its lower edge, which put the light out, the ring back down under the pointer,
+       the light on again: a flicker (the critic). So while it is lit, it keeps the pointer anywhere it was before it lifted: the point looked up 6 units
+       higher, as on the lifted ring */
+    const WIRE_LIFT = 6;
+    const liftedFrom = (e: PointerEvent) => {
+      const kind = litKey.split(":")[0], k = RING_KEYS.indexOf(kind as (typeof RING_KEYS)[number]);
+      if (k < 0 || !rings[k][0].hasAttribute("data-in")) return false;
+      const y = e.clientY - (WIRE_LIFT * svg.getBoundingClientRect().height) / vh, pk = PICKERS.get(svg);
+      if (pk) return fromModel(pk(e.clientX, y))?.[0] === kind;
+      return document.elementFromPoint(e.clientX, y)?.closest<SVGElement>(".s7-ring")?.dataset.ring === kind;
+    };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       over = true; lastMove = e;
       const h = hit(e);
+      if ((!h || h[0] !== litKey.split(":")[0]) && liftedFrom(e)) { if (tip.hasAttribute("data-show")) showTip(tip.dataset.key!, e); return; }   /* held */
       if (!h) {
         if (/^(intents|ai|com):/.test(litKey) && nearRing(e)) { if (tip.hasAttribute("data-show")) showTip(tip.dataset.key!, e); return; }   /* in a gap: held */
         setLit(null); showTip(null, e); return;
@@ -401,13 +486,13 @@ export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
       window.clearTimeout(stepping); window.clearTimeout(unghostT); cancelAnimationFrame(raf); io?.disconnect(); moLayer.disconnect(); PINNED.removeEventListener("change", onPin);
       near?.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll);
       art.removeEventListener("pointermove", onMove); art.removeEventListener("pointerover", onMove); art.removeEventListener("pointerleave", onLeave); svg.removeEventListener("animationend", onHotEnd);
-      svg.removeAttribute("data-build"); root.removeAttribute("data-s7-pre"); art.removeAttribute("data-tip");
+      svg.removeAttribute("data-build"); root.removeAttribute("data-s7-pre"); art.removeAttribute("data-tip"); FORMS.delete(svg);
     };
   }, []);
 
   return (
     <>
-      <svg ref={svgRef} className="stk-iso stk7" viewBox={VIEWBOX} aria-hidden="true" focusable="false" data-iso="" data-build="" style={{ "--s7-gap": `${GAP}px`, "--s7-mid": MID } as CSSProperties}>
+      <svg ref={svgRef} className="stk-iso stk7" viewBox={VIEWBOX} aria-hidden="true" focusable="false" data-iso="" data-build="" data-turn={turn ? "" : undefined} style={{ "--s7-gap": `${GAP}px`, "--s7-mid": MID } as CSSProperties}>
         <defs>
           {(["intents", "ai", "com"] as const).map((k) => (
             <clipPath key={k} id={`stk7-cover-${k}`}>{COVERS[k].map((p, i) => <polygon key={i} points={p} />)}</clipPath>
@@ -450,7 +535,7 @@ export function StackArtV7({ look = "flat" }: { look?: "flat" | "matte" }) {
         {/* the hovered cube once more, over everything (the rings' front boxes too): only it shows (D129) */}
         <Pillar copy="top" />
       </svg>
-      {look === "matte" && <StackMatteV7 />}
+      {look === "matte" && <StackMatteV7 turn={turn} />}
       <div ref={tipRef} className="s7-tip" aria-hidden="true">
         <span className="s7-tip__h"><span className="s7-tip__dot" /><span className="s7-tip__t" /></span>
         <span className="s7-tip__sub" hidden />

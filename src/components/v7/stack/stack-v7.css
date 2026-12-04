@@ -15,6 +15,18 @@
 }
 /* the drawing's top: the N cap's top vertex (y -33.5 of the viewBox, 8.17 % of its height under its top; v1's 6.63 % was its lifted pillar) on the heading's cap top */
 @media (min-width: 1280px) { .stk7.stk-iso { transform: translateY(calc(min(var(--text-h2), 6.6vh) * .1921 - 8.17%)); } }
+/* Tablets, the homepage only (its drawing turns: data-turn; Lawrence, 2 Dec 2026: "tweak the tablet layout and sizing so the graphic is still on the right
+   and not above", D338): the list, then the selected layer's detail, in the left half; the drawing beside them on the right, across both, as on desktop.
+   v1's shared rule (stack.css) puts the drawing above, full width; v8–v10 keep it. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .stk:has(.stk7[data-turn]) .stk-cols { grid-template-rows: auto 1fr; row-gap: var(--space-6); align-items: start; }
+  .stk:has(.stk7[data-turn]) .stk-list { grid-column: 1 / span 6; grid-row: 1; }
+  .stk:has(.stk7[data-turn]) .stk-panels { grid-column: 1 / span 6; grid-row: 2; }
+  /* 432 px up to ~1080, then 40 % of the screen (472 at 1180, 512 at 1279: the critic's "lopsided" wide tablets), centred in its half */
+  .stk:has(.stk7[data-turn]) .stk-art { grid-column: 7 / -1; grid-row: 1 / 3; align-self: start; width: min(100%, max(calc(var(--space-11) * 2 + var(--space-7)), 40vw)); margin: 0 auto; }
+  /* the N cap's top vertex (8.17 % of the drawing's height under its top) on the list's top, as desktop puts it on the heading's */
+  .stk:has(.stk7[data-turn]) .stk7.stk-iso { transform: translateY(-8.17%); }
+}
 
 /* a face: its fill, and a hairline of the same colour, so two faces of one surface meet without a seam (edges.ts leaves their joint undrawn, D131) */
 svg.stk7 polygon {
@@ -189,6 +201,28 @@ svg.stk7 .s7-e {
 .stk7[data-build] .s7-ring:not([data-in]) { transition: transform .56s var(--s7-leave), opacity .4s var(--s7-leave); }
 .stk7[data-build] :is(.s7-cube, .s7-ring):not([data-in]) :is(polygon, .s7-icon) {
   transition: fill .16s ease, stroke .16s ease, fill-opacity .3s var(--s7-leave), stroke-opacity .3s var(--s7-leave), opacity .3s var(--s7-leave); }
+/* D335 (Lawrence): a ring as its outline (data-wire), from when the pillar's drop is two thirds done until its row is reached: it drops in as any
+   piece does, its faces 5 % filled (D336, Lawrence: "have then be 5 percent opaque with their fill") and its outline stronger (.6, over the drawing's
+   .36: alone, the line is most of what there is of it). Its row reached, the green fills in where it is (data-fill and data-new: the arrival's fill,
+   above); scrolled back, the green goes again */
+.stk7[data-build] .s7-ring[data-wire] { --so: .6; }
+.stk7[data-build] .s7-ring[data-wire] polygon { fill-opacity: .05; stroke-opacity: 0; }
+/* D336 (Lawrence: "even in wireframe we should be able to hover over the wireframe elements and they move, and slightly lighten and the popup comes on
+   near the mouse"; then "on hover in wireframe the pieces should go to their full hover color and opacity"): an outline ring hovered (or its row) lights
+   as a filled one does, in full (its green solid, its line the lit ring's, the rest dark, the box beside the pointer), and lifts 6 units (WIRE_LIFT in
+   StackArtV7, which holds the light where it lifted from); off it, it goes back to its outline. The faces' seam strokes come on once the green is full
+   (D143: faded with it, they drew a lighter line on every edge) */
+/* a ring hovered lifts 6 units, filled or an outline (Lawrence, D336: "lift them too") */
+.stk7[data-lit="intents"] .s7-ring[data-ring="intents"], .stk7[data-lit="ai"] .s7-ring[data-ring="ai"],
+.stk7[data-lit="com"] .s7-ring[data-ring="com"] { transform: translateY(-6px); }
+.stk7[data-lit="intents"] .s7-ring[data-ring="intents"][data-wire], .stk7[data-lit="ai"] .s7-ring[data-ring="ai"][data-wire],
+.stk7[data-lit="com"] .s7-ring[data-ring="com"][data-wire] { --so: .36; }
+.stk7[data-lit="intents"] .s7-ring[data-ring="intents"][data-wire] polygon, .stk7[data-lit="ai"] .s7-ring[data-ring="ai"][data-wire] polygon,
+.stk7[data-lit="com"] .s7-ring[data-ring="com"][data-wire] polygon {
+  fill-opacity: var(--fo, 1); stroke-opacity: var(--fo, 1);
+  transition: fill .16s ease, stroke .16s ease, fill-opacity .3s ease, stroke-opacity 0s linear .3s; }
+.stk7[data-build] .s7-ring[data-wire]:not([data-new]) polygon {
+  transition: fill .16s ease, stroke .16s ease, fill-opacity .3s var(--s7-leave), stroke-opacity 0s; }
 
 /* the list while the pinned band comes into frame (data-s7-pre): no row lit; 01 NEAR Protocol lights green as the text settles, with the pillar's drop
    (D127; D135: on the text's settling, not the band's landing) */

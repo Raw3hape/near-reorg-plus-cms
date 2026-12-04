@@ -16,6 +16,8 @@ export const VB = [-328.9, -97.5, 657.9, 783.0] as const;
 export const PAD = { top: 16, bottom: 100 };
 /* true isometric: world units are sqrt(1.5) times smaller than the drawing's (a vertical move of d in the world is d in the drawing) */
 const K = Math.sqrt(1.5);
+/* the stack turns about the pillar's axis (three.js's Y); the drawing's own view is the camera at 45° (true isometric) */
+const UP = new THREE.Vector3(0, 1, 0), REST_YAW = 45;
 
 /* the still's matte paint (D148): each layer's top tone (tokens.css), NEAR Intents toned down as v6 has it, Commerce darker (critic, D148) */
 export const ALBEDO: Record<Layer, string> = { protocol: "#5fe0ae", intents: "#a6ecca", ai: "#4fd09c", com: "#21845d" };
@@ -31,10 +33,16 @@ const KEY = { at: new THREE.Vector3(-60, 320, 30), size: 640, I: 4.15 };
 /* line: its outline, as strong as the drawing has it (D150) */
 /* hot: a NEAR AI bar running hot alone (D203): its boxes (by their place in the piece), painted hotColor */
 /* passing: coming in or going away in the build (D203): it hides no outline behind it; they show through it as far as its body is clear */
-export type PieceState = { dy: number; alpha: number; present: number; top: boolean; lift: number; dark: number; line: number; color: THREE.Color; hot: number[]; hotColor: THREE.Color; passing: boolean };
+/* glass: how much the piece is there as a see-through thing (its outline's presence, 0 to 1): what is behind it, where it is see-through, is seen
+   frosted (FROST below) */
+export type PieceState = { dy: number; alpha: number; present: number; top: boolean; lift: number; dark: number; line: number; color: THREE.Color; hot: number[]; hotColor: THREE.Color; passing: boolean; glass: number };
 export type MatteGL = {
   /* joined: the pillar's cubes together, outlined as one piece */
-  render: (s: { pieces: PieceState[]; mark: number; joined: boolean }) => void;
+  /* yaw: the turn, in degrees (45, the drawing's own; the homepage's Stack turns 12 to 58 with the scroll, ../turn.ts). Camera and lights turn together, so
+     the light stays where the eye is and a face turning toward it brightens (r44's tower) */
+  render: (s: { pieces: PieceState[]; mark: number; joined: boolean; yaw?: number }) => void;
+  /* the pieces under a point (css px in the canvas), nearest first: each piece's index in PIECES and the box hit (its index in the piece) */
+  pick: (x: number, y: number) => { piece: number; box: number }[];
   resize: (cssW: number, cssH: number, dpr: number) => void;
   dispose: () => void;
 };
@@ -273,11 +281,20 @@ export async function createMatte(canvas: HTMLCanvasElement, markUrl: string): P
   scene.add(hemi);
   /* each area light's rectangle, for the occlusion: its centre, half its width and half its height, in the world */
   const LC: THREE.Vector3[] = [], LU: THREE.Vector3[] = [], LV: THREE.Vector3[] = [], LL: THREE.Color[] = [];
-  const rect = (color: THREE.ColorRepresentation, I: number, w: number, h: number, pos: THREE.Vector3, at: THREE.Vector3) => {
-    const l = new THREE.RectAreaLight(color, I, w, h); l.position.copy(pos); l.lookAt(at); scene.add(l); l.updateMatrixWorld();
+  /* each light as placed for the drawing's own turn (45°), to aim it again when the stack turns (yaw, below) */
+  const LIGHTS: { l: THREE.RectAreaLight; pos: THREE.Vector3; at: THREE.Vector3; w: number; h: number }[] = [];
+  const place = (j: number, d: number) => {
+    const { l, pos, at, w, h } = LIGHTS[j];
+    l.position.copy(pos).applyAxisAngle(UP, d); l.lookAt(at.clone().applyAxisAngle(UP, d)); l.updateMatrixWorld();
     const ax = new THREE.Vector3(), ay = new THREE.Vector3(), az = new THREE.Vector3();
     l.matrixWorld.extractBasis(ax, ay, az);
-    LC.push(pos.clone()); LU.push(ax.normalize().multiplyScalar(w / 2)); LV.push(ay.normalize().multiplyScalar(h / 2)); LL.push(new THREE.Color(color).multiplyScalar(I));
+    LC[j].copy(l.position); LU[j].copy(ax.normalize().multiplyScalar(w / 2)); LV[j].copy(ay.normalize().multiplyScalar(h / 2));
+  };
+  const rect = (color: THREE.ColorRepresentation, I: number, w: number, h: number, pos: THREE.Vector3, at: THREE.Vector3) => {
+    const l = new THREE.RectAreaLight(color, I, w, h); scene.add(l);
+    LIGHTS.push({ l, pos: pos.clone(), at: at.clone(), w, h });
+    LC.push(new THREE.Vector3()); LU.push(new THREE.Vector3()); LV.push(new THREE.Vector3()); LL.push(new THREE.Color(color).multiplyScalar(I));
+    place(LIGHTS.length - 1, 0);
   };
   rect("#ffffff", KEY.I, KEY.size, KEY.size, KEY.at, new THREE.Vector3(KEY.at.x, -400, KEY.at.z));                      // the key, over the top: first (shadowed)
   rect("#eef4f0", 2.2, 900, 1100, new THREE.Vector3(-250, -250, 900), new THREE.Vector3(0, -330, 0));                  // the fill, front left: the left faces
@@ -288,7 +305,9 @@ export async function createMatte(canvas: HTMLCanvasElement, markUrl: string): P
      takes it in as irradiance */
   const NORMALS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(([x, y, z]) => new THREE.Vector3(x, y, z));
   const MID = new THREE.Vector3(0, -330, 0), BOUNCE = 0.45;
-  const rad = NORMALS.map((n) => {
+  const rad = NORMALS.map(() => new THREE.Vector3());
+  /* worked out again whenever the lights turn with the camera (yaw) */
+  const bounce = () => NORMALS.forEach((n, k) => {
     const out = new THREE.Color(0, 0, 0);
     LC.forEach((c, j) => {
       let P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => c.clone().addScaledVector(LU[j], u).addScaledVector(LV[j], v).sub(MID));
@@ -303,8 +322,9 @@ export async function createMatte(canvas: HTMLCanvasElement, markUrl: string): P
     const sky = hemi.color.clone().multiplyScalar(hemi.intensity), ground = hemi.groundColor.clone().multiplyScalar(hemi.intensity);
     out.add(ground.lerp(sky, 0.5 + 0.5 * n.y).multiplyScalar(1 / Math.PI));
     /* the faces a corner sees are in that corner's shade too: a little under half lit (matched to the path-traced still beside the pillar and in the corners) */
-    return new THREE.Vector3(out.r, out.g, out.b).multiplyScalar(Math.PI * BOUNCE);
+    rad[k].set(out.r, out.g, out.b).multiplyScalar(Math.PI * BOUNCE);
   });
+  bounce();
   const alb = PIECES.map(() => new THREE.Vector3());
   /* a piece put back (graphite) still gives back as much light as its paint at rest, in grey: so a lit piece beside it keeps its faces (Lawrence, D151;
      with the graphite's own dark grey, the lit ring's faces by a graphite pillar went dark) */
@@ -348,7 +368,20 @@ export async function createMatte(canvas: HTMLCanvasElement, markUrl: string): P
 
   /* the camera: true isometric, orthographic, framing the viewBox and the room around it */
   const cam = new THREE.OrthographicCamera(VB[0] / K, (VB[0] + VB[2]) / K, -(VB[1] - PAD.top) / K, -(VB[1] + VB[3] + PAD.bottom) / K, 1, 6000);
-  cam.position.set(1500, 1500, 1500); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+  let yawNow = REST_YAW;
+  /* the camera on its circle round the pillar (at 45°: 1500, 1500, 1500), the lights carried with it */
+  const aim = (deg: number) => {
+    yawNow = deg;
+    const a = (deg * Math.PI) / 180, d = a - (REST_YAW * Math.PI) / 180;
+    cam.position.set(1500 * Math.SQRT2 * Math.sin(a), 1500, 1500 * Math.SQRT2 * Math.cos(a)); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+    LIGHTS.forEach((_, j) => place(j, d));
+    const k = new THREE.Vector3(KEY.at.x, KEY.at.y, KEY.at.z).applyAxisAngle(UP, d);   /* the key's occluder stays a level square (the shader's); its centre turns */
+    uni.uKey.value.set(k.x, k.y, k.z, KEY.size / 2);
+    bounce();
+    /* the N stays on the cap's top face, so it turns with it (D336, Lawrence: "have the NEAR Logo mark on the top surface track with it"; D334 kept it
+       level on screen) */
+  };
+  aim(REST_YAW);
 
   /* the outline (D150): the drawing's cream line, over the lit pieces, on the edges that show. Each frame the pieces are drawn again, off screen, as which
      piece, which way each face faces and which plane it is in, and a line goes wherever that changes from one pixel to the next: on a piece's outside
@@ -390,12 +423,15 @@ export async function createMatte(canvas: HTMLCanvasElement, markUrl: string): P
   const lineMat = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3, transparent: true, depthTest: false, depthWrite: false,
     uniforms: { tId: { value: ids.texture }, tDepth: { value: ids.depthTexture }, tHeld: { value: held.texture }, tHeldDepth: { value: held.depthTexture },
-      uThrough: { value: 0 }, uClear: { value: new Array(16).fill(0) }, uW: { value: 1 }, uInk: { value: new THREE.Vector3(245 / 255, 244 / 255, 241 / 255) } },
+      uThrough: { value: 0 }, uMode: { value: 0 }, uClear: { value: new Array(16).fill(0) }, uW: { value: 1 }, uInk: { value: new THREE.Vector3(245 / 255, 244 / 255, 241 / 255) } },
     vertexShader: /* glsl */ `void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: /* glsl */ `precision highp float;
       out vec4 outColor;
       uniform sampler2D tId; uniform sampler2D tDepth; uniform sampler2D tHeld; uniform sampler2D tHeldDepth; uniform int uW; uniform vec3 uInk;
       uniform bool uThrough; uniform float uClear[16];   // a passing piece's clearness (1 - its body's opacity), by its id
+      /* 0: every line; 1: only the lines of held pieces under a passing piece (drawn before the frost, so they blur with what is behind it, and the
+         piece's body over them does what its clearness did); 2: every line but those */
+      uniform int uMode;
       bool other(vec4 c, vec4 o) { return o.r < 0.06 || abs(o.r - c.r) > 0.06 || abs(o.g - c.g) > 0.015 || abs(o.a - c.a) > 0.002; }
       /* the line at p in one map (which piece and its depth): c, what is there */
       float edge(sampler2D tI, sampler2D tD, ivec2 p, out vec4 c) {
@@ -421,10 +457,13 @@ export async function createMatte(canvas: HTMLCanvasElement, markUrl: string): P
         ivec2 p = ivec2(gl_FragCoord.xy);
         vec4 c, h;
         float a = edge(tId, tDepth, p, c);
+        if (uMode == 1) a = 0.0;
         /* the outlines of the pieces held in place, seen through a passing piece over them, as far as it is clear */
         if (uThrough) {
           float b = edge(tHeld, tHeldDepth, p, h);
-          if (b > 0.0) a = max(a, b * (abs(c.g - h.g) < 0.015 ? 1.0 : uClear[int(c.g * 32.0 + 0.5)]));
+          bool same = abs(c.g - h.g) < 0.015; float cl = uClear[int(c.g * 32.0 + 0.5)];
+          float k = uMode == 0 ? (same ? 1.0 : cl) : uMode == 1 ? (!same && cl > 0.0 ? 1.0 : 0.0) : (same ? 1.0 : 0.0);
+          if (b > 0.0) a = max(a, b * k);
         }
         if (a <= 0.0) discard;
         outColor = vec4(uInk, a);
@@ -437,16 +476,71 @@ export async function createMatte(canvas: HTMLCanvasElement, markUrl: string): P
   const buf = new THREE.Vector2();
   const clear = lineMat.uniforms.uClear.value as number[];
 
+  /* frosted glass (Lawrence, 3 Dec 2026: "when layers are wireframe or transparent, there should be a slight blurring effect when looking through them"):
+     what is behind a see-through piece (an outline ring, a ghost cube, a piece fading in) is seen a little blurred, as the flat drawing's backdrops do it
+     (D130, D131), which the lit canvas covers. The solid pieces are drawn first, with the outlines of what passing pieces cover; that frame is copied as
+     shown (tone mapped, in the screen's colours) and blurred at half size; each see-through piece then lays the blurred copy over its own footprint, as
+     far as it is there (glass), where nothing solid is in front of it; then the see-through pieces themselves, and the rest of the outlines, sharp */
+  const FROST_PX = 1.2;   /* the blur's sigma, css px (Lawrence, D341: half the first 2.4) */
+  let fbTex = new THREE.FramebufferTexture(1, 1);
+  const soft = () => new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+  const blurA = soft(), blurB = soft();
+  const blurMat = new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+    uniforms: { tSrc: { value: null as THREE.Texture | null }, uDir: { value: new THREE.Vector2() }, uSigma: { value: 1 } },
+    vertexShader: /* glsl */ `out vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    /* one direction of a gaussian, a tap per texel of the target (uDir, in the source's uv); premultiplied colour, so it blurs into the clear canvas cleanly */
+    fragmentShader: /* glsl */ `precision highp float; in vec2 vUv; out vec4 outColor; uniform sampler2D tSrc; uniform vec2 uDir; uniform float uSigma;
+      void main() {
+        vec4 s = vec4(0.0); float w = 0.0;
+        for (int i = -8; i <= 8; i++) { float x = float(i), k = exp(-0.5 * x * x / (uSigma * uSigma)); s += texture(tSrc, vUv + uDir * x) * k; w += k; }
+        outColor = s / w;
+      }`,
+  });
+  const blurQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blurMat);
+  blurQuad.frustumCulled = false;
+  const blurScene = new THREE.Scene();
+  blurScene.add(blurQuad);
+  const frostRes = { value: new THREE.Vector2(1, 1) }, frostSoft = { value: blurB.texture };
+  const frostScene = new THREE.Scene();
+  const frostMeshes = meshes.map((m) => {
+    /* the blurred copy over what is there: dst = f x blurred + (1 - f) x dst, f the piece's glass (a constant per piece: the blend's constant alpha) */
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { tSoft: frostSoft, uRes: frostRes },
+      vertexShader: /* glsl */ `void main() { gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */ `uniform sampler2D tSoft; uniform vec2 uRes; void main() { gl_FragColor = texture2D(tSoft, gl_FragCoord.xy / uRes); }`,
+      transparent: true, depthWrite: false, depthTest: true,
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendEquationAlpha: THREE.AddEquation,
+      blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor, blendSrcAlpha: THREE.ConstantAlphaFactor, blendDstAlpha: THREE.OneMinusConstantAlphaFactor,
+    });
+    const mesh = new THREE.Mesh(m.mesh.geometry, mat);
+    mesh.visible = false;
+    frostScene.add(mesh);
+    return { mesh, mat };
+  });
+  const blur = (src: THREE.Texture, to: THREE.WebGLRenderTarget, dx: number, dy: number) => {
+    blurMat.uniforms.tSrc.value = src; blurMat.uniforms.uDir.value.set(dx, dy);
+    renderer.setRenderTarget(to); renderer.render(blurScene, cam);
+  };
+
   /* the shaders compiled before the first frame, off the main thread where the browser can (no stall as the band comes in) */
-  await Promise.all([renderer.compileAsync(scene, cam), renderer.compileAsync(idScene, cam), renderer.compileAsync(lineScene, cam)]);
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), local = new THREE.Ray(), box = new THREE.Box3(), hitAt = new THREE.Vector3();
+  frostMeshes.forEach((f) => { f.mesh.visible = true; });
+  await Promise.all([renderer.compileAsync(scene, cam), renderer.compileAsync(idScene, cam), renderer.compileAsync(lineScene, cam), renderer.compileAsync(blurScene, cam), renderer.compileAsync(frostScene, cam)]);
+  frostMeshes.forEach((f) => { f.mesh.visible = false; });
 
   return {
     resize(w, h, dpr) {
       renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
       renderer.getDrawingBufferSize(buf); ids.setSize(buf.x, buf.y); held.setSize(buf.x, buf.y);
       lineMat.uniforms.uW.value = Math.max(1, Math.round(0.8 * dpr));   /* the drawing's .8 px */
+      fbTex.dispose(); fbTex = new THREE.FramebufferTexture(buf.x, buf.y); fbTex.minFilter = fbTex.magFilter = THREE.LinearFilter;
+      blurA.setSize(Math.ceil(buf.x / 2), Math.ceil(buf.y / 2)); blurB.setSize(Math.ceil(buf.x / 2), Math.ceil(buf.y / 2));
+      blurMat.uniforms.uSigma.value = Math.max(0.5, (FROST_PX * dpr) / 2);   /* in the half-size target's texels */
+      frostRes.value.set(buf.x, buf.y);
     },
-    render({ pieces, mark: markA, joined }) {
+    render({ pieces, mark: markA, joined, yaw = REST_YAW }) {
+      if (Math.abs(yaw - yawNow) > 1e-4) aim(yaw);
       pieces.forEach((s, i) => {
         const m = meshes[i];
         m.mesh.position.y = -s.dy;
@@ -490,22 +584,74 @@ export async function createMatte(canvas: HTMLCanvasElement, markUrl: string): P
       markMat.opacity = markA;
       mark.visible = markA > 0.002;
       renderer.setRenderTarget(ids); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(idScene, cam);
-      /* while a piece passes: the map again without it (and anything else passing) */
-      const through = pieces.some((s, i) => s.passing && idMeshes[i].mesh.visible);
+      /* while a piece passes: the map again without it (and anything else passing). (D336, Lawrence: an outline ring's lines in front of the pillar are
+         drawn in full, as everywhere else; D335's critic had them sunk to a fifth there, which left those pieces "not fully there") */
+      /* the pillar's cubes, together, pass as one piece: out of this map only when all six are passing. (D338, Lawrence: "white lines where pieces connect
+         flickering" as it landed and turned: one cube passing left the next one's top showing here, and as it shares the pillar's id that joint was
+         drawn in full over the solid pillar, on and off as the cubes arrived. A pillar with one cube held is no clearer than none: clear[1] above) */
+      const pillarPassing = joined && pieces.slice(0, 6).every((s) => s.passing);
+      const out = (i: number) => pieces[i].passing && (!joined || i >= 6 || pillarPassing);
+      const through = pieces.some((s, i) => out(i) && idMeshes[i].mesh.visible);
       lineMat.uniforms.uThrough.value = through;
       if (through) {
         const vis = idMeshes.map((m) => m.mesh.visible);
-        idMeshes.forEach((m, i) => { m.mesh.visible = vis[i] && !pieces[i].passing; });
+        idMeshes.forEach((m, i) => { m.mesh.visible = vis[i] && !out(i); });
         renderer.setRenderTarget(held); renderer.clear(); renderer.render(idScene, cam);
         idMeshes.forEach((m, i) => { m.mesh.visible = vis[i]; });
       }
       renderer.setRenderTarget(null);
+      /* frosted glass (FROST_PX above): the see-through pieces (not the hovered cube, over everything and solid), as far as each is there */
+      const glassy = (i: number) => !pieces[i].top && pieces[i].alpha < 0.999;
+      const frost = pieces.map((s, i) => (glassy(i) && s.glass > 0.002 ? Math.min(1, s.glass) : 0));
+      /* ...only with something solid to see through them */
+      if (!frost.some((f) => f > 0) || !pieces.some((s, i) => !glassy(i) && !s.top && meshes[i].mesh.visible)) {
+        lineMat.uniforms.uMode.value = 0;
+        renderer.render(scene, cam);
+        renderer.autoClear = false; renderer.render(lineScene, cam); renderer.autoClear = true;
+        return;
+      }
+      const shown = meshes.map((m) => m.mesh.visible);
+      /* the solid pieces, and the outlines a passing piece covers (so they frost with them) */
+      meshes.forEach((m, i) => { m.mesh.visible = shown[i] && !glassy(i) && !pieces[i].top; });
       renderer.render(scene, cam);
-      renderer.autoClear = false; renderer.render(lineScene, cam); renderer.autoClear = true;
+      renderer.autoClear = false;
+      if (through) { lineMat.uniforms.uMode.value = 1; renderer.render(lineScene, cam); }
+      /* that frame, blurred at half size */
+      renderer.copyFramebufferToTexture(fbTex);
+      blur(fbTex, blurA, 1 / blurA.width, 0);
+      blur(blurA.texture, blurB, 0, 1 / blurB.height);
+      renderer.setRenderTarget(null);
+      /* laid over each see-through piece where nothing solid is in front of it */
+      frostMeshes.forEach((f, i) => { f.mesh.visible = frost[i] > 0; f.mesh.position.y = meshes[i].mesh.position.y; f.mat.blendAlpha = frost[i]; });
+      renderer.render(frostScene, cam);
+      /* the see-through pieces and the hovered cube over it; then the rest of the outlines */
+      meshes.forEach((m, i) => { m.mesh.visible = shown[i] && (glassy(i) || pieces[i].top); });
+      renderer.render(scene, cam);
+      meshes.forEach((m, i) => { m.mesh.visible = shown[i]; });
+      lineMat.uniforms.uMode.value = through ? 2 : 0;
+      renderer.render(lineScene, cam);
+      renderer.autoClear = true;
+    },
+    pick(x, y) {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) return [];
+      ray.setFromCamera(ndc.set((x / w) * 2 - 1, 1 - (y / h) * 2), cam);
+      const out: { piece: number; box: number; t: number }[] = [];
+      meshes.forEach((m, i) => {
+        if (!m.mesh.visible) return;
+        /* the ray in the piece's own place (its drop or parting moves it along Y) */
+        local.copy(ray.ray); local.origin.y -= m.mesh.position.y;
+        PIECES[i].boxes.forEach((b, j) => {
+          box.min.set(b.x0, b.y0, b.z0); box.max.set(b.x1, b.y1, b.z1);
+          if (local.intersectBox(box, hitAt)) out.push({ piece: i, box: j, t: hitAt.distanceTo(local.origin) });
+        });
+      });
+      return out.sort((p, q) => p.t - q.t).map(({ piece, box: b }) => ({ piece, box: b }));
     },
     dispose() {
       meshes.forEach((m) => { m.mesh.geometry.dispose(); m.mat.dispose(); });
       mark.geometry.dispose(); markMat.dispose(); tex.dispose();
+      frostMeshes.forEach((f) => f.mat.dispose()); blurQuad.geometry.dispose(); blurMat.dispose(); blurA.dispose(); blurB.dispose(); fbTex.dispose();
       idMeshes.forEach((m) => m.mat.dispose()); lineQuad.geometry.dispose(); lineMat.dispose(); ids.dispose(); ids.depthTexture?.dispose(); held.dispose(); held.depthTexture?.dispose(); renderer.dispose();
     },
   };
