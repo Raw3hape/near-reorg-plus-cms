@@ -33,15 +33,21 @@ const OX = -5.2, OS = 1.4, OH = 0.9;
 const LANES = [2.4, 3.4, 4.4, 5.4], LW = 0.5;
 const TB = 0.6, TH = 0.22;   // a landed block
 
-// the transactions: a few in the person's half, many in the agent's; on any lane never closer than a block and a gap
+// the transactions: a few in the person's half, twice as many in the agent's. Every landed block keeps its own room (r47 fix pass, review: «the
+// agent's stream piles up near tomorrow»): on its lane at least SAME apart, on a neighbouring lane at least ADJ apart along the lanes, so the blocks
+// never touch or hide one another; a transaction with no room on its lane takes the next lane that has it, or is left out
 const EVENTS: { u: number; j: number }[] = [];
 {
-  const last = [-9, -9, -9, -9], add = (u: number, j: number) => { if (Math.abs(yOf(u) - last[j]) < 0.95) return; last[j] = yOf(u); EVENTS.push({ u, j }); };
+  const SAME = 1.4, ADJ = 1.1;
+  const room = (u: number, j: number) => EVENTS.every((e) => { const dj = Math.abs(e.j - j), dy = Math.abs(yOf(e.u) - yOf(u)); return !(dj === 0 && dy < SAME) && !(dj === 1 && dy < ADJ); });
+  const add = (u: number, j0: number) => { for (let k = 0; k < 4; k++) { const j = (j0 + k) % 4; if (room(u, j)) { EVENTS.push({ u, j }); return; } } };
   for (let e = 0; e < 5; e++) add(0.05 + (e + 0.2 + 0.6 * hash(e, 5)) * (0.4 / 5), Math.floor(4 * hash(e, 6)));
-  for (let e = 0; e < 24; e++) add(0.53 + (e + 0.15 + 0.7 * hash(e, 8)) * (0.43 / 24), Math.floor(4 * hash(e, 9)));
+  for (let e = 0; e < 32; e++) add(0.53 + (e + 0.15 + 0.7 * hash(e, 8)) * (0.43 / 32), Math.floor(4 * hash(e, 9)));
 }
 const HEAD = 10, CYC = 12.6, TRAVEL = 0.75, SIGN = 0.5;   // TRAVEL: node to lane, s; SIGN: the spark's run down the brace, s, just before the drop
-const hc = coin(0, 0, 0, 0.3, 0.14, U), mc = coin(0, 0, 0, 0.2, 0.08, U);
+const hc = coin(0, 0, 0, 0.3, 0.14, U);
+// a transaction in flight: the block it lands as, smaller (r47 fix pass: one shape from the node to its lane), centred on its point
+const TS = 0.34, TZ = 0.14, mb = box(-TS / 2, -TS / 2, 0, TS, TS, TZ, U);
 const mid = (v: V): V => [v[0], v[1] + hc.cy];   // the middle of the head coin's top, from its foot
 const lerpV = (a: V, b: V, k: number): V => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 export const NEXT_VB = { x: -345, y: -70, w: 450, h: 310 };   // tight to the drawing (fix pass: larger in its cell)
@@ -63,7 +69,7 @@ export function nextGeo(t: number) {
   });
   const events = EVENTS.map((ev) => {
     const s = (u - ev.u) * HEAD, m = still ? 1 : Math.max(0, Math.min(1, s / TRAVEL)), y = yOf(ev.u), xl = LANES[ev.j];
-    // the coin's way, from the middle of the node: across the rail's top to its edge, down its side, then out along the floor to the middle of its lane
+    // the transaction's way, from the middle of the node: across the rail's top to its edge, down its side, then out along the floor to the middle of its lane
     const k = smooth(0, 1, m), across = RX1 - RMID, drop = RTOP, run = xl - RX1, L = across + drop + run, d = k * L;
     const p = d <= across ? X(RMID + d, y, RTOP) : d <= across + drop ? X(RX1, y, RTOP - (d - across)) : X(RX1 + (d - across - drop), y, 0);
     const shown = s > 0 || still;
@@ -146,11 +152,11 @@ export function NextArt({ className = "" }: { className?: string }) {
         <circle className="ca-nx-knot" r="1.6" transform={tr(g.hm)} opacity={f(g.ho)} />
       </g>
       <g className="ca-nx-sparks">{g.events.map((e, i) => <circle key={i} r="2.2" transform={tr(e.spark.p)} opacity={f(e.spark.o)} />)}</g>
-      {/* the transactions: the coin on its way, then the block it lands as */}
+      {/* the transactions: a small block on its way, then the block it lands as */}
       <g>
         {EVENTS.map((_, i) => (
           <g key={i} className="ca-nx-coin" transform={tr(g.events[i].c)} opacity={f(g.events[i].co)}>
-            <path d={mc.side} fill={SIDE_R} stroke={INK} /><ellipse cx={f(mc.cx)} cy={f(mc.cy)} rx={f(mc.rx)} ry={f(mc.ry)} fill={TOP} stroke={INK} />
+            <polygon points={mb.r} fill={SIDE_R} stroke={INK} /><polygon points={mb.l} fill={SIDE_L} stroke={INK} /><polygon points={mb.t} fill={TOP} stroke={INK} />
           </g>
         ))}
       </g>
