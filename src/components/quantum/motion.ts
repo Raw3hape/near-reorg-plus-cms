@@ -5,13 +5,17 @@
 //   - the chapter (desktop, motion on): the stage pins for 0.9 screen per step and the scroll drives one scene (scenes.ts) through the threat, the
 //     rotation and mainnet; the step's copy and the index follow, a hairline shows how far along it is; a click on an index item scrolls to its step.
 //     Phones and short screens: the steps stacked, each scene looping its own step. Reduced motion: each step's finished frame;
-//   - Beyond's rings and the roadmap's timeline run while near the view.
+//   - Beyond accounts (./BeyondIso.tsx): while on screen, mint dots run out along the spokes and a soft ring leaves the account now and then; the
+//     surface in focus lights its top, cycling every few seconds, or the one whose text is under the pointer (the list item carries .is-on);
+//   - the roadmap: the /history timeline draws its line in from the left, stage after stage, once it arrives (.is-in on .qs-tl).
+//   Reduced motion: Beyond holds a still frame (the pointer still moves the focus), the timeline is drawn.
 import { SplitText } from "gsap/SplitText";
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { smooth as smoothScroll } from "@/lib/motion/smooth";
 import { mount as gridMount } from "../v3/proof-deeper/motion";
 import { faces, stage, type Stage } from "../protocol/b/stage";
-import { atProgress, createChapter, createLayers, createRoadmap, loopU, stepParams } from "./scenes";
+import { atProgress, createChapter, loopU, stepParams } from "./scenes";
+import { collect, geo, paint } from "./BeyondIso";
 
 export function mount(root: HTMLElement, ctx: MotionCtx) {
   const { reduced, gsap, ScrollTrigger } = ctx;
@@ -74,7 +78,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
         links.forEach((a) => a.addEventListener("click", go));
         const draw = createChapter({ mono, sans });
         if (cv) local.push(stage(cv, (c, w, h, t, dt) => {
-          cur += (target - cur) * Math.min(1, dt * 7 || 1);   // the scene eases after the scroll, never jumps
+          cur += (target - cur) * Math.min(1, dt * 5 || 1);   // the scene eases after the scroll, never jumps
           draw(c, w, h, t, atProgress(cur, steps.length).params);
         }, { reduced: false, margin: "0px" }));
         const st = ScrollTrigger.create({
@@ -94,21 +98,49 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     }
   }
 
-  /* ── 3 · Beyond accounts' rings ── */
-  const layersCv = $<HTMLCanvasElement>("canvas[data-scene='layers']");
-  if (layersCv) { const draw = createLayers({ mono, sans }); stages.push(stage(layersCv, (c, w, h, t) => draw(c, w, h, t + 1.2), { reduced, still: 2.2 })); }
-
-  /* ── 4 · the roadmap's timeline (its stops at the columns' text inset) ── */
-  const roadCv = $<HTMLCanvasElement>("canvas[data-scene='roadmap']");
-  if (roadCv) {
-    const firstCol = $(".qs-rm__cols > .l-cell");
-    const draw = createRoadmap({ mono, sans, inset: () => (firstCol && parseFloat(getComputedStyle(firstCol).paddingLeft)) || 24 });
-    stages.push(stage(roadCv, draw, { reduced, still: 3.6 }));
+  /* ── 3 · Beyond accounts: the isometric account and its three surfaces ── */
+  const bySvg = $<SVGSVGElement>(".qs-by-art"), byItems = $$("[data-by]");
+  let byStop = () => {};
+  if (bySvg) {
+    const el = collect(bySvg), n = byItems.length || 3, w = [1, 0, 0];
+    let focus = 0, hold = -1, since = 0, time = 0, alive = false;
+    const set = (i: number) => {
+      if (i === focus) return;
+      focus = i; since = 0;
+      byItems.forEach((li, j) => li.classList.toggle("is-on", j === i));
+      if (reduced) { w.forEach((_, j) => { w[j] = j === i ? 1 : 0; }); paint(el, geo(0, w)); }
+    };
+    const enter = (e: Event) => { hold = Number((e.currentTarget as HTMLElement).dataset.by) || 0; set(hold); };
+    const leave = () => { hold = -1; since = 0; };
+    byItems.forEach((li) => { li.addEventListener("pointerenter", enter); li.addEventListener("pointerleave", leave); });
+    paint(el, geo(0, w));
+    let st: ScrollTrigger | null = null;
+    const tick = (_t: number, dt: number) => {
+      if (!alive) return;
+      const s = Math.min(0.05, dt / 1000);
+      time += s;
+      if (hold < 0 && (since += s) > 4.2) set((focus + 1) % n);
+      const k = 1 - Math.pow(0.92, dt / 16.7);   // the light eases from one surface to the next
+      w.forEach((v, j) => { w[j] = v + ((j === focus ? 1 : 0) - v) * k; });
+      paint(el, geo(time, w));
+    };
+    if (!reduced) {
+      st = ScrollTrigger.create({ trigger: bySvg, start: "top bottom", end: "bottom top", onToggle: (x) => { alive = x.isActive; }, onRefresh: () => { alive = ScrollTrigger.isInViewport(bySvg); } });
+      gsap.ticker.add(tick);
+    }
+    byStop = () => {
+      gsap.ticker.remove(tick); st?.kill();
+      byItems.forEach((li, j) => { li.removeEventListener("pointerenter", enter); li.removeEventListener("pointerleave", leave); li.classList.toggle("is-on", j === 0); });
+    };
   }
+
+  /* ── 4 · the roadmap: the timeline draws in once it arrives ── */
+  const tl = $(".qs-tl");
+  if (tl && !reduced) ScrollTrigger.create({ trigger: tl, start: "top 85%", once: true, onEnter: () => tl.classList.add("is-in") });
 
   return () => {
     dead = true;
-    stages.forEach((s) => s.destroy()); splits.forEach((s) => s.revert()); mm?.revert();
+    stages.forEach((s) => s.destroy()); splits.forEach((s) => s.revert()); mm?.revert(); byStop(); tl?.classList.remove("is-in");
     $$("[data-in], [data-up]").forEach((el) => el.classList.remove("is-in"));
     if (typeof grid === "function") grid();
   };

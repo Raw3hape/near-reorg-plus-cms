@@ -5,19 +5,18 @@
 //         is exposed the key is derived and its asset slips out;
 //       1 the single key rotation: the grid fades, a NEAR account card arrives (account | access key); one transaction comes in and the key turns from
 //         ED25519 to ML-DSA; a second sweep passes over the card and the new key holds;
-//       2 live on mainnet: the card docks up, three signature lanes (ML-DSA, EdDSA, ECDSA) fan into mainnet's blocks under a ticking "now" line;
-//   - Beyond accounts (light): the account at the centre in three rings (wallets, cross-chain, ownership research), a pulse running outwards;
-//   - the roadmap (light): a timeline over the four columns, its stops carrying their layers as pills; the live segment fills on a loop.
+//       2 live on mainnet: the card docks up, smaller, three signature lanes (ML-DSA, EdDSA, ECDSA) fan into mainnet's blocks under a ticking "now"
+//         line; the docked card and the lanes sit as one group centred in the frame, level with the step's text (round 46, Lawrence Dec 3 «top heavy?»).
+//   Round 46 (Lawrence: «animation pops when it moves back»): the card's dock and the lanes now spread over about twice the scroll they took (each step
+//   blends into the next over its last 30 %, the dock over the first half of step 2), and its labels scale smoothly instead of in whole pixels, so the
+//   card glides both ways. Beyond accounts and the roadmap are no longer canvases (./BeyondIso.tsx, the /history timeline in the markup).
 import { clamp01, hash, lerp, smooth } from "../protocol/b/stage";
 
 type Faces = { mono: string; sans: string };
 type Ctx = CanvasRenderingContext2D;
 
 const MINT = "#00dc8d";
-const MINT_TEXT = "#00a86b";
-const PAPER_HEX = "#f5f4f1";
 const paper = (a: number) => `rgba(245,244,241,${a})`;
-const ink = (a: number) => `rgba(38,38,38,${a})`;
 
 /* ───────────────────────────── the chapter */
 
@@ -32,7 +31,7 @@ export function stepParams(i: number, u: number): ChapterParams {
       ...ZERO, grid: 1 - 0.7 * smooth(u / 0.1) - 0.12 * smooth((u - 0.3) / 0.2), sweep: 1,
       card: smooth((u - 0.1) / 0.16), rot: clamp01((u - 0.26) / 0.46), guard: clamp01((u - 0.74) / 0.26),
     };
-    default: return { ...ZERO, grid: 0.18 * (1 - smooth(u / 0.16)), sweep: 1, card: 1, rot: 1, guard: 1, live: smooth((u - 0.3) / 0.3), dock: smooth(u / 0.3) };
+    default: return { ...ZERO, grid: 0.18 * (1 - smooth(u / 0.3)), sweep: 1, card: 1, rot: 1, guard: 1, live: smooth((u - 0.3) / 0.36), dock: smooth(u / 0.5) };
   }
 }
 
@@ -42,10 +41,10 @@ const mixParams = (a: ChapterParams, b: ChapterParams, k: number) => {
   return out;
 };
 
-/** a pinned progress p (0..1) through n steps: each holds, then blends into the next over the last 18 % of its share (the next one entering at 16 % of
+/** a pinned progress p (0..1) through n steps: each runs, then blends into the next over the last 30 % of its share (the next one entering at 16 % of
  *  its own progress, where its scene has already started). `on` is the step whose copy shows */
 export function atProgress(p: number, n: number) {
-  const HOLD = 0.82, ENTRY = 0.16;
+  const HOLD = 0.7, ENTRY = 0.16;
   const q = Math.min(n - 1e-4, Math.max(0, p * n)), i = Math.floor(q), u = q - i;
   if (i < n - 1 && u > HOLD) {
     const f = (u - HOLD) / (1 - HOLD), k = smooth(f);
@@ -77,7 +76,7 @@ export function createChapter({ mono, sans }: Faces) {
   const pill = (c: Ctx, text: string, x: number, y: number, a: number, mint: boolean, dashed = false, px = 10) => {
     if (a < 0.02) return;
     font(c, px);
-    const w = c.measureText(text).width + 2.6 * px, h = Math.round(2.6 * px);
+    const w = c.measureText(text).width + 2.6 * px, h = 2.6 * px;
     c.globalAlpha = a;
     c.fillStyle = BOX; c.strokeStyle = mint ? MINT : paper(0.8); c.lineWidth = mint ? 1.5 : 1.1;
     if (dashed) c.setLineDash([3, 3]);
@@ -96,20 +95,21 @@ export function createChapter({ mono, sans }: Faces) {
     const cell = Math.max(22, Math.min(36, (W - 28 - 40) / (1.55 * cols))), gap = 0.62 * cell;
     const gridW = cols * cell + (cols - 1) * gap, gridH = 5 * cell + 4 * gap;
     const gx = (W - gridW) / 2, gy = Math.max(60, (H - 56 - gridH) / 2);
-    // the account card (it shrinks and docks up when the lanes arrive)
+    // the account card (it shrinks and docks up when the lanes arrive); docked, the card, the rail and the lanes are one group centred in the frame
     const dock = p.dock;
-    const cardW0 = Math.min(W * (narrow ? 0.94 : 0.68), 620), cardW1 = Math.min(W * (narrow ? 0.86 : 0.52), 400);
+    const cardW0 = Math.min(W * (narrow ? 0.94 : 0.68), 620), cardW1 = Math.min(W * (narrow ? 0.8 : 0.44), 320);
     const cardW = lerp(cardW0, cardW1, dock), k = cardW / cardW0;
-    const h0 = Math.min(0.4 * cardW0, 230);
-    const cardH = lerp(h0, (cardW1 / cardW0) * h0 * 1.1, dock);
-    const cardCY = lerp((H - 56) * 0.5 - 6, 22 + cardH / 2, dock);
+    const h0 = Math.min(0.4 * cardW0, 230), h1 = (cardW1 / cardW0) * h0 * 1.12;
+    const cardH = lerp(h0, h1, dock);
+    const blk = Math.max(20, Math.min(40, 0.056 * W)), pitch = blk + 6, pxPerS = pitch / 0.6;
+    const laneGap = Math.max(blk / 2 + 12, Math.min(58, (H - 64 - h1 - 54) / 3.4));
+    const groupTop = Math.max(22, (H - (h1 + 54 + 3 * laneGap + 26)) / 2);   // the docked card, its gap to the first lane, three gaps, the last lane
+    const cardCY = lerp((H - 56) * 0.5 - 6, groupTop + h1 / 2 + (cardH - h1) / 2, dock);
     const cardX = W / 2 - cardW / 2, cardY = cardCY - cardH / 2;
     // the rail and mainnet's lanes
     const laneL = narrow ? 56 : 70, laneR = W - 14;
     const nowX = Math.round(W / 2) + 0.5, headX = nowX - 4;
-    const blk = Math.max(20, Math.min(40, 0.056 * W)), pitch = blk + 6, pxPerS = pitch / 0.6;
     const lane0 = cardY + cardH + 54;
-    const laneGap = Math.max(blk / 2 + 12, Math.min(62, (H - 18 - lane0) / 3));
     const mainY = Math.round(lane0 + 2 * laneGap) + 0.5;
     const railY = Math.round(lerp(Math.min(H - 30, gy + gridH + 19 + 64), lane0 - 22, dock));
 
@@ -222,7 +222,7 @@ export function createChapter({ mono, sans }: Faces) {
 
     /* steps 1–2: the account card, the rotation, the guard sweep, then mainnet's lanes */
     if (p.card <= 0.01) return;
-    const ca = p.card, divX = cardX + 0.52 * cardW, pad = lerp(24, 14, dock), lpx = Math.round(lerp(narrow ? 10 : 11, 10, dock));
+    const ca = p.card, divX = cardX + 0.52 * cardW, pad = lerp(24, 14, dock), lpx = lerp(narrow ? 10 : 11, 10, dock);
     c.globalAlpha = clamp01(3 * ca);
     c.fillStyle = BOX; c.beginPath(); c.roundRect(cardX - 10, cardY - 10, cardW + 20, cardH + 20, 10); c.fill();
     c.globalAlpha = ca;
@@ -245,7 +245,7 @@ export function createChapter({ mono, sans }: Faces) {
     c.globalAlpha = 1;
     cardLabel("ASSETS", cardX + pad, cardY + cardH - pad, 0.5 * ca);
     // the key slot: ED25519 slides down and out as ML-DSA slides in from above
-    const keyX = divX + (cardX + cardW - divX) / 2, keyY = cardY + 0.54 * cardH, kpx = Math.round(lerp(narrow ? 11 : 13, 10, dock));
+    const keyX = divX + (cardX + cardW - divX) / 2, keyY = cardY + 0.54 * cardH, kpx = lerp(narrow ? 11 : 13, 10, dock);
     const turn = smooth((p.rot - 0.44) / 0.3), slide = 44 * k, pq = narrow ? "ML-DSA" : "ML-DSA · FIPS-204";
     font(c, kpx);
     const slotW = c.measureText(pq).width + 2.6 * kpx + 12, slotH = 2.6 * kpx + 12;
@@ -384,157 +384,5 @@ export function createChapter({ mono, sans }: Faces) {
       });
     }
     c.globalAlpha = 1;
-  };
-}
-
-/* ───────────────────────────── Beyond accounts: the rings */
-
-const monoFont = (c: Ctx, mono: string, px = 10) => { c.font = `${px}px ${mono}`; if ("letterSpacing" in c) c.letterSpacing = "0.06em"; };
-
-export function createLayers({ mono }: Faces) {
-  const NAMES = ["WALLETS", "CROSS-CHAIN", "OWNERSHIP RESEARCH"];
-  const ALL = ["ACCOUNT-LEVEL", ...NAMES];
-  return function draw(c: Ctx, W: number, H: number, t: number) {
-    const narrow = W < 460, cy = H / 2;
-    monoFont(c, mono);
-    const labelW = narrow ? Math.max(...ALL.map((s) => c.measureText(s).width)) : 0;
-    const fit = Math.min(cy - 18, (W - 44 - labelW) / 2);
-    const cx = narrow ? (W - (2 * fit + 30 + labelW)) / 2 + fit : 0.38 * W;
-    const R = narrow ? fit : Math.min(cy - 18, cx - 14);
-    const core = 0.2 * R, ring = (R - core) / 3;
-    const phase = (t % 4.2) / 4.2, pulse = core + phase * (R - core + 20), pulseA = 1 - smooth((phase - 0.75) / 0.25);
-    const lit: number[] = [1, 0, 0, 0];
-    for (let e = 0; e < 3; e++) {
-      const r = core + ring * (e + 1), a = Math.max(0, 1 - Math.abs(pulse - r) / (0.6 * ring)) * pulseA;
-      c.lineWidth = 1; c.strokeStyle = ink(0.32);
-      if (e === 2) c.setLineDash([2, 3]);
-      c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
-      c.setLineDash([]);
-      if (a > 0.01) {
-        c.globalAlpha = a; c.strokeStyle = MINT; c.lineWidth = 1.5;
-        c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
-        c.lineWidth = 1; c.globalAlpha = 1;
-      }
-      // wallets: four square nodes; cross-chain: six round ones; research: none (dashed)
-      const n = e === 0 ? 4 : e === 1 ? 6 : 0, spin = (e === 0 ? 0.12 : -0.08) * t;
-      for (let j = 0; j < n; j++) {
-        const ang = spin + (j / n) * Math.PI * 2 + e, x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
-        c.fillStyle = PAPER_HEX; c.strokeStyle = ink(0.8);
-        if (e === 0) { c.fillRect(x - 4, y - 4, 8, 8); c.strokeRect(x - 3.5, y - 3.5, 7, 7); }
-        else { c.beginPath(); c.arc(x, y, 3.6, 0, Math.PI * 2); c.fill(); c.stroke(); }
-        if (a > 0.2) {
-          c.globalAlpha = a; c.fillStyle = MINT;
-          if (e === 0) c.fillRect(x - 2, y - 2, 4, 4);
-          else { c.beginPath(); c.arc(x, y, 1.8, 0, Math.PI * 2); c.fill(); }
-          c.globalAlpha = 1;
-        }
-      }
-      lit[e + 1] = a;
-    }
-    if (pulseA > 0.01) {
-      c.globalAlpha = 0.35 * pulseA; c.strokeStyle = MINT;
-      c.beginPath(); c.arc(cx, cy, pulse, 0, Math.PI * 2); c.stroke();
-      c.globalAlpha = 1;
-    }
-    c.fillStyle = MINT; c.strokeStyle = ink(0.9);
-    c.beginPath(); c.arc(cx, cy, core, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = PAPER_HEX;
-    c.beginPath(); c.arc(cx, cy, 2.4, 0, Math.PI * 2); c.fill();
-    // the leader lines and names, out to the right
-    const step = narrow ? 24 : 30, lx = cx + R + 22;
-    monoFont(c, mono);
-    c.textAlign = "left"; c.textBaseline = "middle";
-    ALL.forEach((name, l) => {
-      const r = l === 0 ? core : core + ring * l, y = Math.round(cy + (l - 0.5) * step) + 0.5;
-      const x = cx + Math.sqrt(Math.max(0, r * r - (y - cy) ** 2));
-      c.strokeStyle = ink(0.24);
-      c.beginPath(); c.moveTo(x, y); c.lineTo(lx, y); c.stroke();
-      c.fillStyle = ink(0.8);
-      c.beginPath(); c.arc(x, y, 2, 0, Math.PI * 2); c.fill();
-      c.fillStyle = l === 0 || lit[l] > 0.3 ? MINT_TEXT : ink(0.66);
-      c.fillText(name, lx + 8, y);
-    });
-  };
-}
-
-/* ───────────────────────────── the roadmap's timeline */
-
-export function createRoadmap({ mono, inset }: Faces & { inset: () => number }) {
-  const GROUPS = [["PROTOCOL", "ACCOUNT"], ["CHAIN SIGNATURES", "WALLETS"], ["OWNERSHIP PROOFS"], ["EPOCH SYNC", "VALIDATORS", "CONSENSUS"]];
-  const WEIGHT = [1, 0.9, 0.62, 0.36];   // how present each stop is: live, in progress, research, horizon
-  return function draw(c: Ctx, W: number, H: number, t: number) {
-    const y = Math.round(H - 34) + 0.5, pad = inset(), col = W / 4;
-    const stops = [0, 1, 2, 3].map((i) => i * col + pad + 7);   // each stop sits at its column's text inset
-    c.lineWidth = 1;
-    c.fillStyle = MINT; c.fillRect(0, y - 1, stops[0], 2);
-    c.strokeStyle = ink(0.4);
-    c.beginPath(); c.moveTo(stops[0], y); c.lineTo(stops[1], y); c.stroke();
-    c.setLineDash([2, 4]); c.strokeStyle = ink(0.32);
-    c.beginPath(); c.moveTo(stops[1], y); c.lineTo(W, y); c.stroke();
-    c.setLineDash([]);
-    // the live segment fills towards "in progress", every 5 s
-    const u = (t % 5) / 5, m = smooth(clamp01(u / 0.8)), head = stops[0] + (stops[1] - stops[0]) * 0.92 * m;
-    c.globalAlpha = 1 - smooth((u - 0.82) / 0.18);
-    c.fillStyle = MINT; c.fillRect(stops[0], y - 1, head - stops[0], 2);
-    c.beginPath(); c.arc(head, y, 3.4, 0, Math.PI * 2); c.fill();
-    c.globalAlpha = 1;
-    monoFont(c, mono);
-    GROUPS.forEach((group, l) => {
-      const x0 = stops[l] - 7, top = y - 18 - 26 * group.length + 6, w8 = WEIGHT[l];
-      c.strokeStyle = l === 0 ? MINT : ink(0.3 * w8 + 0.1);
-      if (l > 1) c.setLineDash([1.5, 3]);
-      c.beginPath(); c.moveTo(stops[l] + 0.5, y - 8); c.lineTo(stops[l] + 0.5, top + 4); c.stroke();
-      c.setLineDash([]);
-      group.forEach((name, j) => {
-        const py = top + 26 * j, pw = Math.ceil(c.measureText(name).width) + 20, px = x0 + 14;
-        c.fillStyle = PAPER_HEX;
-        c.beginPath(); c.roundRect(px + 0.5, py + 0.5, pw, 20, 10); c.fill();
-        if (l === 1) {
-          // in progress: each pill fills a little, at its own pace
-          const f = 0.25 + 0.6 * smooth(((t / 6 + 0.37 * j) % 1) / 0.9);
-          c.save();
-          c.beginPath(); c.roundRect(px + 0.5, py + 0.5, pw, 20, 10); c.clip();
-          c.fillStyle = "rgba(0,220,141,0.16)"; c.fillRect(px, py, pw * f, 21);
-          c.restore();
-        }
-        c.strokeStyle = l === 0 ? MINT : ink(0.75 * w8);
-        c.lineWidth = l === 0 ? 1.3 : 1;
-        if (l === 2) c.setLineDash([3, 2.5]); else if (l === 3) c.setLineDash([1, 2.5]);
-        c.beginPath(); c.roundRect(px + 0.5, py + 0.5, pw, 20, 10); c.stroke();
-        c.setLineDash([]); c.lineWidth = 1;
-        c.strokeStyle = l === 0 ? MINT : ink(0.3 * w8 + 0.1);
-        c.beginPath(); c.moveTo(stops[l] + 0.5, py + 10.5); c.lineTo(px + 0.5, py + 10.5); c.stroke();
-        c.textAlign = "left"; c.textBaseline = "middle";
-        c.fillStyle = l === 0 ? MINT_TEXT : ink(0.92 * w8);
-        c.fillText(name, px + 10, py + 11);
-      });
-    });
-    const node = (x: number, r: number, a: number, dash?: number[]) => {
-      c.fillStyle = PAPER_HEX; c.strokeStyle = ink(a);
-      if (dash) c.setLineDash(dash);
-      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.setLineDash([]);
-    };
-    node(stops[0], 7, 0.9);
-    c.fillStyle = MINT; c.beginPath(); c.arc(stops[0], y, 5, 0, Math.PI * 2); c.fill();
-    node(stops[1], 7, 0.8);
-    // in progress: a mint arc turning round its stop
-    c.strokeStyle = MINT; c.lineWidth = 1.6;
-    const a0 = 1.4 * t;
-    c.beginPath(); c.arc(stops[1], y, 7, a0, a0 + 0.7 * Math.PI); c.stroke();
-    c.lineWidth = 1;
-    node(stops[2], 7, 0.6, [2, 2.5]);
-    node(stops[3], 7, 0.32, [1, 3]);
-    // quarter ticks along the line, clear of the stops
-    c.strokeStyle = ink(0.22);
-    c.beginPath();
-    for (let x = stops[0] + col / 4; x < W; x += col / 4) {
-      if (stops.some((s) => Math.abs(s - x) < 10)) continue;
-      c.moveTo(Math.round(x) + 0.5, y - 3); c.lineTo(Math.round(x) + 0.5, y + 3);
-    }
-    c.stroke();
-    monoFont(c, mono);
-    c.textAlign = "left"; c.textBaseline = "top"; c.fillStyle = MINT_TEXT;
-    c.fillText("FIPS-204 / ML-DSA", stops[0] + 14, y + 12);
   };
 }

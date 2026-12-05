@@ -64,16 +64,16 @@ export const CHAPTER = {
 export const AHEAD = {
   h: "One rotation ahead.", a: "ahead",
   body: "Every blockchain will have to upgrade its cryptography. Only NEAR was architected from day one to become quantum-safe in a single transaction, not a full migration.",
-  img: "/r43/qs/qs-ahead.webp",
 };
 
+/** Beyond accounts: `mark` is each surface's label in the isometric drawing (./BeyondIso.tsx) */
 export const BEYOND = {
   h: "Beyond accounts: wallets, cross-chain, and research", a: "",   // Montreal only (Dec 3 review)
   body: "Account-level protection is the first step. NEAR is also extending quantum safety across the surfaces that hold and move assets.",
   items: [
-    { t: "Wallets.", b: "NEAR is working with software and hardware wallet builders, such as Ledger, on post-quantum support." },
-    { t: "Cross-chain.", b: "The NEAR Intents team is developing quantum-safe Chain Signatures, so users from any chain can hold assets in a quantum-safe environment even if their origin chain is slow to upgrade." },
-    { t: "Ownership research.", b: "A zero-knowledge approach lets a user prove they know the seed phrase behind an asset, a contingency for verifying rightful ownership if classical keys break." },
+    { t: "Wallets.", mark: "Wallets", b: "NEAR is working with software and hardware wallet builders, such as Ledger, on post-quantum support." },
+    { t: "Cross-chain.", mark: "Cross-chain", b: "The NEAR Intents team is developing quantum-safe Chain Signatures, so users from any chain can hold assets in a quantum-safe environment even if their origin chain is slow to upgrade." },
+    { t: "Ownership research.", mark: "Ownership research", b: "A zero-knowledge approach lets a user prove they know the seed phrase behind an asset, a contingency for verifying rightful ownership if classical keys break." },
   ],
   scene: "The account at the centre, protected; around it wallets, cross-chain and ownership research, the surfaces NEAR is extending quantum safety to.",
 };
@@ -81,7 +81,7 @@ export const BEYOND = {
 export const CONTRAST = {
   h: "How is NEAR different from other quantum-safe chains?", a: "",   // Montreal only (Dec 3 review)
   body: "Most post-quantum protection in production today is narrower than it sounds. On NEAR, quantum safety is a default account-level property, live in production, not an opt-in tool or a roadmap item.",
-  img: "/r43/qs/qs-vs.webp",
+  img: "/quantum-r46/qs-vs-near.webp",   // the glass cube with the NEAR mark inside (Lawrence, Dec 3: «make this be the near logo in the glass»)
   head: ["Alternatives", "On NEAR"],
   rows: [
     ["A quantum-safe vault or account users opt into, separate from the default wallet", "Quantum-safe keys secure the account itself, by default"],
@@ -119,8 +119,7 @@ export const PRESS = {
 };
 
 export const FAQ = {
-  h: "Quantum security FAQ", a: "FAQ",
-  img: "/r43/qs/qs-faq.webp",
+  h: "Quantum security FAQ", a: "",   // no italics, as /community (Dec 3 review)
   items: [
     { q: "Is NEAR quantum-safe?", a: "Yes. NEAR supports post-quantum signing with FIPS-204 (ML-DSA), a NIST-approved signature scheme, live on mainnet. Any NEAR account holder can rotate to quantum-safe keys in a single transaction." },
     { q: "What is post-quantum cryptography?", a: "Post-quantum cryptography, also called quantum-safe or quantum-resistant cryptography, refers to signature and encryption schemes designed to stay secure against both classical and quantum computers. NEAR uses FIPS-204 (ML-DSA), a lattice-based scheme approved by NIST." },

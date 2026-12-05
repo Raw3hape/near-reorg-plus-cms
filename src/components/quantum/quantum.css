@@ -18,15 +18,42 @@
 .qs .qs-ph { position:absolute; inset:0}
 .qs .qs-scene-cell { padding:clamp(32px, 5vh, 56px) var(--l-pad); align-items:center; display:flex}
 .qs .qs-fig { width:100%; margin:0}
-.qs .qs-cv--layers { height:clamp(300px,40vh,380px)}
-.qs .qs-pts { margin-top:8px}
-.qs .qs-pts li:first-child { background:0 0}
-.qs .qs-pts li:first-child:before { display:none}
-.qs .qs-ahead__row { grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
-.qs .qs-ahead__text { flex-direction:column; justify-content:space-between; gap:48px; min-height:clamp(360px,52vh,520px); padding-top:clamp(48px,7vh,72px); padding-bottom:clamp(44px,6vh,64px); display:flex}
-.qs .qs-ahead__h { text-wrap:balance; max-width:7em; font-family:var(--type-display-font); font-size:var(--type-display)}
+
+/* One rotation ahead. (round 46, Q5 «no image»): type only, the display heading on the left, the line low on the right, level with its last line */
+.qs .qs-ahead__row { grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.qs .qs-ahead__hc { padding-top:clamp(72px,11vh,120px); padding-bottom:clamp(56px,8vh,88px)}
+.qs .qs-ahead__h { text-wrap:balance; max-width:7em; margin:0; font-family:var(--type-display-font); font-size:var(--type-display)}
 .qs .qs-ahead__h .accent .pb-w { line-height:.92}
-.qs .qs-ahead__lede { max-width:24em; color:var(--ink)}
+.qs .qs-ahead__lc { display:flex; align-items:flex-end; padding-top:clamp(40px,6vh,64px); padding-bottom:clamp(60px,8.6vh,94px)}
+.qs .qs-ahead__lede { max-width:24em; margin:0; color:var(--ink)}
+
+/* Beyond accounts (round 46, Q6): the isometric account and its three surfaces (BeyondIso.tsx), in the Foundation's hand (foundation/e/operate.css);
+   the item in focus carries the list's mark (the ink bar and the mint dot), and the drawing lights the same surface */
+.qs .qs-by-art { display:block; width:100%; height:auto; max-height:clamp(300px,50vh,460px); overflow:visible}
+.qs .qs-by-art * { vector-effect:non-scaling-stroke}
+.qs .qs-by-art :is(polygon,ellipse,path) { stroke-width:1}
+.qs .qs-by-floor { fill:none; stroke:#111; stroke-opacity:.42; stroke-width:1.7 !important; stroke-linecap:round}
+.qs .qs-by-ring { fill:none; stroke:#111; stroke-opacity:.5}
+.qs .qs-by-ring--out { stroke-opacity:1; stroke-dasharray:.5 4; stroke-linecap:round; stroke-width:1.5 !important}
+.qs .qs-by-pulse { fill:none; stroke:var(--emerald); stroke-width:1.4 !important}
+.qs .qs-by-spokes path { fill:none; stroke:#111; stroke-dasharray:3 3}
+.qs .qs-by-runs polygon { fill:var(--emerald); stroke:#111; stroke-width:.8 !important}
+.qs .qs-by-glyph { fill:none; stroke:#111; stroke-linejoin:round; stroke-linecap:round}
+.qs .qs-by-lattice { fill:none; stroke:#111; stroke-width:2.6 !important; stroke-linecap:round}
+.qs .qs-by-node--dashed polygon { stroke-dasharray:3 2.5; fill:var(--paper)}
+.qs .qs-by-node--dashed .qs-by-lit { fill:var(--emerald); stroke-dasharray:none}
+.qs .qs-by-leads path { fill:none; stroke:#111; stroke-opacity:.5; stroke-dasharray:1 3; stroke-linecap:round}
+.qs .qs-by-chip__off { fill:rgb(245 244 241 / .38)}
+.qs .qs-by-chip text { font-family:var(--font-montreal-mono, ui-monospace, monospace); font-size:11px; letter-spacing:.07em}
+.qs .qs-pts { margin-top:8px}
+.qs .qs-pts li { transition:background-color .5s var(--ease-glide, ease)}
+.qs .qs-pts li:first-child:not(.is-on) { background:0 0}
+.qs .qs-pts li:first-child:not(.is-on):before { display:none}
+.qs .qs-pts li:first-child:not(.is-on) .pf-feats__t:before { background:rgb(38 38 38 / .45)}
+.qs .qs-pts li.is-on { background:linear-gradient(90deg, rgb(38 38 38 / .04), transparent 60%)}
+.qs .qs-pts li.is-on:before { content:""; position:absolute; left:0; top:-1px; bottom:0; width:2px; background:var(--ink)}
+.qs .qs-pts li.is-on .pf-feats__t:before { background:var(--emerald)}
+
 .qs .qs-vs__row { grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
 .qs .qs-vs__th { font-family:var(--font-montreal-mono,ui-monospace, monospace); letter-spacing:var(--type-label-tr); text-transform:uppercase; color:var(--muted); padding-top:18px; padding-bottom:16px; font-size:var(--type-label); line-height:var(--type-label-lh)}
 .qs .qs-vs__th--near { color:var(--green-text)}
@@ -36,51 +63,66 @@
 .qs .qs-vs__mk { left:var(--l-pad); background:var(--emerald); width:8px; height:8px; box-shadow:0 0 0 1px var(--ink); border-radius:50%; position:absolute; top:calc(22px + .5lh)}
 .qs .qs-rm__side { flex-direction:column; justify-content:flex-end; gap:18px; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex}
 .qs .qs-rm__sub { max-width:18em; font-family:var(--type-h3-font); font-weight:var(--type-h3-w); font-size:var(--type-h3); line-height:var(--type-h3-lh); letter-spacing:var(--type-h3-tr); text-wrap:balance}
-.qs .qs-rm__line { grid-template-columns:minmax(0,1fr)}
-.qs .qs-rm__cv-cell { padding:0}
-.qs .qs-cv--roadmap { height:168px}
-.qs .qs-rm__cols { grid-template-columns:repeat(4,minmax(0,1fr))}
-.qs .qs-rm__col { font-size:var(--type-small); color:var(--graphite); padding-top:22px; padding-bottom:clamp(36px,5vh,48px); line-height:var(--type-small-lh)}
-.qs .qs-rm__t { font-weight:var(--type-h4-w); font-size:var(--type-h4); line-height:var(--type-h4-lh); letter-spacing:var(--type-h4-tr); color:var(--ink); margin-bottom:10px; display:block}
-.qs .qs-rm__col.is-now .qs-rm__t { color:var(--ink)}
-.qs .qs-rm__b { text-wrap:pretty; max-width:22em; display:block}
+
+/* the roadmap (round 46, Q9): the /history timeline (history/x/history-x.css: hx-rail, hx-st), four stages across: each stage large over one line,
+   a square on the line, its text under it. Live now: mint; the line runs solid to the work in progress, dashed beyond. The line draws in from the
+   left as it arrives (motion.ts: .is-in); phones: it scrolls sideways under the finger, snapping to each stage */
+.qs .qs-tl__row { grid-template-columns:minmax(0,1fr)}
+.qs .qs-tl { overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; padding:clamp(48px,7vh,72px) 0 clamp(44px,6vh,64px) var(--l-pad)}
+.qs .qs-tl::-webkit-scrollbar { display:none}
+.qs .qs-tl:focus-visible { outline:2px solid var(--ink); outline-offset:-4px}
+.qs .qs-tl__track { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto auto; margin:0; padding:0 var(--l-pad) 0 0; list-style:none}
+.qs .qs-tl__st { display:grid; grid-row:span 2; grid-template-rows:subgrid; scroll-snap-align:start; scroll-margin-left:var(--l-pad)}
+.qs .qs-tl__y { align-self:end; margin:0; padding:0 clamp(24px,3vw,48px) 22px 0; max-width:7em; font-family:var(--type-h3-lg-font); font-weight:var(--type-h3-lg-w); font-size:var(--type-h3-lg); line-height:var(--type-h3-lg-lh); letter-spacing:var(--type-h3-lg-tr); color:var(--ink); text-wrap:balance}
+.qs .qs-tl__st.is-next .qs-tl__y { color:var(--muted)}
+.qs .qs-tl__body { position:relative; padding:26px clamp(24px,3vw,48px) 0 0}
+.qs .qs-tl__body:before { content:""; position:absolute; left:0; right:0; top:0; height:1px; background:var(--ink); transform-origin:0 50%}
+.qs .qs-tl__st.is-next .qs-tl__body:before { background:linear-gradient(90deg, rgb(38 38 38 / .6) 0 3px, transparent 3px 7px) 0 0 / 7px 1px repeat-x}
+.qs .qs-tl__st:last-child .qs-tl__body:before { right:auto; width:40%}
+.qs .qs-tl__dot { position:absolute; z-index:1; left:0; top:-4px; width:9px; height:9px; background:var(--paper-0); box-shadow:inset 0 0 0 1px var(--ink)}
+.qs .qs-tl__st.is-now .qs-tl__dot { background:var(--emerald); scale:1.35; box-shadow:inset 0 0 0 1px var(--ink), 0 0 0 3px rgb(0 220 141 / .18)}
+.qs .qs-tl__st.is-next .qs-tl__dot { box-shadow:inset 0 0 0 1px var(--muted)}
+.qs .qs-tl__b { max-width:22em; margin:0; font-size:var(--type-body); line-height:var(--type-body-lh); color:var(--graphite); text-wrap:pretty}
+.qs .qs-tl__st.is-next .qs-tl__b { color:var(--muted)}
+/* the arrival: the line draws from the left, stage after stage, the words rise in behind it (reduced motion: as drawn) */
+:where(.qs[data-motion]) .qs-tl__body:before { scale:0 1; transition:scale 1.1s var(--ease-settle, ease) calc(var(--i) * .24s)}
+:where(.qs[data-motion]) :is(.qs-tl__y, .qs-tl__b, .qs-tl__dot) { opacity:0; translate:0 .4em; transition:opacity .9s var(--ease-glide, ease) calc(var(--i) * .24s + .15s), translate .9s var(--ease-settle, ease) calc(var(--i) * .24s + .15s)}
+:where(.qs[data-motion]) .qs-tl__dot { translate:none}
+:where(.qs[data-motion]) .qs-tl.is-in .qs-tl__body:before { scale:1 1}
+:where(.qs[data-motion]) .qs-tl.is-in :is(.qs-tl__y, .qs-tl__b, .qs-tl__dot) { opacity:1; translate:none}
 .qs .qs-rm__foot { grid-template-columns:minmax(0,1fr)}
 .qs .qs-rm__after { flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:12px 40px; padding-top:22px; padding-bottom:24px; display:flex}
-.qs .qs-gray { background:#ebeae6}
-.qs .qs-press__row { grid-template-columns:repeat(3,minmax(0,1fr))}
-.qs .qs-press__i { flex-direction:column; align-items:flex-start; gap:22px; padding-top:clamp(40px,6vh,56px); padding-bottom:clamp(36px,5vh,48px); display:flex}
-.qs .qs-press__n { white-space:nowrap}
-.qs .qs-press__t { max-width:22em; font-size:var(--type-body); line-height:var(--type-body-lh); color:var(--graphite); text-wrap:pretty}
-.qs .qs-press__t b { color:var(--ink); font-weight:500}
-.qs .qs-press__a { font-size:var(--type-button); margin-top:auto}
-.qs .qs-faq__row { grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.qs .qs-faq__h { padding-top:clamp(48px,7vh,64px); padding-bottom:var(--l-pad); flex-direction:column; gap:36px; display:flex}
-.qs .qs-faq__ph { flex:1; min-height:240px; position:relative}
-.qs .qs-faq__list { padding:clamp(32px, 5vh, 48px) var(--l-pad) 32px}
-@media (max-width:1099px){
-  .qs .qs-rm__cols { grid-template-columns:repeat(2,minmax(0,1fr))}
-  .qs .qs-rm__cols .qs-rm__col:nth-child(n+3) { border-top:var(--hair) solid var(--l-line)}
-  .qs .qs-rm__cols .qs-rm__col:nth-child(3):before,.qs .qs-rm__line { display:none}
-}
+
+/* in the news (round 46, Q10): the system's SectionHead and StatRow (ui/system.css), as /analytics; the source named in ink */
+.qs .qs-press__src { color:var(--ink); font-weight:500}
+.qs .qs-press .ui-cell { padding-inline:var(--l-pad)}   /* the system's cells at this page's text inset, so the figures line up with the rows above */
+
+/* the FAQ (round 46, Q11): the /community pattern (community/x/community-x.css: cmx-faq), inside this page's ruled frame */
+.qs .qs-faq__in { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:40px clamp(40px,6vw,112px); align-items:start; padding-top:clamp(64px,10vh,112px); padding-bottom:clamp(64px,10vh,112px)}
+.qs .qs-faq__h { max-width:7em; margin:0; font-family:var(--type-h1-font); font-weight:var(--type-h1-w); font-size:var(--type-h1); line-height:var(--type-h1-lh); letter-spacing:var(--type-h1-tr)}
+
+/* the upgrade line (round 46, Q12): given room above and below, the heading and its button as one centred group */
+.qs .qs-up__in { display:flex; flex-direction:column; align-items:center; gap:clamp(28px,4vh,40px); padding-top:clamp(96px,15vh,168px); padding-bottom:clamp(96px,15vh,168px); text-align:center}
+.qs .qs-up__h { max-width:16em; margin:0; text-wrap:balance}
+.qs .qs-up__act { margin:0}
+
 @media (max-width:859px){
-  .qs :is(.qs-pair,.qs-ahead__row,.qs-vs__row,.qs-faq__row,.qs-press__row,.qs-rm__cols) { grid-template-columns:minmax(0,1fr)}
-  .qs :is(.qs-pair,.qs-ahead__row,.qs-faq__row,.qs-press__row,.qs-rm__cols)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line)}
-  .qs :is(.qs-pair,.qs-ahead__row,.qs-faq__row,.qs-press__row,.qs-rm__cols)>.l-cell+.l-cell:before,.qs .qs-vs__row--h,.qs .qs-vs__row>.l-cell+.l-cell:before { display:none}
+  .qs :is(.qs-pair,.qs-ahead__row,.qs-vs__row) { grid-template-columns:minmax(0,1fr)}
+  .qs :is(.qs-pair,.qs-ahead__row)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line)}
+  .qs :is(.qs-pair,.qs-ahead__row)>.l-cell+.l-cell:before,.qs .qs-vs__row--h,.qs .qs-vs__row>.l-cell+.l-cell:before { display:none}
   .qs .qs-vs__alt { padding-bottom:8px}
   .qs .qs-vs__near { padding-top:8px}
   .qs .qs-vs__mk { top:calc(4px + .5lh)}
-  .qs .qs-ahead__text { min-height:0}
   .qs .qs-ph-cell { min-height:280px}
-}
-.qs .qs-press__n .pf-num__u { margin-left:.22em}
-.qs .qs-up__row { grid-template-columns:3fr 1fr; display:grid}
-.qs .qs-up__text { padding-top:clamp(40px,5vw,72px); padding-bottom:clamp(40px,5vw,72px)}
-.qs .qs-up__h { max-width:16em; margin:0}
-.qs .qs-up__act { justify-content:flex-start; align-items:flex-end; padding-bottom:clamp(40px,5vw,72px); display:flex}
-@media (max-width:859px){
-  .qs .qs-up__row { grid-template-columns:1fr}
-  .qs .qs-up__text { padding-bottom:20px}
-  .qs .qs-up__act { padding-top:0}
+  .qs .qs-ahead__hc { padding-bottom:28px}
+  .qs .qs-ahead__lc { padding-top:28px; padding-bottom:40px}
+  .qs .qs-ahead__row>.l-cell+.l-cell { border-top:0}
+  .qs .qs-tl { padding:36px 0 36px 16px}
+  .qs .qs-tl__track { grid-template-columns:repeat(4, min(78vw, 320px))}
+  .qs .qs-tl__y { padding-bottom:16px}
+  .qs .qs-tl__body { padding:22px 24px 0 0}
+  .qs .qs-faq__in { grid-template-columns:minmax(0,1fr); gap:32px}
+  .qs .qs-up__in { padding-top:72px; padding-bottom:72px}
 }
 .qs .qs-idx .pb-idx__i b { font-weight:500}
 .qs .qs-idx__go { color:inherit; text-decoration:none}

@@ -2,30 +2,31 @@
 // the final Protocol page's pieces (the hero, the proof row, the light run, Go deeper: protocol/final and protocol/b) with its own parts (.qs-*):
 //   1 hero: "Quantum security" (the small h1), the headline, the line and the button (down to the roadmap) | the lattice behind its glass shield
 //     (Figma 1280:185; ./HeroLattice.tsx: it arrives after the transition and the words, draws in, then loops: ./hero-live.ts);
-//   2 the proof row: six statements;
+//   2 the proof row: six statements (no green rule over it since round 46, Lawrence Dec 3 «No green line»);
 //   3 the chapter (dark band): the intro, then a pinned stage driving one canvas scene (./scenes.ts) through three steps: the quantum threat, the single
 //     key rotation, post-quantum signing live on mainnet; the index links to each step;
-//   4 the light run: One rotation ahead. (photo) · Beyond accounts (the rings) · How is NEAR different (photo, then the table) · the roadmap (the
-//     timeline over four columns);
-//   5 in the news: a gray band of three press items;
-//   6 the FAQ (photo | five questions, the first open) and the upgrade line with its button;
+//   4 the light run: One rotation ahead. (type only) · Beyond accounts (the isometric account and its three surfaces: ./BeyondIso.tsx) · How is
+//     NEAR different (the glass cube with the NEAR mark, then the table) · the roadmap (the /history timeline: big stages on one line);
+//   5 in the news: three sourced figures in the system's StatRow (as /analytics);
+//   6 the FAQ (the /community pattern: heading | questions, no numbers, no photo) and the upgrade line with its button, given room;
 //   7 Go deeper (B's: two covers | the rows): the CMS's newest posts (lib/blog/deeper.ts, read by the route), the reference's four items filling any gap;
 //     the close is the route's (./QsClose.tsx).
 // Copy: ./content.ts. Motion: ./motion.ts. Styles: protocol B's and final's (the page runs under .pr-b .pr-f) and ./quantum.css (.qs).
 import { Acc, Btn, Deeper, More, Spacer, type DeeperItem } from "../protocol/b/parts";
 import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP, UPGRADE } from "./content";
+import { BeyondArt } from "./BeyondIso";
 import { HeroLattice } from "./HeroLattice";
 import { QsRoot } from "./QsRoot";
-import { Faq } from "@/components/ui";
+import { Faq, SectionHead, StatRow } from "@/components/ui";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
 import "./quantum.css";
 
 /** a photo filling its cell (the reference's .l-ph plates) */
-const Photo = ({ src, className = "" }: { src: string; className?: string }) => (
+const Photo = ({ src }: { src: string }) => (
   // eslint-disable-next-line @next/next/no-img-element -- the grid's own photo plate markup (lazy, decoded off the main thread), as the homepage's
-  <div className={`l-ph qs-ph ${className}`} data-ph=""><img className="l-img" src={src} alt="" loading="lazy" decoding="async" /></div>
+  <div className="l-ph qs-ph" data-ph=""><img className="l-img" src={src} alt="" loading="lazy" decoding="async" /></div>
 );
 
 /** `deeper`: Go deeper's items (the route reads them: lib/blog/deeper.ts); none: the reference's own */
@@ -49,7 +50,6 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
         {/* ───────────── 2 · the proof row */}
         <section className="l-sec pf-top" aria-label="Quantum security at a glance">
           <ul className="l-row l-proof__row pf-proof qs-proof" data-row="">
-            <li className="l-green" aria-hidden="true" role="presentation" />
             {PROOF.map((f, i) => (
               <li key={f.v} className="l-cell l-fig pf-fig" style={{ ["--i" as string]: i }}>
                 <p className="l-fig__v qs-fig__v">{f.v}</p>
@@ -79,7 +79,6 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
             <div className="pb-steps">
               {CHAPTER.steps.map((s, i) => (
                 <article key={s.id} id={s.id} className="pb-step" data-step={i} data-of={i} aria-labelledby={`qs-st-${i}`}>
-                  <p className="pb-step__n" aria-hidden="true">{s.n}</p>
                   <h3 id={`qs-st-${i}`} className="pb-step__h">{s.h}</h3>
                   <p className="pb-step__b">{s.body}</p>
                   {s.points && (
@@ -107,11 +106,8 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
         <section className="l-sec qs-ahead" aria-labelledby="qs-ah-t">
           <Spacer after />
           <div className="l-row qs-ahead__row" data-row="">
-            <div className="l-cell qs-ahead__text">
-              <h2 id="qs-ah-t" className="l-display qs-ahead__h" data-split=""><Acc h={AHEAD.h} a={AHEAD.a} /></h2>
-              <p className="l-lede qs-ahead__lede" data-rv="">{AHEAD.body}</p>
-            </div>
-            <div className="l-cell qs-ph-cell"><Photo src={AHEAD.img} /></div>
+            <div className="l-cell qs-ahead__hc"><h2 id="qs-ah-t" className="l-display qs-ahead__h" data-split=""><Acc h={AHEAD.h} a={AHEAD.a} /></h2></div>
+            <div className="l-cell qs-ahead__lc"><p className="l-lede qs-ahead__lede" data-rv="">{AHEAD.body}</p></div>
           </div>
         </section>
 
@@ -122,12 +118,14 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
               <h2 id="qs-by-t" className="l-h2 pf-h2" data-split=""><Acc h={BEYOND.h} a={BEYOND.a} /></h2>
               <p className="pf-body qs-body" data-rv="">{BEYOND.body}</p>
               <ul className="pf-feats qs-pts">
-                {BEYOND.items.map((it) => <li key={it.t} data-rv=""><span className="pf-feats__t">{it.t}</span> <span className="pf-feats__b">{it.b}</span></li>)}
+                {BEYOND.items.map((it, i) => (
+                  <li key={it.t} className={i === 0 ? "is-on" : undefined} data-by={i} data-rv=""><span className="pf-feats__t">{it.t}</span> <span className="pf-feats__b">{it.b}</span></li>
+                ))}
               </ul>
             </div>
             <div className="l-cell qs-scene-cell">
-              <figure className="qs-fig" data-rv="">
-                <canvas className="pb-cv qs-cv--layers" data-scene="layers" aria-hidden="true" />
+              <figure className="qs-fig qs-by" data-rv="">
+                <BeyondArt />
                 <figcaption className="sr-only">{BEYOND.scene}</figcaption>
               </figure>
             </div>
@@ -166,14 +164,23 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
               <p className="pf-body qs-body" data-rv="">{ROADMAP.body}</p>
             </div>
           </div>
-          <div className="l-row qs-rm__line" data-row="">
-            <div className="l-cell qs-rm__cv-cell"><canvas className="pb-cv qs-cv--roadmap" data-scene="roadmap" aria-hidden="true" /></div>
+          {/* the /history timeline (history/x: hx-rail): each stage large over one line, a square on the line, its text under it; the live stage in
+              mint, the line dashed past the work in progress. Phones: the line scrolls sideways under the finger, snapping to each stage */}
+          <div className="l-row qs-tl__row" data-row="">
+            <div className="l-cell qs-tl" tabIndex={0} role="region" aria-labelledby="qs-rm-t">
+              <ol className="qs-tl__track" data-tl="">
+                {ROADMAP.cols.map((c, i) => (
+                  <li key={c.t} className={`qs-tl__st${i === 0 ? " is-now" : i > 1 ? " is-next" : ""}`} style={{ ["--i" as string]: i }} aria-current={i === 0 ? "step" : undefined}>
+                    <h3 className="qs-tl__y">{c.t}</h3>
+                    <div className="qs-tl__body">
+                      <i className="qs-tl__dot" aria-hidden="true" />
+                      <p className="qs-tl__b">{c.b}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
-          <ol className="l-row qs-rm__cols" data-row="">
-            {ROADMAP.cols.map((c, i) => (
-              <li key={c.t} className={`l-cell qs-rm__col${i === 0 ? " is-now" : ""}`} data-rv=""><b className="qs-rm__t">{c.t}</b> <span className="qs-rm__b">{c.b}</span></li>
-            ))}
-          </ol>
           <div className="l-row qs-rm__foot" data-row="">
             <div className="l-cell qs-rm__after">
               <p className="pf-body" data-rv="">{ROADMAP.after}</p>
@@ -186,38 +193,24 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
       {/* ───────────── 5 · in the news */}
       <section id="news" className="l-sec qs-press" aria-labelledby="qs-pr-t">
         <Spacer after />
-        <div className="qs-gray">
-          <div className="l-row l-head pb-head qs-press__head" data-row="">
-            <div className="l-cell l-head__cell">
-              <div>
-                <h2 id="qs-pr-t" className="l-h2 pb-h2" data-split="">{PRESS.h}</h2>
-                <p className="pb-sub pb-head__sub" data-rv="">{PRESS.sub}</p>
-              </div>
-            </div>
-          </div>
-          <ul className="l-row qs-press__row" data-row="">
-            {PRESS.items.map((it) => (
-              <li key={it.n} className="l-cell qs-press__i">
-                <p className="pf-num qs-press__n" data-rv="" aria-hidden="true">{it.n}<span className="pf-num__u">{it.u}</span></p>
-                <p className="qs-press__t" data-rv=""><b>{it.src}</b> {it.sep}{it.t}</p>
-                <p className="qs-press__a" data-rv=""><More l={it.link} /></p>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {/* the system's head and figures (ui/SectionHead, ui/StatRow), as /analytics shows its sourced numbers: value and unit, what it says, the source */}
+        <SectionHead id="qs-pr-t" title={PRESS.h} lede={PRESS.sub} />
+        <StatRow items={PRESS.items.map((it) => ({
+          value: it.n, unit: it.u,
+          caption: <><b className="qs-press__src">{it.src}</b> {it.sep}{it.t}</>,
+          note: <More l={it.link} />,
+        }))} />
       </section>
 
       {/* ───────────── 6 · the FAQ and the upgrade line */}
       <div className="pf-light">
         <section id="faq" className="l-sec qs-faq" aria-labelledby="qs-fq-t">
           <Spacer after />
-          <div className="l-row qs-faq__row" data-row="">
-            <div className="l-cell qs-faq__h">
-              <h2 id="qs-fq-t" className="l-h2 pf-h2" data-split=""><Acc h={FAQ.h} a={FAQ.a} /></h2>
-              <Photo src={FAQ.img} className="qs-faq__ph" />
-            </div>
-            <div className="l-cell qs-faq__list">
-              <Faq items={FAQ.items} numbered openFirst name="qs-faq" />
+          {/* the /community FAQ (community/x: cmx-faq): the heading at its size on the left, the questions on the right, no numbers, none open */}
+          <div className="l-row" data-row="">
+            <div className="l-cell qs-faq__in">
+              <div className="qs-faq__head"><h2 id="qs-fq-t" className="qs-faq__h" data-split=""><Acc h={FAQ.h} a={FAQ.a} /></h2></div>
+              <div className="qs-faq__list"><Faq items={FAQ.items} name="qs-faq" /></div>
             </div>
           </div>
         </section>
@@ -226,9 +219,11 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
       <div className="pf-light">
         <section className="l-sec qs-up" aria-labelledby="qs-up-t">
           <Spacer after />
-          <div className="l-row qs-up__row" data-row="">
-            <div className="l-cell qs-up__text"><h2 id="qs-up-t" className="l-h2 pb-h2 qs-up__h" data-split=""><Acc h={UPGRADE.h} a={UPGRADE.a} /></h2></div>
-            <div className="l-cell qs-up__act" data-rv=""><Btn l={UPGRADE.cta} /></div>
+          <div className="l-row" data-row="">
+            <div className="l-cell qs-up__in">
+              <h2 id="qs-up-t" className="l-h2 pb-h2 qs-up__h" data-split=""><Acc h={UPGRADE.h} a={UPGRADE.a} /></h2>
+              <p className="qs-up__act" data-rv=""><Btn l={UPGRADE.cta} /></p>
+            </div>
           </div>
         </section>
       </div>
