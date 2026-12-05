@@ -97,7 +97,14 @@
 .ca .ca-ic.is-on.is-rew .ca-ic-g { scale: 0.4; transition-duration: 0.2s; transition-delay: 0s; }
 
 /* C5 · C6 Unlocks: the isometric of one account and its chains (AccountHub.tsx), after the Foundation's «How the Foundation operates» */
-.ca .ca-hub-fig { width: 100%; max-width: 600px; margin: 0; }
+.ca .ca-hub-fig { width: 100%; max-width: 680px; margin: 0; }
+.ca .ca-hub-mfig { display: none; }
+@media (min-width: 860px) { .ca .ca-unl__stick { padding-inline: clamp(4px, 0.6vw, 12px); } }   /* fix pass: the plate ~10 % larger */
+@media (max-width: 859.98px) {
+  .ca .ca-unl__art { display: none; }
+  .ca .ca-unl__row > .l-cell.ca-unl__list { border-top: 0; }
+  .ca .ca-hub-mfig { display: block; max-width: none; width: calc(100% + 16px); margin: 0 -8px 22px; }
+}
 .ca .ca-hub { display: block; width: 100%; height: auto; overflow: visible; }
 .ca .ca-hub * { vector-effect: non-scaling-stroke; }
 .ca .ca-hub :is(polygon, ellipse, path) { stroke-width: 1; }
@@ -106,7 +113,7 @@
 .ca .ca-hub-ring path { vector-effect: none; fill: none; stroke: #111; stroke-width: 1.15 !important; stroke-linejoin: round; }
 .ca .ca-hub-sign, .ca .ca-hub-mark { fill: none; stroke: #111; stroke-opacity: 0.75; stroke-linejoin: round; }
 .ca .ca-hub-pulse { fill: none; stroke: var(--emerald); stroke-width: 1.6 !important; }
-.ca .ca-hub-pulse--hub { stroke: #111; stroke-opacity: 0.6; }
+.ca .ca-hub-pulse--hub { stroke: #111; stroke-opacity: 0.85; stroke-width: 1.8 !important; }
 .ca .ca-hub-peer { fill: var(--emerald); stroke: #111; stroke-width: 0.8 !important; }
 
 /* C13 the figures: the shared StatRow (/analytics' boxes and roles) on the dark band, each one's name above its figure */
@@ -124,8 +131,13 @@
   .ca .ca-rails__eco > .l-cell.ca-eco__r { padding-top: 14px; border-top: 0; }
 }
 
-/* C12 the closing line on the system: the shared Statement, set low in its cell beside the photo */
-.ca .ca-sys__real .ui-statement { color: var(--ink); }
+/* C12 the closing line on the system, set as /economics sets its flywheel line (economics-x.css .ex-statement):
+   the h3 role, a 30em measure, in the wide 7fr cell, the photo in the 5fr one; low in its cell */
+@media (min-width: 860px) {
+  .ca .ca-sys__row2 { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .ca .ca-sys__row2 > .ca-sys__real { padding: 48px var(--l-pad) 52px calc(var(--l-pad) * 2); }
+}
+.ca .ca-real { max-width: 30em; margin: 0; color: var(--ink); text-wrap: pretty; }
 
 /* C16 next: the isometric of one account, today to tomorrow (NextIso.tsx) */
 .ca .ca-nx { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -145,6 +157,14 @@
 .ca .ca-nx text, .ca .ca-nx-t { fill: #262626; fill-opacity: 0.6; font-family: var(--font-montreal-mono, var(--sans)); font-size: 10px; letter-spacing: 0.08em; }
 .ca .ca-nx-t--ink { fill-opacity: 0.9; }
 @media (max-width: 859.98px) { .ca .ca-nx text, .ca .ca-nx-t { font-size: 14px; } }
+/* fix pass: the drawing larger and seated low in its cell, its foot level with the end of the text column; on small phones only
+   TODAY and TOMORROW stay (A PERSON / AN AGENT would fall to ~5 px) */
+.ca .ca-next__fig { aspect-ratio: 450 / 310; }
+@media (min-width: 860px) {
+  .ca .ca-next__art { align-items: flex-end; padding-bottom: clamp(48px, 7vh, 72px); }
+  .ca .ca-next__fig { width: calc(100% + var(--l-pad) * 1.4); margin: 0 calc(var(--l-pad) * -0.8) 0 calc(var(--l-pad) * -0.6); flex: none; }
+}
+@media (max-width: 559.98px) { .ca .ca-nx-t--op { display: none; } .ca .ca-nx text, .ca .ca-nx-t { font-size: 17px; } }
 
 /* the chapter's index: plain links to their steps (the click scrolls to the step's share of the pin: motion.ts) */
 .ca .pb-idx__go { color: inherit; transition: color 0.3s var(--ease-tick); }

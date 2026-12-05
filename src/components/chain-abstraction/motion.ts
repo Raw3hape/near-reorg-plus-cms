@@ -116,6 +116,19 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
       offs.push(() => { gsap.ticker.remove(tick); io.disconnect(); });
     } else if (el) paintHub(el, hubGeo(target, 0));
     offs.push(() => { cancelAnimationFrame(raf); unl.classList.toggle("is-live", false); });
+    // phones: each step's own plate runs its state while it is near the view (hidden on desktop, so never near there)
+    if (!reduced) {
+      $$<HTMLElement>("figure[data-hub-m]", unl).forEach((fig) => {
+        const msvg = $<SVGSVGElement>("svg", fig), mel = msvg ? collectHub(msvg) : null, k = Number(fig.dataset.hubM);
+        if (!mel || !msvg) return;
+        let mnear = false, mt = 0;
+        const io = new IntersectionObserver(([e]) => { mnear = e.isIntersecting; }, { rootMargin: "10% 0px" });
+        io.observe(msvg);
+        const tick = (_t: number, dt: number) => { if (!mnear) return; mt += dt / 1000; paintHub(mel, hubGeo(k, mt)); };
+        gsap.ticker.add(tick);
+        offs.push(() => { gsap.ticker.remove(tick); io.disconnect(); });
+      });
+    }
   }
 
   /* ── System: a legend line lights its layer, a layer its line ── */

@@ -36,18 +36,21 @@ const EVENTS: { u: number; j: number }[] = [];
   for (let e = 0; e < 24; e++) add(0.53 + (e + 0.15 + 0.7 * hash(e, 8)) * (0.43 / 24), Math.floor(4 * hash(e, 9)));
 }
 const HEAD = 10, CYC = 12.6, TRAVEL = 0.6;
-export const NEXT_VB = { x: -352, y: -80, w: 460, h: 326 };
+export const NEXT_VB = { x: -345, y: -70, w: 450, h: 310 };   // tight to the drawing (fix pass: larger in its cell)
 
 /* ───────────────────────── the scene as a function of the clock ───────────────────────── */
 export type NextGeo = ReturnType<typeof nextGeo>;
 export function nextGeo(t: number) {
   const still = t === 0, tau = still ? HEAD : t % CYC;
   const u = Math.min(1, tau / HEAD), live = still ? 1 : 1 - smooth(11.3, 12.2, tau);
-  const agent = smooth(0.46, 0.54, u), yh = yOf(u);
+  // the loop seam: the mint line and its head fade out with the blocks, and the head fades back in at today (never a one-frame jump);
+  // the hand-over runs back to the person while everything clears, so the restart finds the person already in charge
+  const inn = still ? 1 : smooth(0, 0.7, tau);
+  const agent = smooth(0.46, 0.54, u) * live, yh = yOf(u);
   const head = X(RMID, yh, RTOP);
   const ops = OPS.map((o, i) => {
     const a = i ? agent : 1 - agent, top = X(OX + OS / 2, yOf(o.u), OH);
-    return { o: 0.32 + 0.68 * a, brace: `M${pt(top)}L${pt(head)}`, bo: a * live };
+    return { o: 0.4 + 0.6 * a, lo: 0.55 + 0.45 * a, brace: `M${pt(top)}L${pt(head)}`, bo: a * live * inn };
   });
   const events = EVENTS.map((ev) => {
     const s = (u - ev.u) * HEAD, m = still ? 1 : Math.max(0, Math.min(1, s / TRAVEL)), y = yOf(ev.u), xl = LANES[ev.j];
@@ -63,7 +66,7 @@ export function nextGeo(t: number) {
       pulse: r >= 0 && r < 1 ? { k: 0.5 + 0.9 * r, o: live * (1 - r) } : { k: 1, o: 0 },
     };
   });
-  return { head, ho: live, line: `M${pt(X(RMID, Y0, RTOP))}L${pt(head)}`, ops, events };
+  return { head, ho: live * inn, lo: live, line: `M${pt(X(RMID, Y0, RTOP))}L${pt(head)}`, ops, events };
 }
 
 /* ───────────────────────── the drawing ───────────────────────── */
@@ -112,15 +115,16 @@ export function NextArt({ className = "" }: { className?: string }) {
         <g key={o.label} className="ca-nx-op" opacity={f(g.ops[i].o)}>
           <Box b={[OX, yOf(o.u) - OS / 2, 0, OS, OS, OH]} />
           <path className="ca-nx-glyph" d={GLYPHS[i]} transform={onTop(X(OX, yOf(o.u) - OS / 2, OH))} />
-          <text className="ca-nx-t" textAnchor="middle" {...lab(X(OX + OS / 2, yOf(o.u), OH), -30)}>{o.label}</text>
         </g>
       ))}
+      {/* who operates it: the words stay readable when their block is dimmed (hidden on small phones, where TODAY and TOMORROW carry it) */}
+      {OPS.map((o, i) => <text key={o.label} className="ca-nx-t ca-nx-t--op" textAnchor="middle" opacity={f(g.ops[i].lo)} {...lab(X(OX + OS / 2, yOf(o.u), OH), -30)}>{o.label}</text>)}
       <g className="ca-nx-braces">{g.ops.map((o, i) => <path key={i} d={o.brace} opacity={f(o.bo)} />)}</g>
       {/* the rail: its posts, the rail, the mint line carried so far and the way ahead */}
       <g className="ca-nx-posts">{POSTS.map((y) => <path key={y} d={seg([[RMID, y, 0], [RMID, y, RZ]])} />)}</g>
       <Box b={[RX0, Y1, RZ, RX1 - RX0, Y0 - Y1, RH]} />
       <path className="ca-nx-ahead" d={seg([[RMID, Y0, RTOP], [RMID, Y1, RTOP]])} />
-      <path className="ca-nx-line" d={g.line} />
+      <path className="ca-nx-line" d={g.line} opacity={f(g.lo)} />
       <g className="ca-nx-head" transform={tr(g.head)} opacity={f(g.ho)}>
         <path d={hc.side} fill={SIDE_R} stroke={INK} /><ellipse cx={f(hc.cx)} cy={f(hc.cy)} rx={f(hc.rx)} ry={f(hc.ry)} fill={GREEN} stroke={INK} />
       </g>
@@ -145,12 +149,9 @@ export function NextArt({ className = "" }: { className?: string }) {
           );
         })}
       </g>
-      {/* the words: when, what, where */}
+      {/* the words: only when (Dec 4 review: fewer labels; the rail and the lanes carry «one account» and «across networks» as a picture) */}
       <text className="ca-nx-t" {...lab(X(RX0, Y0 + 0.9, RTOP), 4)} textAnchor="end">TODAY</text>
       <text className="ca-nx-t" {...lab(X(RX0, Y1 - 0.9, RTOP), 4)} textAnchor="start">TOMORROW</text>
-      {/* the account's name lies on the floor along the rail, like a marking on a road (a along −y, its glyphs' feet toward the lanes) */}
-      <text className="ca-nx-t ca-nx-t--ink" transform={`matrix(${f(C)},${f(-0.5)},${f(C)},${f(0.5)},${pt(X(RX1 + 0.55, yOf(0.05)))})`}>ONE ACCOUNT</text>
-      <text className="ca-nx-t" {...lab(X(LANES[3] + 0.9, yOf(0.12)), 14)} textAnchor="start">ACROSS NETWORKS</text>
     </svg>
   );
 }
@@ -160,7 +161,7 @@ export function collectNext(svg: SVGSVGElement) {
   const q = <T extends Element>(s: string) => Array.from(svg.querySelectorAll<T>(s));
   const tiles = q<SVGGElement>(".ca-nx-tile").sort((a, b) => +a.dataset.i! - +b.dataset.i!);
   return {
-    ops: q<SVGGElement>(".ca-nx-op"), braces: q<SVGPathElement>(".ca-nx-braces path"), line: svg.querySelector<SVGPathElement>(".ca-nx-line")!,
+    ops: q<SVGGElement>(".ca-nx-op"), labs: q<SVGTextElement>(".ca-nx-t--op"), braces: q<SVGPathElement>(".ca-nx-braces path"), line: svg.querySelector<SVGPathElement>(".ca-nx-line")!,
     head: svg.querySelector<SVGGElement>(".ca-nx-head")!, ways: q<SVGPathElement>(".ca-nx-ways path"), coins: q<SVGGElement>(".ca-nx-coin"),
     tiles, pulses: tiles.map((g) => g.querySelector<SVGEllipseElement>(".ca-nx-pulse")!),
   };
@@ -168,8 +169,9 @@ export function collectNext(svg: SVGSVGElement) {
 /** paint a frame of nextGeo() */
 export function paintNext(el: ReturnType<typeof collectNext>, g: NextGeo) {
   el.ops.forEach((n, i) => n.setAttribute("opacity", f(g.ops[i].o)));
+  el.labs.forEach((n, i) => n.setAttribute("opacity", f(g.ops[i].lo)));
   el.braces.forEach((n, i) => { n.setAttribute("d", g.ops[i].brace); n.setAttribute("opacity", f(g.ops[i].bo)); });
-  el.line.setAttribute("d", g.line);
+  el.line.setAttribute("d", g.line); el.line.setAttribute("opacity", f(g.lo));
   el.head.setAttribute("transform", tr(g.head)); el.head.setAttribute("opacity", f(g.ho));
   g.events.forEach((e, i) => {
     el.ways[i].setAttribute("opacity", f(e.way));

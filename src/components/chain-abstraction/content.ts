@@ -20,15 +20,15 @@ export const HERO = {
 export const WHY = {
   label: "Why chain abstraction matters",
   items: [
-    { k: "place", h: "Your whole onchain life, in one place", b: "one account holds everything and reaches everything needed." },
+    { k: "place", h: "Your whole onchain life, in one place", b: "One account holds everything and reaches everything needed." },
     { k: "move", h: "Do it in one move", b: "What used to take six steps takes one. No bridging, wrapping, or checking gas." },
-    { k: "next", h: "Built for what's next", b: "people use it today; the same rails are ready for the agents that will transact on your behalf tomorrow." },
+    { k: "next", h: "Built for what's next", b: "People use it today; the same rails are ready for the agents that will transact on your behalf tomorrow." },
   ],
 };
 
 export const UNLOCKS = {
-  h: "What Chain Abstraction Unlocks",
-  accent: "Unlocks",
+  h: "What chain abstraction unlocks",
+  accent: "unlocks",
   photo: { src: "/r43/ca/ca-unlocks.webp", alt: "Above a sea of clouds at dawn, the clouds part onto pale fields below, the edge of the opening traced in a thin green line" },
   steps: [
     {
@@ -93,10 +93,10 @@ export const RAILS = {
   h: "Already the rails for cross-chain value",
   accent: "",   // no italics (Dec 3 review, C13)
   figs: [
-    { n: `$${INTENTS.volumeN}B`, u: "+", c: "all-time cross-chain volume" },
-    { n: "25M", u: "+", c: "swaps executed" },
-    { n: "35", u: "+", c: "chains connected" },
-    { n: "<$0.01", u: "", c: "typical swap fee" },
+    { n: `$${INTENTS.volumeN}B`, u: "+", c: "All-time cross-chain volume" },
+    { n: "25M", u: "+", c: "Swaps executed" },
+    { n: "35", u: "+", c: "Chains connected" },
+    { n: "<$0.01", u: "", c: "Typical swap fee" },
   ] as { n: string; u: string; c: string }[],
   /** the growth line: the four points, at their place in time (Nov 2025 → Dec 2026, 13 months) */
   traj: [0, 15.38, 53.85, 100],

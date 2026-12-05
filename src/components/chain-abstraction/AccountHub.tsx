@@ -4,12 +4,13 @@
 // (the mint-topped block); eight chains stand round it (blocks, each marked with its own flat sign); dotted cartesian traces join them. It morphs
 // through the three steps as they are read (./motion.ts):
 //   0 one account, every chain: value runs out along every trace to its chain (mint) and back to the account (white), all the time;
-//   1 swap anything for anything: one chain's asset comes in to the account (white), the account settles it (a pulse on its top) and the other asset
-//     leaves for another chain (mint); a new pair each turn;
+//   1 swap anything for anything: one chain's asset comes in to the account (white), the account settles it (a ring on its top) and the other asset
+//     leaves for another chain (mint); two swaps run a quarter turn apart, so one is always in flight (fix pass: the state never reads empty);
 //   2 move assets where they need to be: the chains close their own ring and assets run chain to chain along it, the traces quiet down.
+// Every chain holds a short stack of assets on its top and wears its sign on its front face (fix pass: presence at rest, signs large enough to read).
 // The geometry is one function of a stage s (0, 1, 2) and a clock t, so the markup (a still) and the motion (every frame) draw the same thing.
 import { useId, type ReactNode } from "react";
-import { P, f, line, box, coin, floorDots, onTop, smooth, INK, TOP, SIDE_L, SIDE_R, GREEN, C, type V } from "../foundation/b/iso";
+import { P, f, line, box, coin, floorDots, onTop, onLeft, smooth, INK, TOP, SIDE_L, SIDE_R, GREEN, C, type V } from "../foundation/b/iso";
 
 /* ───────────────────────── the world (units; one unit = U screen units) ───────────────────────── */
 const U = 26, NN = 14;
@@ -42,7 +43,7 @@ const SIGNS = [
   "M15.6,9.4l6.4,11.2h-12.8z",                          // a triangle
   "M15.6,8.8l6.8,6.8l-6.8,6.8l-6.8,-6.8z",              // a diamond
 ];
-export const HUB_VB = { x: -215, y: 22, w: 430, h: 288 };
+export const HUB_VB = { x: -215, y: 12, w: 430, h: 298 };
 
 /** a point a fraction u along a floor polyline */
 function along(ps: W[], u: number): W {
@@ -77,15 +78,24 @@ export function hubGeo(s: number, t: number) {
     return { p: X(...along(tp, u)), out: out ? w0 : 0, back: out ? 0 : w0 };
   });
 
-  // 1 · a swap: chain a's asset in to the account, the account settles, the other asset out to chain b
-  const CYC = 4.2, k = still ? 0 : Math.floor(t / CYC), ph = still ? 0.76 : (t - k * CYC) / CYC;
-  const a = (k * 3) % 8, b = (a + 3 + (k % 2) * 2) % 8;
-  const uIn = 1 - smooth(0.04, 0.42, ph), uOut = smooth(0.58, 0.94, ph);
-  const swapIn = { p: X(...along(TRACES[a], uIn)), o: w1 * (ph < 0.46 ? Math.min(1, ph * 12) : 0) };
-  const swapOut = { p: X(...along(TRACES[b], uOut)), o: w1 * (ph > 0.54 ? Math.min(1, (1 - ph) * 12) : 0) };
-  const hub = ring(ph - 0.46, 0.3);
-  if (!still) lift(b, ring(ph - 0.94, 0.06 + 0.2), w1);
-  const traces = TRACES.map((_, i) => 1 - 0.72 * w2 - 0.62 * w1 * (i === a || i === b ? 0 : 1));
+  // 1 · swaps: chain a's asset in to the account, the account settles (a ring on its top), the other asset out to chain b; two lanes a quarter
+  //     turn apart, so an asset is always in flight (a still parks one of each)
+  const CYC = 3.4, hot = new Set<number>();
+  let hub = { k: 1, o: 0 };
+  const swaps = [0, 0.25].map((off, j) => {   // a quarter turn apart: their in/out hand-overs never coincide
+    const tt = (still ? 0.74 : t / CYC) + off, n = Math.floor(tt), ph = tt - n, kk = 2 * n + j;
+    const a = (kk * 3) % 8, b = (a + 3 + (kk % 2) * 2) % 8;
+    hot.add(a); hot.add(b);
+    const uIn = 1 - smooth(0.02, 0.44, ph), uOut = smooth(0.56, 0.98, ph);
+    const r = ring(ph - 0.45, 0.32);
+    if (r.o > hub.o) hub = r;
+    if (!still) lift(b, ring(ph - 0.98, 0.22), w1);
+    return {
+      in: { p: X(...along(TRACES[a], uIn)), o: w1 * (ph < 0.5 ? Math.max(0, Math.min(1, ph * 14, (0.5 - ph) * 14)) : 0) },
+      out: { p: X(...along(TRACES[b], uOut)), o: w1 * (ph > 0.5 ? Math.max(0, Math.min(1, (ph - 0.5) * 14, (1 - ph) * 14)) : 0) },
+    };
+  });
+  const traces = TRACES.map((_, i) => 1 - 0.72 * w2 - 0.5 * w1 * (hot.has(i) ? 0 : 1));
 
   // 2 · chain to chain along the ring, every other one the other way
   const peers = RING.map((rp, l) => {
@@ -95,7 +105,7 @@ export function hubGeo(s: number, t: number) {
     return { p: X(...along(rp, ph2)), o: w2 * env(ph2) };
   });
 
-  return { flows, swapIn, swapOut, hub: { k: hub.k, o: hub.o * w1 }, traces, pulses, peers, ring: 1 - w2 };
+  return { flows, swaps, hub: { k: hub.k, o: hub.o * w1 }, traces, pulses, peers, ring: 1 - w2 };
 }
 
 /* ───────────────────────── the drawing ───────────────────────── */
@@ -115,13 +125,27 @@ const Pulse = ({ at, r, cls, i, p }: { at: V; r: number; cls: string; i?: number
   </g>
 );
 
-const fc = coin(0, 0, 0, 0.26, 0.1, U);
+const fc = coin(0, 0, 0, 0.26, 0.1, U), sc = coin(0, 0, 0, 0.3, 0.12, U);
 /** a coin lying on the floor at p (screen units) */
-const Coin = ({ face, cls, p, o }: { face: string; cls: string; p: V; o: number }) => (
-  <g className={cls} transform={tr(p)} opacity={f(o)}>
-    <path d={fc.side} fill={SIDE_R} stroke={INK} /><ellipse cx={f(fc.cx)} cy={f(fc.cy)} rx={f(fc.rx)} ry={f(fc.ry)} fill={face} stroke={INK} />
-  </g>
-);
+const Coin = ({ face, cls, p, o, big }: { face: string; cls: string; p: V; o: number; big?: boolean }) => {
+  const c = big ? sc : fc;
+  return (
+    <g className={cls} transform={tr(p)} opacity={f(o)}>
+      <path d={c.side} fill={SIDE_R} stroke={INK} /><ellipse cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx)} ry={f(c.ry)} fill={face} stroke={INK} />
+    </g>
+  );
+};
+/** the assets a chain holds: a short stack on its top (2 to 4 coins) */
+const CH = 0.1, CR = 0.34;
+function Stack({ x, y, z, n }: { x: number; y: number; z: number; n: number }) {
+  return (
+    <g className="ca-hub-stack">
+      {Array.from({ length: n }, (_, j) => { const c = coin(x, y, z + j * CH, CR, CH, U); return (
+        <g key={j}><path d={c.side} fill={SIDE_R} stroke={INK} /><ellipse cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx)} ry={f(c.ry)} fill={TOP} stroke={INK} /></g>
+      ); })}
+    </g>
+  );
+}
 const DOT = [P(-0.2, -0.2), P(0.2, -0.2), P(0.2, 0.2), P(-0.2, 0.2)].map(([a, b]) => `${f(a * U)},${f(b * U)}`).join(" ");
 
 export function HubArt({ stage = 0, className = "" }: { stage?: number; className?: string }) {
@@ -130,7 +154,9 @@ export function HubArt({ stage = 0, className = "" }: { stage?: number; classNam
     ...NODES.map((nd, i) => ({ key: nd.c[0] + nd.c[1], node: (
       <g key={`n${i}`}>
         <Box b={[nd.c[0] - NH, nd.c[1] - NH, 0, 2 * NH, 2 * NH, nd.h]} />
-        <path className="ca-hub-sign" d={SIGNS[i % 4]} transform={onTop(X(nd.c[0] - NH, nd.c[1] - NH, nd.h))} />
+        {/* the chain's sign on its front face (the glyphs are drawn in a 31.2 square; centred on the face, a size up) */}
+        <path className="ca-hub-sign" d={SIGNS[i % 4]} transform={`${onLeft(X(nd.c[0] - NH, nd.c[1] + NH, nd.h))} translate(15.6 ${f(nd.h * U / 2)}) scale(1.15) translate(-15.6 -15.6)`} />
+        <Stack x={nd.c[0]} y={nd.c[1]} z={nd.h} n={2 + ((i * 5) % 3)} />
         <Pulse at={X(nd.c[0], nd.c[1], nd.h)} r={0.52} cls="ca-hub-pulse" i={i} p={g.pulses[i]} />
       </g>) })),
     { key: 14, node: (
@@ -152,8 +178,8 @@ export function HubArt({ stage = 0, className = "" }: { stage?: number; classNam
       <g>
         {g.flows.map((fw, i) => <Coin key={`o${i}`} cls="ca-hub-out" face={GREEN} p={fw.p} o={fw.out} />)}
         {g.flows.map((fw, i) => <Coin key={`b${i}`} cls="ca-hub-back" face={TOP} p={fw.p} o={fw.back} />)}
-        <Coin cls="ca-hub-in" face={TOP} p={g.swapIn.p} o={g.swapIn.o} />
-        <Coin cls="ca-hub-swap" face={GREEN} p={g.swapOut.p} o={g.swapOut.o} />
+        {g.swaps.map((sw, j) => <Coin key={`i${j}`} big cls="ca-hub-in" face={TOP} p={sw.in.p} o={sw.in.o} />)}
+        {g.swaps.map((sw, j) => <Coin key={`s${j}`} big cls="ca-hub-swap" face={GREEN} p={sw.out.p} o={sw.out.o} />)}
         {g.peers.map((pp, l) => <polygon key={l} className="ca-hub-peer" points={DOT} transform={tr(pp.p)} opacity={f(pp.o)} />)}
       </g>
       {items.map((it) => it.node)}
@@ -167,7 +193,7 @@ export function collectHub(svg: SVGSVGElement) {
   return {
     ring: q<SVGPathElement>(".ca-hub-ring path"), traces: q<SVGPathElement>(".ca-hub-traces path"),
     out: q<SVGGElement>(".ca-hub-out"), back: q<SVGGElement>(".ca-hub-back"),
-    sin: svg.querySelector<SVGGElement>(".ca-hub-in")!, sout: svg.querySelector<SVGGElement>(".ca-hub-swap")!,
+    sin: q<SVGGElement>(".ca-hub-in"), sout: q<SVGGElement>(".ca-hub-swap"),
     peers: q<SVGPolygonElement>(".ca-hub-peer"),
     pulses: q<SVGEllipseElement>(".ca-hub-pulse:not(.ca-hub-pulse--hub)").sort((a, b) => +a.dataset.i! - +b.dataset.i!),
     hub: svg.querySelector<SVGEllipseElement>(".ca-hub-pulse--hub")!,
@@ -179,7 +205,7 @@ export function paintHub(el: ReturnType<typeof collectHub>, g: HubGeo) {
   el.ring.forEach((p) => p.setAttribute("stroke-dashoffset", f(g.ring)));
   el.traces.forEach((p, i) => p.setAttribute("opacity", f(g.traces[i])));
   g.flows.forEach((fw, i) => { mv(el.out[i], fw.p, fw.out); mv(el.back[i], fw.p, fw.back); });
-  mv(el.sin, g.swapIn.p, g.swapIn.o); mv(el.sout, g.swapOut.p, g.swapOut.o);
+  g.swaps.forEach((sw, j) => { mv(el.sin[j], sw.in.p, sw.in.o); mv(el.sout[j], sw.out.p, sw.out.o); });
   g.peers.forEach((pp, l) => mv(el.peers[l], pp.p, pp.o));
   const pulse = (n: Element, p: { k: number; o: number }) => { n.setAttribute("transform", `scale(${f(p.k)})`); n.setAttribute("opacity", f(p.o)); };
   el.pulses.forEach((n, i) => pulse(n, g.pulses[i]));

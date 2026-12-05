@@ -8,7 +8,7 @@
 //   3 Unlocks (light gray): the heading | a photo; then the isometric scene of one account and its chains (./AccountHub.tsx, C5 · C6) held (sticky)
 //     beside the three capabilities, morphing with the step nearest the view's 60 % line;
 //   4 the chapter (dark, pinned): the primitive underneath, three steps on the lanes (lock and mint, five chains, nine chains: C9 · C10); no kickers (C8);
-//   5 system: the four-layer plate | the heading and a legend whose lines light their layer; the closing line (the shared Statement, C12) | a photo;
+//   5 system: the four-layer plate | the heading and a legend whose lines light their layer; the closing line (t-h3 at the /economics flywheel-line measure, C12) | a photo;
 //   6 the rails (dark): the heading, the four figures as /analytics' (the shared StatRow, their names above: C13), the growth line, the products
 //     (a small label | the line at /economics' flywheel role: C14 · C15);
 //   7 next: the isometric of one account from today to tomorrow (./NextIso.tsx, C16) | the copy; 8 builders: the copy | a photo; 9 Go deeper: the CMS's
@@ -18,7 +18,7 @@ import { Acc, Arrow, Btn, ext, isExt, More, Spacer } from "../protocol/b/parts";
 import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
 import type { DeeperEntry } from "@/lib/blog/deeper";
 import { SYSTEM as SYSTEM_ART } from "./drawings";
-import { CardRow, FeatureCard, StatRow, Statement } from "@/components/ui";
+import { CardRow, FeatureCard, StatRow } from "@/components/ui";
 import { HubArt } from "./AccountHub";
 import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
@@ -86,6 +86,8 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
             <ol className="l-cell ca-unl__list">
               {UNLOCKS.steps.map((s, i) => (
                 <li key={s.id} id={s.id} className={`ca-unl__step${i === 0 ? " is-on" : ""}`} data-s={i + 1} aria-label={s.name}>
+                  {/* phones: the plate cannot stay beside the steps, so each step carries its own state of it (as /near-foundation's Operate) */}
+                  <figure className="ca-hub-fig ca-hub-mfig" data-hub-m={i} aria-hidden="true"><HubArt stage={i} /></figure>
                   <h3 className="ca-unl__t" data-rv="">{s.h}</h3>
                   <p className="pf-body ca-unl__b" data-rv="">{s.body}</p>
                   <p className="ca-unl__a" data-rv=""><More l={s.link} /></p>
@@ -146,7 +148,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
           </div>
         </div>
         <div className="l-row ca-sys__row2" data-row="">
-          <div className="l-cell ca-sys__real"><div data-rv=""><Statement text={SYSTEM.real} /></div></div>
+          <div className="l-cell ca-sys__real"><p className="t-h3 ca-real" data-rv="">{SYSTEM.real}</p></div>
           <div className="l-cell ca-sys__ph"><Photo p={SYSTEM.photo} /></div>
         </div>
       </section>
