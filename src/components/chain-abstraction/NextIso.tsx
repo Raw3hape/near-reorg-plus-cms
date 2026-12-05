@@ -5,6 +5,11 @@
 //   - behind the rail, the one who operates it: a person (today), an agent (tomorrow); a dotted brace runs from the one in charge to the head;
 //   - in front, four networks as dotted lanes on the floor; each transaction drops from the rail and runs out to its lane, where it lands as a small
 //     block with a ring opening on it: a few while the person operates it, many once the agent does. The rail is never rebuilt.
+// Round 47 (the call, Lawrence 24:45: «anchor the line to the middle of the circle … an extra layer of motion or detail»): every connector meets the
+// centre of its node, never an edge: the brace runs from the middle of the operator's top to the middle of the mint coin (a small ink knot marks it),
+// and each transaction leaves from that same middle (across the rail's top, down its side, out to the middle of its lane). The added layer tells the
+// hand-over: before each transaction a small mint spark runs down the brace from the one in charge to the coin (who signs it): single sparks from
+// the person, a steady stream from the agent once the coin crosses the today | tomorrow line.
 // One loop every 12.6 s (the head runs 10 s, holds, the blocks clear). The geometry is a function of the clock (t = 0: the still, every block landed).
 import { useId } from "react";
 import { P, f, line, pts, box, coin, floorDots, onTop, smooth, INK, TOP, SIDE_L, SIDE_R, GREEN, C, type V } from "../foundation/b/iso";
@@ -35,7 +40,10 @@ const EVENTS: { u: number; j: number }[] = [];
   for (let e = 0; e < 5; e++) add(0.05 + (e + 0.2 + 0.6 * hash(e, 5)) * (0.4 / 5), Math.floor(4 * hash(e, 6)));
   for (let e = 0; e < 24; e++) add(0.53 + (e + 0.15 + 0.7 * hash(e, 8)) * (0.43 / 24), Math.floor(4 * hash(e, 9)));
 }
-const HEAD = 10, CYC = 12.6, TRAVEL = 0.6;
+const HEAD = 10, CYC = 12.6, TRAVEL = 0.75, SIGN = 0.5;   // TRAVEL: node to lane, s; SIGN: the spark's run down the brace, s, just before the drop
+const hc = coin(0, 0, 0, 0.3, 0.14, U), mc = coin(0, 0, 0, 0.2, 0.08, U);
+const mid = (v: V): V => [v[0], v[1] + hc.cy];   // the middle of the head coin's top, from its foot
+const lerpV = (a: V, b: V, k: number): V => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 export const NEXT_VB = { x: -345, y: -70, w: 450, h: 310 };   // tight to the drawing (fix pass: larger in its cell)
 
 /* ───────────────────────── the scene as a function of the clock ───────────────────────── */
@@ -47,26 +55,31 @@ export function nextGeo(t: number) {
   // the hand-over runs back to the person while everything clears, so the restart finds the person already in charge
   const inn = still ? 1 : smooth(0, 0.7, tau);
   const agent = smooth(0.46, 0.54, u) * live, yh = yOf(u);
-  const head = X(RMID, yh, RTOP);
+  const head = X(RMID, yh, RTOP), hm = mid(head);
+  const tops = OPS.map((o) => X(OX + OS / 2, yOf(o.u), OH));   // the middle of each operator's top
   const ops = OPS.map((o, i) => {
-    const a = i ? agent : 1 - agent, top = X(OX + OS / 2, yOf(o.u), OH);
-    return { o: 0.4 + 0.6 * a, lo: 0.55 + 0.45 * a, brace: `M${pt(top)}L${pt(head)}`, bo: a * live * inn };
+    const a = i ? agent : 1 - agent;
+    return { o: 0.4 + 0.6 * a, lo: 0.55 + 0.45 * a, brace: `M${pt(tops[i])}L${pt(hm)}`, bo: a * live * inn };
   });
   const events = EVENTS.map((ev) => {
     const s = (u - ev.u) * HEAD, m = still ? 1 : Math.max(0, Math.min(1, s / TRAVEL)), y = yOf(ev.u), xl = LANES[ev.j];
-    // the coin's way: down the rail's post line, then out along the floor to its lane
-    const k = smooth(0, 1, m), drop = RZ, run = xl - RX1, L = drop + run, d = k * L;
-    const p = d <= drop ? X(RX1, y, RZ - d) : X(RX1 + (d - drop), y, 0);
+    // the coin's way, from the middle of the node: across the rail's top to its edge, down its side, then out along the floor to the middle of its lane
+    const k = smooth(0, 1, m), across = RX1 - RMID, drop = RTOP, run = xl - RX1, L = across + drop + run, d = k * L;
+    const p = d <= across ? X(RMID + d, y, RTOP) : d <= across + drop ? X(RX1, y, RTOP - (d - across)) : X(RX1 + (d - across - drop), y, 0);
     const shown = s > 0 || still;
     const r = still ? 1 : (s - TRAVEL) / 0.9;
+    // who signs it: a spark down the brace of the one in charge at that moment, arriving at the node as the coin leaves it
+    const w = (s + SIGN) / SIGN, who = ev.u < 0.5 ? 0 : 1, sk = smooth(0, 1, Math.max(0, Math.min(1, w)));
+    const spark = !still && w > 0 && w < 1 ? { p: lerpV(tops[who], hm, sk), o: live * inn * Math.min(1, w * 5, (1 - w) * 6) } : { p: hm, o: 0 };
     return {
+      spark,
       c: p, co: shown && m < 1 ? live : 0,
       way: shown && !still ? 0.6 * live * (1 - smooth(TRAVEL, TRAVEL + 1.2, s)) : 0,
       tile: shown ? live * smooth(0.82, 1, m) : 0,
       pulse: r >= 0 && r < 1 ? { k: 0.5 + 0.9 * r, o: live * (1 - r) } : { k: 1, o: 0 },
     };
   });
-  return { head, ho: live * inn, lo: live, line: `M${pt(X(RMID, Y0, RTOP))}L${pt(head)}`, ops, events };
+  return { head, hm, ho: live * inn, lo: live, line: `M${pt(X(RMID, Y0, RTOP))}L${pt(head)}`, ops, events };
 }
 
 /* ───────────────────────── the drawing ───────────────────────── */
@@ -80,7 +93,6 @@ function Box({ b, top }: { b: readonly number[]; top?: string }) {
     </>
   );
 }
-const hc = coin(0, 0, 0, 0.3, 0.14, U), mc = coin(0, 0, 0, 0.2, 0.08, U);
 // the operators' signs, flat on their tops (a along x, b along y; the top is OS·U = 28.6 units square)
 const GLYPHS = [
   "M18.3,11.4a4,4 0 1,1 -8,0a4,4 0 1,1 8,0z M7.6,22.6c0.9,-4.4 3.6,-6.2 6.7,-6.2s5.8,1.8 6.7,6.2",     // a person
@@ -107,9 +119,6 @@ export function NextArt({ className = "" }: { className?: string }) {
         {LANES.map((x) => <polygon key={x} className="ca-nx-strip" points={pts([P(x - LW / 2, Y0 + 0.5), P(x + LW / 2, Y0 + 0.5), P(x + LW / 2, Y1 - 0.5), P(x - LW / 2, Y1 - 0.5)], U)} />)}
         {LANES.map((x) => <path key={`d${x}`} d={seg([[x, Y0 + 0.5, 0], [x, Y1 - 0.5, 0]])} />)}
       </g>
-      <g className="ca-nx-ways">
-        {EVENTS.map((ev, i) => <path key={i} d={seg([[RX1, yOf(ev.u), RZ], [RX1, yOf(ev.u), 0], [LANES[ev.j], yOf(ev.u), 0]])} opacity={f(g.events[i].way)} />)}
-      </g>
       {/* the operators (behind the rail) and their braces to the head */}
       {OPS.map((o, i) => (
         <g key={o.label} className="ca-nx-op" opacity={f(g.ops[i].o)}>
@@ -119,15 +128,24 @@ export function NextArt({ className = "" }: { className?: string }) {
       ))}
       {/* who operates it: the words stay readable when their block is dimmed (hidden on small phones, where TODAY and TOMORROW carry it) */}
       {OPS.map((o, i) => <text key={o.label} className="ca-nx-t ca-nx-t--op" textAnchor="middle" opacity={f(g.ops[i].lo)} {...lab(X(OX + OS / 2, yOf(o.u), OH), -30)}>{o.label}</text>)}
-      <g className="ca-nx-braces">{g.ops.map((o, i) => <path key={i} d={o.brace} opacity={f(o.bo)} />)}</g>
       {/* the rail: its posts, the rail, the mint line carried so far and the way ahead */}
       <g className="ca-nx-posts">{POSTS.map((y) => <path key={y} d={seg([[RMID, y, 0], [RMID, y, RZ]])} />)}</g>
       <Box b={[RX0, Y1, RZ, RX1 - RX0, Y0 - Y1, RH]} />
       <path className="ca-nx-ahead" d={seg([[RMID, Y0, RTOP], [RMID, Y1, RTOP]])} />
       <path className="ca-nx-line" d={g.line} opacity={f(g.lo)} />
+      <g className="ca-nx-ways">
+        {EVENTS.map((ev, i) => <path key={i} d={seg([[RMID, yOf(ev.u), RTOP], [RX1, yOf(ev.u), RTOP], [RX1, yOf(ev.u), 0], [LANES[ev.j], yOf(ev.u), 0]])} opacity={f(g.events[i].way)} />)}
+      </g>
       <g className="ca-nx-head" transform={tr(g.head)} opacity={f(g.ho)}>
         <path d={hc.side} fill={SIDE_R} stroke={INK} /><ellipse cx={f(hc.cx)} cy={f(hc.cy)} rx={f(hc.rx)} ry={f(hc.ry)} fill={GREEN} stroke={INK} />
       </g>
+      {/* who operates it: a brace from the middle of its top to the middle of the coin, knotted at both ends; the sparks are its signatures */}
+      <g className="ca-nx-braces">{g.ops.map((o, i) => <path key={i} d={o.brace} opacity={f(o.bo)} />)}</g>
+      <g className="ca-nx-knots">
+        {g.ops.map((o, i) => <circle key={i} r="1.6" transform={tr(X(OX + OS / 2, yOf(OPS[i].u), OH))} opacity={f(o.bo)} />)}
+        <circle className="ca-nx-knot" r="1.6" transform={tr(g.hm)} opacity={f(g.ho)} />
+      </g>
+      <g className="ca-nx-sparks">{g.events.map((e, i) => <circle key={i} r="2.2" transform={tr(e.spark.p)} opacity={f(e.spark.o)} />)}</g>
       {/* the transactions: the coin on its way, then the block it lands as */}
       <g>
         {EVENTS.map((_, i) => (
@@ -162,6 +180,7 @@ export function collectNext(svg: SVGSVGElement) {
   const tiles = q<SVGGElement>(".ca-nx-tile").sort((a, b) => +a.dataset.i! - +b.dataset.i!);
   return {
     ops: q<SVGGElement>(".ca-nx-op"), labs: q<SVGTextElement>(".ca-nx-t--op"), braces: q<SVGPathElement>(".ca-nx-braces path"), line: svg.querySelector<SVGPathElement>(".ca-nx-line")!,
+    knots: q<SVGCircleElement>(".ca-nx-knots circle"), sparks: q<SVGCircleElement>(".ca-nx-sparks circle"),
     head: svg.querySelector<SVGGElement>(".ca-nx-head")!, ways: q<SVGPathElement>(".ca-nx-ways path"), coins: q<SVGGElement>(".ca-nx-coin"),
     tiles, pulses: tiles.map((g) => g.querySelector<SVGEllipseElement>(".ca-nx-pulse")!),
   };
@@ -173,8 +192,10 @@ export function paintNext(el: ReturnType<typeof collectNext>, g: NextGeo) {
   el.braces.forEach((n, i) => { n.setAttribute("d", g.ops[i].brace); n.setAttribute("opacity", f(g.ops[i].bo)); });
   el.line.setAttribute("d", g.line); el.line.setAttribute("opacity", f(g.lo));
   el.head.setAttribute("transform", tr(g.head)); el.head.setAttribute("opacity", f(g.ho));
+  el.knots.forEach((n, i) => { if (i < g.ops.length) n.setAttribute("opacity", f(g.ops[i].bo)); else { n.setAttribute("transform", tr(g.hm)); n.setAttribute("opacity", f(g.ho)); } });
   g.events.forEach((e, i) => {
     el.ways[i].setAttribute("opacity", f(e.way));
+    el.sparks[i].setAttribute("transform", tr(e.spark.p)); el.sparks[i].setAttribute("opacity", f(e.spark.o));
     el.coins[i].setAttribute("transform", tr(e.c)); el.coins[i].setAttribute("opacity", f(e.co));
     el.tiles[i].setAttribute("opacity", f(e.tile));
     el.pulses[i].setAttribute("transform", `scale(${f(e.pulse.k)})`); el.pulses[i].setAttribute("opacity", f(e.pulse.o));

@@ -76,8 +76,10 @@ export const CHAPTER = {
 };
 
 export const SYSTEM = {
-  h: "Four capabilities. One system.",
-  accent: "system.",
+  // C11 (Lawrence, FigJam + call 3 Dec 22:38): "one system" now belongs to the NEAR stack ("Four layers. One system."), so this
+  // heading reads "One account. Every chain." with chain in italics. It repeats the first Unlocks title on purpose (his call).
+  h: "One account. Every chain.",
+  accent: "chain.",
   legend: [
     "Chain Signatures give one account authority across every chain.",
     "Intents turn a stated outcome into settled execution.",

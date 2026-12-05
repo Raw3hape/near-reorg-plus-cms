@@ -1,44 +1,18 @@
-// Chain Abstraction, the three cards under the hero (C3 · C4, Dec 3 review: «an icon here instead», example /community «Bring your ideas to life»):
-// three line icons drawn in the site's icon hand (public/nav/icons: a 24-unit box, ink hairlines with round ends, one small mint element), set in the
-// shared FeatureCard's icon slot (components/ui, --ui-icon). New icons, so they live here and not in public/nav/icons (a shared folder); ./motion.ts
-// draws them as Community's do: they rest as dots along their lines, the dots join into lines as the row arrives, the mint comes last.
-//   place  one account holding everything: a frame with four holdings in it, one of them mint
-//   move   one move: a single hop over the steps it used to take, from one point to the other, landing on mint
-//   next   what's next: one rail, a person on it today and an agent (the mint eye) on it tomorrow
-const ICONS = {
-  place: (
-    <>
-      <rect className="ca-ic-ln" x="3.5" y="4.5" width="17" height="15" rx="1.5" />
-      <rect className="ca-ic-ln" x="7" y="8" width="4" height="3.5" rx="0.6" />
-      <rect className="ca-ic-ln" x="13" y="8" width="4" height="3.5" rx="0.6" />
-      <rect className="ca-ic-ln" x="7" y="13.5" width="4" height="3.5" rx="0.6" />
-      <rect className="ca-ic-g" x="13" y="13.5" width="4" height="3.5" rx="0.6" />
-    </>
-  ),
-  move: (
-    <>
-      <circle className="ca-ic-ln" cx="4" cy="16" r="1.75" />
-      <path className="ca-ic-ln" d="M5.3 14.4C7.6 3.4 16.4 3.4 18.7 14.4" />
-      <path className="ca-ic-ln" d="M7.5 19.5h1.5M11.25 19.5h1.5M15 19.5h1.5" />
-      <circle className="ca-ic-g" cx="20" cy="16" r="1.75" />
-    </>
-  ),
-  next: (
-    <>
-      <path className="ca-ic-ln" d="M2.5 19.5h19" />
-      <circle className="ca-ic-ln" cx="7" cy="8.5" r="2.25" />
-      <path className="ca-ic-ln" d="M3.25 16.5c.6-3.6 2-5.25 3.75-5.25s3.15 1.65 3.75 5.25" />
-      <rect className="ca-ic-ln" x="13.5" y="8" width="7" height="8.5" rx="1.2" />
-      <path className="ca-ic-ln" d="M17 8V5.5" />
-      <circle className="ca-ic-g" cx="17" cy="12" r="1.25" />
-    </>
-  ),
-} as const;
-
-export type WhyKey = keyof typeof ICONS;
+// Chain Abstraction, the three cards under the hero (C3 · C4, Dec 3 review: «an icon here instead», example /community «Bring your ideas to life»).
+// Round 47 (the call, Lawrence 19:45: «the icons, because they do the dots on the hover»): the cards now carry the site's own line icons exactly as
+// /community does: an <i data-icon> in the shared FeatureCard's icon slot, rendered and moved by the site's icon module (../v3/header/icons.ts, mounted
+// for the whole page by ../v3/proof-deeper/motion.ts and styled by proof-deeper.css): it rests as dots, draws into lines as it comes into view, the mint
+// last, and folds back to dots and redraws when the icon is hovered or focused. No copy of that behaviour lives here any more.
+// The icons are the set's (public/nav/icons), the nearest in meaning:
+//   place  «Your whole onchain life, in one place»  near-com: the account (a person in a ring)
+//   move   «Do it in one move»                       chain-abstraction: three ways joining into one point
+//   next   «Built for what's next»                   near-ai: the agent's sealed room
+// Round 46's three dedicated drawings wait as files in reviews/2026-12-05_r47/shared-request/ (adding them to the set is a shared change; then point
+// the map below at "ca-place", "ca-move", "ca-next").
+// Round 47: the three Chain Abstraction card icons live in the site set (public/nav/icons/ca-*.svg), drawn by the same module as /community.
+const ICON: Record<string, string> = { place: "ca-place", move: "ca-move", next: "ca-next" };
 
 export function WhyIcon({ k }: { k: string }) {
-  const body = ICONS[k as WhyKey];
-  if (!body) return null;
-  return <svg className="ca-ic" data-ca-ic="" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">{body}</svg>;
+  const name = ICON[k];
+  return name ? <i data-icon={name} /> : null;
 }

@@ -85,16 +85,7 @@
 }
 
 /* ── round 46 (Lawrence's Dec 3 review): the cards' icons, the Unlocks scene, the figures, the products line, the next scene ── */
-/* C3 · C4 the cards' line icons (WhyIcons.tsx) in Community's hand: a 1.25 px hairline at the system's icon size (--ui-icon), resting as dots
-   (zero-length dashes, round ends) that join into lines as they arrive (.is-on), the mint last; .is-rew folds them back for a hover's redraw */
-.ca .ca-ic { --sw: 0.75; --gap: 1.75; display: block; overflow: visible; color: var(--ink); }
-@media (max-width: 859.98px) { .ca .ca-ic { --sw: 0.94; --gap: 2.1; } }
-.ca .ca-ic-ln { fill: none; stroke: currentColor; stroke-width: var(--sw); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0 var(--gap); }
-.ca .ca-ic-g { fill: var(--green, #00dc8d); transform-box: fill-box; transform-origin: 50% 50%; scale: 0; }
-.ca .ca-ic.is-on .ca-ic-ln { stroke-dasharray: var(--gap) 0; transition: stroke-dasharray 0.62s var(--ease-glide) var(--ic-d, 0s); }
-.ca .ca-ic.is-on .ca-ic-g { scale: 1; transition: scale 0.5s var(--ease-settle) calc(var(--ic-d, 0s) + 0.46s); }
-.ca .ca-ic.is-on.is-rew .ca-ic-ln { stroke-dasharray: 0 var(--gap); transition-duration: 0.2s; transition-delay: 0s; }
-.ca .ca-ic.is-on.is-rew .ca-ic-g { scale: 0.4; transition-duration: 0.2s; transition-delay: 0s; }
+/* C3 · C4 the cards' icons: the site's own (<i data-icon>, styled by proof-deeper.css and sized by the shared card's slot), round 47 V6 */
 
 /* C5 · C6 Unlocks: the isometric of one account and its chains (AccountHub.tsx), after the Foundation's «How the Foundation operates» */
 .ca .ca-hub-fig { width: 100%; max-width: 680px; margin: 0; }
@@ -119,6 +110,8 @@
 /* C13 the figures: the shared StatRow (/analytics' boxes and roles) on the dark band, each one's name above its figure */
 .ca .ca-rails__stats .ui-stat__c { order: -1; margin: 0 0 14px; }
 .ca .ca-rails__stats .ui-stat__v { color: var(--ink); }
+/* round 47 (V2): the cells at the page's text inset, as QS's «in the news», so the figures line up with the heading above (one spacing for both rows) */
+.ca .ca-rails__stats .ui-cell { padding-inline: var(--l-pad); }
 
 /* C14 · C15 the products: a small label | the line at /economics' flywheel role (.t-h3), in its measure and room */
 .ca .ca-rails__eco { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -150,6 +143,9 @@
 .ca .ca-nx-ways path { fill: none; stroke: #111; stroke-dasharray: 0.5 3.5; stroke-linecap: round; stroke-width: 1.3 !important; }
 .ca .ca-nx-posts path { fill: none; stroke: #111; stroke-opacity: 0.6; }
 .ca .ca-nx-braces path { fill: none; stroke: #111; stroke-opacity: 0.7; stroke-dasharray: 3 3; }
+/* round 47 (V5): the braces' knots at the middle of each node, and the signatures running down them (small mint sparks with an ink hairline) */
+.ca .ca-nx-knots circle { fill: #111; stroke: none; }
+.ca .ca-nx-sparks circle { fill: var(--emerald); stroke: #111; stroke-width: 0.75 !important; }
 .ca .ca-nx-glyph { fill: none; stroke: #111; stroke-linecap: round; stroke-linejoin: round; }
 .ca .ca-nx-ahead { fill: none; stroke: #111; stroke-opacity: 0.4; stroke-dasharray: 2 3; }
 .ca .ca-nx-line { fill: none; stroke: var(--emerald); stroke-width: 2.4 !important; stroke-linecap: round; }

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+  <style>.g{fill:#00dc8d;stroke:none}.f{fill:#262626;stroke:none}</style>
+  <!-- Chain Abstraction «Built for what's next» (round 46): one rail, a person on it today and an agent (the mint eye) tomorrow. -->
+  <path d="M2.5 19.5h19"/>
+  <circle cx="7" cy="8.5" r="2.25"/>
+  <path d="M3.25 16.5c.6-3.6 2-5.25 3.75-5.25s3.15 1.65 3.75 5.25"/>
+  <rect x="13.5" y="8" width="7" height="8.5" rx="1.2"/>
+  <path d="M17 8V5.5"/>
+  <circle class="g" cx="17" cy="12" r="1.25"/>
+</svg>

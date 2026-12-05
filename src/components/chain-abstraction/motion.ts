@@ -2,7 +2,7 @@
 // [data-rv] rises, the photo plates); the Protocol page's art (../protocol/final/art.ts) builds every plate as it arrives and lands the count of chains
 // cell by cell. On top of it:
 //   - the h1 rises word by word on load, each h2 ([data-split]) as it arrives; the hero's [data-in] lines follow the h1; [data-up] rises as it arrives;
-//   - the three cards' icons (./WhyIcons.tsx) rest as dots and join into lines as they arrive, the mint last; again when their card is hovered;
+//   - the three cards' icons (./WhyIcons.tsx) are the site's own: the grid's motion draws them from dots as they arrive and again on hover, as /community;
 //   - Unlocks: the step whose top has passed 60 % of the view is on (the others step back), and the isometric beside it (./AccountHub.tsx) eases into
 //     that step's state (0 out to every chain and back, 1 a swap through the account, 2 chain to chain), its coins running while it is near the view.
 //     Focus inside a step turns it on too;
@@ -48,32 +48,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     $$("[data-up]").forEach((el) => ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => el.classList.add("is-in") }));
   }
 
-  /* ── the cards' icons: dots that join into lines, the mint last (Community's way); again on hover ── */
-  const icons = $$<SVGSVGElement>("svg[data-ca-ic]");
-  if (icons.length) {
-    if (reduced) icons.forEach((ic) => ic.classList.add("is-on"));
-    else {
-      const io = new IntersectionObserver((es) => es.forEach((e) => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        const ic = e.target as SVGSVGElement;
-        ic.style.setProperty("--ic-d", `${(0.15 + icons.indexOf(ic) * 0.12).toFixed(2)}s`);
-        ic.classList.add("is-on");
-      }), { rootMargin: "0px 0px -12% 0px" });
-      icons.forEach((ic) => {
-        io.observe(ic);
-        const host = ic.closest("li") ?? ic.parentElement;
-        let tm = 0;
-        host?.addEventListener("pointerenter", () => {
-          if (!ic.classList.contains("is-on")) return;
-          ic.style.setProperty("--ic-d", "0s");
-          ic.classList.add("is-rew"); clearTimeout(tm);
-          tm = window.setTimeout(() => ic.classList.toggle("is-rew", false), 220);
-        }, on);
-      });
-      offs.push(() => io.disconnect());
-    }
-  }
+  /* the cards' icons are the site's own (<i data-icon>): ../v3/proof-deeper/motion.ts mounts them with the rest of the page's icons (round 47, V6) */
 
   /* ── Unlocks: the step at the view's 60 % line sets the scene's state ── */
   const unl = $("[data-steps]");
