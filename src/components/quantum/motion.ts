@@ -4,7 +4,8 @@
 //   - the hero's drawing is not here: it arrives after the page transition, draws itself in and runs its own loop (./HeroLattice.tsx, ./hero-live.ts);
 //   - the chapter (desktop, motion on): the stage pins for 0.9 screen per step and the scroll drives one scene (scenes.ts) through the threat, the
 //     rotation and mainnet; the step's copy and the index follow, a hairline shows how far along it is; a click on an index item scrolls to its step.
-//     Phones and short screens: the steps stacked, each scene looping its own step. Reduced motion: each step's finished frame;
+//     Phones and short screens: the steps stacked, the first two scenes looping their own step, the third built by the scroll. Reduced motion: each
+//     step's finished frame;
 //   - Beyond accounts (./BeyondIso.tsx): while on screen, mint dots run out along the spokes and a soft ring leaves the account now and then; the
 //     surface in focus lights its top, cycling every few seconds, or the one whose text is under the pointer (the list item carries .is-on);
 //   - the roadmap: the /history timeline draws its line in from the left, stage after stage, once it arrives (.is-in on .qs-tl).
@@ -45,9 +46,18 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
   /* ── 2 · the chapter ── */
   const band = $(".pb-band"), stageEl = $("[data-stage]");
   let mm: gsap.MatchMedia | null = null;
-  const stacked = (into: Stage[], still: boolean) => $$<HTMLCanvasElement>("canvas[data-scene='step']", band ?? root).forEach((cv) => {
+  // phones: steps 1 and 2 loop their own run; step 3 (live on mainnet) builds with the scroll instead, from the moment its scene's top enters the
+  // screen's lower third to when it stands a little above the middle, so the lanes are drawn while the scene is centred (E2E fix pass: on its own
+  // clock the lower half stayed empty until the scene reached the top) and unbuild on the way back; the blocks and the "now" line keep running
+  const stacked = (into: Stage[], still: boolean, triggers: ScrollTrigger[] = []) => $$<HTMLCanvasElement>("canvas[data-scene='step']", band ?? root).forEach((cv) => {
     const i = Number(cv.dataset.step) || 0, draw = createChapter({ mono, sans });
-    into.push(stage(cv, (c, w, h, t) => draw(c, w, h, t, stepParams(i, still ? 1 : loopU(t))), { reduced: still, still: 11 }));
+    if (still || i < 2) { into.push(stage(cv, (c, w, h, t) => draw(c, w, h, t, stepParams(i, still ? 1 : loopU(t))), { reduced: still, still: 11 })); return; }
+    let target = 0, cur = 0;
+    triggers.push(ScrollTrigger.create({ trigger: cv, start: "top bottom", end: "top 40%", onUpdate: (s) => { target = s.progress; }, onRefresh: (s) => { target = s.progress; } }));
+    into.push(stage(cv, (c, w, h, t, dt) => {
+      cur += (target - cur) * Math.min(1, dt * 4 || 1);   // the scene eases after the scroll, never jumps
+      draw(c, w, h, t, stepParams(i, cur));
+    }, { reduced: false }));
   });
   if (band && stageEl) {
     if (reduced) stacked(stages, true);
@@ -55,7 +65,11 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
       mm = gsap.matchMedia();
       mm.add({ pin: "(min-width: 960px) and (min-height: 600px)", stack: "(max-width: 959px), (max-height: 599px)" }, (cx) => {
         const local: Stage[] = [];
-        if (cx.conditions?.stack) { stacked(local, false); return () => local.forEach((s) => s.destroy()); }
+        if (cx.conditions?.stack) {
+          const sts: ScrollTrigger[] = [];
+          stacked(local, false, sts);
+          return () => { sts.forEach((s) => s.kill()); local.forEach((s) => s.destroy()); };
+        }
         band.classList.add("is-pinned");
         const steps = $$(".pb-step", band), idx = $$(".pb-idx__i", band), bar = $("[data-bar]", band);
         const of = steps.map((s) => (s.dataset.of ?? "").split(" ").filter(Boolean).map(Number));

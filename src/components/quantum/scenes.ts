@@ -144,10 +144,29 @@ export function createChapter({ mono, sans }: Faces) {
       label(c, "MAINNET", laneL - 10, railY, 0.8 * (1 - smooth(live / 0.35)), "right", "middle");
     }
 
+    /* step 1's labels under the card («ONE TRANSACTION», «✓ SAME ACCOUNT», «SINGLE KEY ROTATION»): the faded accounts they would sit on make way
+       while they show (E2E fix pass: the labels were drawn across the ghost boxes), so each label reads on the chapter's own ink */
+    const txU = clamp01(p.rot / 0.46);
+    const txA = txU > 0 && txU < 1 && dock < 0.5 ? smooth(txU / 0.12) * (1 - smooth((txU - 0.85) / 0.15)) : 0;
+    const doneA = smooth((p.rot - 0.78) / 0.2) * (1 - smooth(dock / 0.25));
+    const clear: { x0: number; y0: number; x1: number; y1: number; f: number }[] = [];
+    if (p.card > 0.01 && (txA > 0 || doneA > 0)) {
+      font(c, 10);
+      const divX0 = cardX + lerp(0.52, 0.4, dock) * cardW, keyX0 = divX0 + (cardX + cardW - divX0) / 2, lx = cardX + lerp(24, 14, dock), ly0 = cardY + cardH + 18;
+      const tx0 = Math.max(18, cardX - 60), ty0 = cardY + cardH + 34 + 14;
+      const w0 = c.measureText("ONE TRANSACTION").width, w1 = c.measureText("SAME ACCOUNT").width, w2 = c.measureText("SINGLE KEY ROTATION").width;
+      clear.push({ x0: tx0 - 6, y0: ty0 - 6, x1: tx0 + w0 + 6, y1: ty0 + 18, f: txA * p.card });
+      clear.push({ x0: lx - 6, y0: ly0 - 7, x1: lx + 20 + w1 + 8, y1: ly0 + 18, f: doneA * p.card });
+      clear.push({ x0: keyX0 - w2 / 2 - 8, y0: ly0 - 7, x1: keyX0 + w2 / 2 + 8, y1: ly0 + 18, f: doneA * p.card });
+    }
+    const madeWay = (x: number, y: number, w: number, h: number) =>
+      clear.reduce((m, r) => (x < r.x1 && x + w > r.x0 && y < r.y1 && y + h > r.y0 ? Math.max(m, r.f) : m), 0);
+
     /* step 0: the grid and Shor's sweep */
     const sweepX = lerp(gx + gridW + cell, gx - 1.2 * cell, p.sweep);
     if (p.grid > 0.01) {
-      const ga = p.grid;
+      const grid = p.grid;
+      let ga = grid;
       c.globalAlpha = ga;
       c.strokeStyle = paper(0.16);
       c.strokeRect(gx - 18.5, gy - 30.5, gridW + 37, gridH + 49);
@@ -156,6 +175,8 @@ export function createChapter({ mono, sans }: Faces) {
       for (let row = 0; row < 5; row++) {
         for (let col = 0; col < cols; col++) {
           const x = gx + col * (cw + gap), y = gy + row * (cell + gap), cx = x + cw / 2, cy = y + cell / 2;
+          ga = grid * (1 - madeWay(x, y, cw, cell));
+          if (ga < 0.01) continue;
           const exposed = hash(col + 3, row + 11, 7) < 0.46;
           const lost = exposed ? smooth((cx - sweepX) / (1.6 * cw)) * (p.sweep > 0 ? 1 : 0) : 0;
           c.globalAlpha = ga;
@@ -186,6 +207,7 @@ export function createChapter({ mono, sans }: Faces) {
           c.globalAlpha = 1;
         }
       }
+      ga = grid;
       if (p.sweep > 0.001 && p.sweep < 0.999) {
         const top = gy - 30, bot = gy + gridH + 19;
         c.globalAlpha = ga;
@@ -272,10 +294,10 @@ export function createChapter({ mono, sans }: Faces) {
       c.beginPath(); c.moveTo(x0, y0); c.lineTo(e < 0.62 ? x : keyX, y0); if (e >= 0.62) c.lineTo(keyX, y); c.stroke();
       c.setLineDash([]);
       c.globalAlpha = ca; c.fillStyle = MINT; sq(c, x, y, 8); c.globalAlpha = 1;
-      label(c, "ONE TRANSACTION", x0, y0 + 14, 0.9 * ca * (1 - smooth((tx - 0.85) / 0.15)), "left", "top");
+      label(c, "ONE TRANSACTION", x0, y0 + 14, 0.9 * ca * txA, "left", "top");
     }
     // done: "same account", "single key rotation"
-    const done = smooth((p.rot - 0.78) / 0.2) * (1 - smooth(dock / 0.25));
+    const done = doneA;
     if (done > 0.01) {
       const x = cardX + pad, y = cardY + cardH + 18;
       c.globalAlpha = ca * done; c.strokeStyle = MINT; c.lineWidth = 1.6;
@@ -306,10 +328,10 @@ export function createChapter({ mono, sans }: Faces) {
       }
       c.globalAlpha = 1;
       font(c, 10);
-      const lw = c.measureText("SHOR'S ALGORITHM").width;
-      c.fillStyle = BOX; c.fillRect(x - lw / 2 - 4, top - 20, lw + 8, 17);
+      const lw = c.measureText("SHOR'S ALGORITHM").width, lx = Math.min(W - lw / 2 - 4, Math.max(lw / 2 + 4, x));   // kept inside the frame (E2E fix pass: on phones it ran off the right edge)
+      c.fillStyle = BOX; c.fillRect(lx - lw / 2 - 4, top - 20, lw + 8, 17);
       c.globalAlpha = 1;
-      label(c, "SHOR'S ALGORITHM", x, top - 6, 0.9 * ca, "center", "bottom");
+      label(c, "SHOR'S ALGORITHM", lx, top - 6, 0.9 * ca, "center", "bottom");
     }
 
     if (p.live <= 0.01) return;

@@ -193,9 +193,9 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
       {/* ───────────── 5 · in the news */}
       <section id="news" className="l-sec qs-press" aria-labelledby="qs-pr-t">
         <Spacer after />
-        {/* the system's head and figures (ui/SectionHead, ui/StatRow), as /analytics shows its sourced numbers. Round 47 (the call, Lawrence 10:49 ·
-            23:00 · 34:00: one standard for proof points, «titles above, then just the numbers below»), as CA's rails: the source is the title above the
-            figure, then what it says and the link (the joining dash goes; no word changed) */}
+        {/* the system's head and figures (ui/SectionHead, ui/StatRow), as /analytics shows its sourced numbers. One standard for proof points (the call,
+            Lawrence 10:49 · 23:00 · 34:00): ui/Stat's own order, as /analytics and CA's rails: the figure, its source under it, then what it says and
+            the link (the joining dash goes; no word changed) */}
         <SectionHead id="qs-pr-t" title={PRESS.h} lede={PRESS.sub} />
         <StatRow items={PRESS.items.map((it) => ({
           value: it.n, unit: it.u,

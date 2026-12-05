@@ -94,10 +94,8 @@
 .qs .qs-rm__after { flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:12px 40px; padding-top:22px; padding-bottom:24px; display:flex}
 
 /* in the news (round 46, Q10): the system's SectionHead and StatRow (ui/system.css), as /analytics; the source as the StatRow caption, as CA's rails */
-/* round 47 (V2): the proof points' one standard (CA's rails): the title above the figure, then what it says and the link */
-.qs .qs-press .ui-stat__c { order:-1; margin:0 0 14px}
-@media (min-width:860px) { .qs .qs-press .ui-stat__c { display:flex; align-items:flex-end; min-height:2lh} }   /* a two-line title sits on the figure; the figures stay on one line */
-.qs .qs-press .ui-stat__n { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:12px}
+/* the proof points' one standard (E2E fix pass): ui/Stat's own order, as /analytics and CA's rails: the figure, its source under it, then what it says and the link */
+.qs .qs-press .ui-stat__n { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:16px}   /* /analytics' note gap */
 .qs .qs-press__t { display:block; font-size:var(--type-small); line-height:var(--type-small-lh); text-wrap:pretty}
 .qs .qs-press__t::first-letter { text-transform:uppercase}
 .qs .qs-press .ui-cell { padding-inline:var(--l-pad)}   /* the system's cells at this page's text inset, so the figures line up with the rows above */
