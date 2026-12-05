@@ -193,12 +193,14 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
       {/* ───────────── 5 · in the news */}
       <section id="news" className="l-sec qs-press" aria-labelledby="qs-pr-t">
         <Spacer after />
-        {/* the system's head and figures (ui/SectionHead, ui/StatRow), as /analytics shows its sourced numbers: value and unit, what it says, the source */}
+        {/* the system's head and figures (ui/SectionHead, ui/StatRow), as /analytics shows its sourced numbers. Round 47 (the call, Lawrence 10:49 ·
+            23:00 · 34:00: one standard for proof points, «titles above, then just the numbers below»), as CA's rails: the source is the title above the
+            figure, then what it says and the link (the joining dash goes; no word changed) */}
         <SectionHead id="qs-pr-t" title={PRESS.h} lede={PRESS.sub} />
         <StatRow items={PRESS.items.map((it) => ({
           value: it.n, unit: it.u,
-          caption: <><b className="qs-press__src">{it.src}</b> {it.sep}{it.t}</>,
-          note: <More l={it.link} />,
+          caption: <b className="qs-press__src">{it.src}</b>,
+          note: <><span className="qs-press__t">{it.t}</span><More l={it.link} /></>,
         }))} />
       </section>
 
@@ -221,6 +223,10 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
           <Spacer after />
           <div className="l-row" data-row="">
             <div className="l-cell qs-up__in">
+              {/* round 47 (the call, Lawrence 35:55: «add some air on it, maybe put an icon … no crazy animation»): the site's own Quantum Security
+                  icon, the one the menu and the footer use (public/nav/icons via v3/header/icons.ts: drawn from dots as it arrives), at the system's
+                  icon size */}
+              <span className="qs-up__ic" aria-hidden="true" data-rv=""><i data-icon="quantum" /></span>
               <h2 id="qs-up-t" className="l-h2 pb-h2 qs-up__h" data-split=""><Acc h={UPGRADE.h} a={UPGRADE.a} /></h2>
               <p className="qs-up__act" data-rv=""><Btn l={UPGRADE.cta} /></p>
             </div>

@@ -9,7 +9,11 @@
 //         line; the docked card and the lanes sit as one group centred in the frame, level with the step's text (round 46, Lawrence Dec 3 «top heavy?»).
 //   Round 46 (Lawrence: «animation pops when it moves back»): the card's dock and the lanes now spread over about twice the scroll they took (each step
 //   blends into the next over its last 30 %, the dock over the first half of step 2), and its labels scale smoothly instead of in whole pixels, so the
-//   card glides both ways. Beyond accounts and the roadmap are no longer canvases (./BeyondIso.tsx, the /history timeline in the markup).
+//   card glides both ways. Round 47 (the call, Lawrence 30:24: «if these are going to be rectangles, they probably could be rectangles here … balance
+//   these out»): one thing keeps one shape through the three states. An account is a rectangle with the same small corner (ACC_R) as a grid cell and as
+//   the card; an asset and a transaction are small squares (the one transaction of step 1, the transactions on the lanes and the marks where a block
+//   took them, all the size of the squares inside a block); a key is round (the exposed public key, the derived private key, the key's pill, the key
+//   dropped on the ML-DSA lane). The three lanes still come in as three. Beyond accounts and the roadmap are no longer canvases (./BeyondIso.tsx, the /history timeline in the markup).
 import { clamp01, hash, lerp, smooth } from "../protocol/b/stage";
 
 type Faces = { mono: string; sans: string };
@@ -17,6 +21,7 @@ type Ctx = CanvasRenderingContext2D;
 
 const MINT = "#00dc8d";
 const paper = (a: number) => `rgba(245,244,241,${a})`;
+const ACC_R = 3;   // an account's corner, the same in the grid and on the card (round 47)
 
 /* ───────────────────────────── the chapter */
 
@@ -87,6 +92,8 @@ export function createChapter({ mono, sans }: Faces) {
     c.globalAlpha = 1;
   };
   const dot = (c: Ctx, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };
+  /** a transaction (or an asset): a small square centred on x, y */
+  const sq = (c: Ctx, x: number, y: number, s: number) => c.fillRect(x - s / 2, y - s / 2, s, s);
 
   return function draw(c: Ctx, W: number, H: number, t: number, p: ChapterParams) {
     const narrow = W < 560;
@@ -150,10 +157,10 @@ export function createChapter({ mono, sans }: Faces) {
           const exposed = hash(col + 3, row + 11, 7) < 0.46;
           const lost = exposed ? smooth((cx - sweepX) / (1.6 * cell)) * (p.sweep > 0 ? 1 : 0) : 0;
           c.globalAlpha = ga;
-          c.fillStyle = BOX; c.fillRect(x, y, cell, cell);
+          c.fillStyle = BOX; c.beginPath(); c.roundRect(x, y, cell, cell, ACC_R); c.fill();
           c.strokeStyle = paper(lerp(0.6, 0.28, lost));
           if (lost > 0.5) c.setLineDash([2, 3]);
-          c.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+          c.beginPath(); c.roundRect(x + 0.5, y + 0.5, cell - 1, cell - 1, ACC_R); c.stroke();
           c.setLineDash([]);
           // the asset, slipping out of a cell whose key was derived
           const s = 0.3 * cell, ax = cx - s / 2 + lost * cell * 0.9, ay = cy - s / 2 + lost * cell * 0.25;
@@ -228,7 +235,7 @@ export function createChapter({ mono, sans }: Faces) {
     c.fillStyle = BOX; c.beginPath(); c.roundRect(cardX - 10, cardY - 10, cardW + 20, cardH + 20, 10); c.fill();
     c.globalAlpha = ca;
     c.strokeStyle = paper(0.95); c.lineWidth = 1.4;
-    c.beginPath(); c.roundRect(cardX, cardY, cardW, cardH, 6); c.stroke();
+    c.beginPath(); c.roundRect(cardX, cardY, cardW, cardH, ACC_R); c.stroke();
     c.lineWidth = 1; c.strokeStyle = paper(0.5); c.setLineDash([2, 3]);
     c.beginPath(); c.moveTo(divX + 0.5, cardY + 10); c.lineTo(divX + 0.5, cardY + cardH - 10); c.stroke();
     c.setLineDash([]); c.globalAlpha = 1;
@@ -240,9 +247,9 @@ export function createChapter({ mono, sans }: Faces) {
     cardLabel("ACCOUNT", cardX + pad, cardY + pad, 0.72 * ca);
     cardLabel("ACCESS KEY", divX + pad, cardY + pad, 0.72 * ca);
     // the account's assets: 3 rows of 8
-    const sq = Math.max(4, 10 * k), sg = Math.max(3, 6 * k), sx = cardX + pad, sy = cardY + 0.5 * cardH - (3 * sq + 2 * sg) / 2 + 4 * k;
+    const as = Math.max(4, 10 * k), sg = Math.max(3, 6 * k), sx = cardX + pad, sy = cardY + 0.5 * cardH - (3 * as + 2 * sg) / 2 + 4 * k;
     c.globalAlpha = ca; c.fillStyle = paper(0.92);
-    for (let i = 0; i < 24; i++) c.fillRect(sx + (i % 8) * (sq + sg), sy + Math.floor(i / 8) * (sq + sg), sq, sq);
+    for (let i = 0; i < 24; i++) c.fillRect(sx + (i % 8) * (as + sg), sy + Math.floor(i / 8) * (as + sg), as, as);
     c.globalAlpha = 1;
     cardLabel("ASSETS", cardX + pad, cardY + cardH - pad, 0.5 * ca);
     // the key slot: ED25519 slides down and out as ML-DSA slides in from above
@@ -267,7 +274,7 @@ export function createChapter({ mono, sans }: Faces) {
       c.globalAlpha = 0.7 * ca; c.strokeStyle = MINT; c.setLineDash([2, 3]);
       c.beginPath(); c.moveTo(x0, y0); c.lineTo(e < 0.62 ? x : keyX, y0); if (e >= 0.62) c.lineTo(keyX, y); c.stroke();
       c.setLineDash([]);
-      c.globalAlpha = ca; c.fillStyle = MINT; dot(c, x, y, 5); c.globalAlpha = 1;
+      c.globalAlpha = ca; c.fillStyle = MINT; sq(c, x, y, 8); c.globalAlpha = 1;
       label(c, "ONE TRANSACTION", x0, y0 + 14, 0.9 * ca * (1 - smooth((tx - 0.85) / 0.15)), "left", "top");
     }
     // done: "same account", "single key rotation"
@@ -310,6 +317,7 @@ export function createChapter({ mono, sans }: Faces) {
 
     if (p.live <= 0.01) return;
     /* step 2: three signature lanes fan into mainnet's blocks */
+    const tq = Math.max(3, blk / 7), tg = (blk - 6 - 3 * tq) / 2;   // a transaction's square, on the lanes as inside a block
     const live = p.live, inSpeed = 1.5 * pxPerS, tags = smooth((live - 0.45) / 0.55);   // the lanes' labels come in after the rail's has gone
     const lanes = [{ y: lane0, name: "ML-DSA", pq: true }, { y: lane0 + laneGap, name: "EDDSA", pq: false }, { y: mainY + laneGap, name: "ECDSA", pq: false }];
     const bend = Math.min(120, (laneR - nowX) * 0.4);
@@ -339,7 +347,6 @@ export function createChapter({ mono, sans }: Faces) {
     c.globalAlpha = 1;
     // a block's transactions (0 ML-DSA, 1 EdDSA, 2 ECDSA), stable per block
     const txs = (b: number): number[] => Array.from({ length: 3 + Math.floor(7 * hash(b, 5)) }, (_, j) => (hash(b, j, 9) < 0.36 ? 0 : hash(b, j, 4) < 0.55 ? 1 : 2));
-    const tq = Math.max(3, blk / 7), tg = (blk - 6 - 3 * tq) / 2;
     for (let b = firstB; b <= nowB; b++) {
       const age = t - 0.6 * b, x = headX - age * pxPerS - blk, cx = x + blk / 2;
       if (age < 0 || x < laneL) continue;
@@ -352,7 +359,7 @@ export function createChapter({ mono, sans }: Faces) {
           c.strokeStyle = laneColor(i, 0.22);
           c.beginPath(); c.moveTo(cx + 0.5, ly); c.lineTo(cx + 0.5, edge); c.stroke();
           c.fillStyle = lanes[i].pq ? MINT : paper(0.72);
-          dot(c, cx, ly, lanes[i].pq ? 2.6 : 2);
+          sq(c, cx, ly, tq);
         });
       }
       c.globalAlpha = live * fade;
@@ -380,7 +387,7 @@ export function createChapter({ mono, sans }: Faces) {
         const x = nowX + dt * inSpeed;
         if (x > laneR) return;
         c.globalAlpha = live; c.fillStyle = lanes[kind].pq ? MINT : paper(0.82);
-        dot(c, x, laneY(kind, x), lanes[kind].pq ? 2.6 : 2);
+        sq(c, x, laneY(kind, x), tq);
       });
     }
     c.globalAlpha = 1;

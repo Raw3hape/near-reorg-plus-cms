@@ -7,7 +7,9 @@
 
 /* ---------------------------------------------------------------- the proof row, the chapter, the light run, the press band, the FAQ */
 .qs .qs-proof .l-fig__v.qs-fig__v { white-space:normal; font-size:var(--type-lede); line-height:var(--type-lede-lh); letter-spacing:var(--type-lede-tr); text-wrap:balance; display:block}
-.qs .qs-proof .l-fig__c { margin-top:12px}
+/* round 47 (V2): the caption at the Protocol strip's distance (l-fig's own 20 px); on desktop every value holds two lines, so the captions start
+   on one line across the row as Protocol's do */
+@media (min-width:860px) { .qs .qs-proof .l-fig__v.qs-fig__v { min-height:2lh} }
 .qs .qs-band .pb-band__intro .pb-h2 { max-width:15em}
 .qs .qs-band .pb-step__h { max-width:14em; font-family:var(--type-h3-lg-font); font-size:var(--type-h3-lg); line-height:var(--type-h3-lg-lh)}
 .qs .qs-band .pb-idx__i:not(.is-on) b { color:#f5f4f1d1}
@@ -93,6 +95,12 @@
 
 /* in the news (round 46, Q10): the system's SectionHead and StatRow (ui/system.css), as /analytics; the source named in ink */
 .qs .qs-press__src { color:var(--ink); font-weight:500}
+/* round 47 (V2): the proof points' one standard (CA's rails): the title above the figure, then what it says and the link */
+.qs .qs-press .ui-stat__c { order:-1; margin:0 0 14px}
+@media (min-width:860px) { .qs .qs-press .ui-stat__c { display:flex; align-items:flex-end; min-height:2lh} }   /* a two-line title sits on the figure; the figures stay on one line */
+.qs .qs-press .ui-stat__n { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:12px}
+.qs .qs-press__t { display:block; font-size:var(--type-small); line-height:var(--type-small-lh); text-wrap:pretty}
+.qs .qs-press__t::first-letter { text-transform:uppercase}
 .qs .qs-press .ui-cell { padding-inline:var(--l-pad)}   /* the system's cells at this page's text inset, so the figures line up with the rows above */
 
 /* the FAQ (round 46, Q11): the /community pattern (community/x/community-x.css: cmx-faq), inside this page's ruled frame */
@@ -102,6 +110,9 @@
 /* the upgrade line (round 46, Q12): given room above and below, the heading and its button as one centred group */
 .qs .qs-up__in { display:flex; flex-direction:column; align-items:center; gap:clamp(28px,4vh,40px); padding-top:clamp(96px,15vh,168px); padding-bottom:clamp(96px,15vh,168px); text-align:center}
 .qs .qs-up__h { max-width:16em; margin:0; text-wrap:balance}
+/* round 47 (V8): the menu's Quantum Security icon over the heading, at the system's icon size, a little closer to the heading than the button is */
+.qs .qs-up__ic { display:block; width:var(--ui-icon); height:var(--ui-icon); color:var(--ink); line-height:0; margin-bottom:calc(clamp(28px,4vh,40px) * -0.4)}
+.qs .qs-up__ic > i { display:block; width:100%; height:100%}
 .qs .qs-up__act { margin:0}
 
 @media (max-width:1099px){
