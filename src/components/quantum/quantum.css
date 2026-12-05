@@ -93,8 +93,7 @@
 .qs .qs-rm__foot { grid-template-columns:minmax(0,1fr)}
 .qs .qs-rm__after { flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:12px 40px; padding-top:22px; padding-bottom:24px; display:flex}
 
-/* in the news (round 46, Q10): the system's SectionHead and StatRow (ui/system.css), as /analytics; the source named in ink */
-.qs .qs-press__src { color:var(--ink); font-weight:500}
+/* in the news (round 46, Q10): the system's SectionHead and StatRow (ui/system.css), as /analytics; the source as the StatRow caption, as CA's rails */
 /* round 47 (V2): the proof points' one standard (CA's rails): the title above the figure, then what it says and the link */
 .qs .qs-press .ui-stat__c { order:-1; margin:0 0 14px}
 @media (min-width:860px) { .qs .qs-press .ui-stat__c { display:flex; align-items:flex-end; min-height:2lh} }   /* a two-line title sits on the figure; the figures stay on one line */

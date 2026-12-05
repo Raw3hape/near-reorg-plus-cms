@@ -13,7 +13,9 @@
 //   these out»): one thing keeps one shape through the three states. An account is a rectangle with the same small corner (ACC_R) as a grid cell and as
 //   the card; an asset and a transaction are small squares (the one transaction of step 1, the transactions on the lanes and the marks where a block
 //   took them, all the size of the squares inside a block); a key is round (the exposed public key, the derived private key, the key's pill, the key
-//   dropped on the ML-DSA lane). The three lanes still come in as three. Beyond accounts and the roadmap are no longer canvases (./BeyondIso.tsx, the /history timeline in the markup).
+//   dropped on the ML-DSA lane). The three lanes still come in as three. Fix pass (review): the grid's accounts are drawn in the card's own landscape
+//   proportion (ACC_AR, 3:2), the asset on the left and the key on the right as on the card, so an account never reads as one of mainnet's square
+//   blocks; «PRIVATE KEY» is a legend line under the grid at every width (it floated over the cells), the derived key a dot inside its ring. Beyond accounts and the roadmap are no longer canvases (./BeyondIso.tsx, the /history timeline in the markup).
 import { clamp01, hash, lerp, smooth } from "../protocol/b/stage";
 
 type Faces = { mono: string; sans: string };
@@ -22,6 +24,7 @@ type Ctx = CanvasRenderingContext2D;
 const MINT = "#00dc8d";
 const paper = (a: number) => `rgba(245,244,241,${a})`;
 const ACC_R = 3;   // an account's corner, the same in the grid and on the card (round 47)
+const ACC_AR = 1.5;   // an account's width to its height in the grid, the card's landscape proportion (r47 fix pass)
 
 /* ───────────────────────────── the chapter */
 
@@ -98,9 +101,9 @@ export function createChapter({ mono, sans }: Faces) {
   return function draw(c: Ctx, W: number, H: number, t: number, p: ChapterParams) {
     const narrow = W < 560;
     // the grid of accounts
-    const cols = narrow ? 6 : 9;
-    const cell = Math.max(22, Math.min(36, (W - 28 - 40) / (1.55 * cols))), gap = 0.62 * cell;
-    const gridW = cols * cell + (cols - 1) * gap, gridH = 5 * cell + 4 * gap;
+    const cols = narrow ? 4 : 7;
+    const cell = Math.max(20, Math.min(34, (W - 28 - 40) / (ACC_AR * cols + 0.62 * (cols - 1)))), gap = 0.62 * cell, cw = ACC_AR * cell;   // cell: an account's height
+    const gridW = cols * cw + (cols - 1) * gap, gridH = 5 * cell + 4 * gap;
     const gx = (W - gridW) / 2, gy = Math.max(60, (H - 56 - gridH) / 2);
     // the account card (it shrinks and docks up when the lanes arrive); docked, the card, the rail and the lanes are one group centred in the frame
     const dock = p.dock;
@@ -149,39 +152,36 @@ export function createChapter({ mono, sans }: Faces) {
       c.strokeStyle = paper(0.16);
       c.strokeRect(gx - 18.5, gy - 30.5, gridW + 37, gridH + 49);
       c.globalAlpha = 1;
-      label(c, narrow ? "MOST BLOCKCHAINS" : "MOST BLOCKCHAINS · ELLIPTIC-CURVE CRYPTOGRAPHY", gx - 18, gy - 44, 0.6 * ga);
-      let derived: [number, number] | null = null;   // the first key the sweep derived (where "PRIVATE KEY" is written)
+      let derived = false;   // a key has been derived (the «PRIVATE KEY» legend line shows)
       for (let row = 0; row < 5; row++) {
         for (let col = 0; col < cols; col++) {
-          const x = gx + col * (cell + gap), y = gy + row * (cell + gap), cx = x + cell / 2, cy = y + cell / 2;
+          const x = gx + col * (cw + gap), y = gy + row * (cell + gap), cx = x + cw / 2, cy = y + cell / 2;
           const exposed = hash(col + 3, row + 11, 7) < 0.46;
-          const lost = exposed ? smooth((cx - sweepX) / (1.6 * cell)) * (p.sweep > 0 ? 1 : 0) : 0;
+          const lost = exposed ? smooth((cx - sweepX) / (1.6 * cw)) * (p.sweep > 0 ? 1 : 0) : 0;
           c.globalAlpha = ga;
-          c.fillStyle = BOX; c.beginPath(); c.roundRect(x, y, cell, cell, ACC_R); c.fill();
+          c.fillStyle = BOX; c.beginPath(); c.roundRect(x, y, cw, cell, ACC_R); c.fill();
           c.strokeStyle = paper(lerp(0.6, 0.28, lost));
           if (lost > 0.5) c.setLineDash([2, 3]);
-          c.beginPath(); c.roundRect(x + 0.5, y + 0.5, cell - 1, cell - 1, ACC_R); c.stroke();
+          c.beginPath(); c.roundRect(x + 0.5, y + 0.5, cw - 1, cell - 1, ACC_R); c.stroke();
           c.setLineDash([]);
-          // the asset, slipping out of a cell whose key was derived
-          const s = 0.3 * cell, ax = cx - s / 2 + lost * cell * 0.9, ay = cy - s / 2 + lost * cell * 0.25;
+          // the asset on the left (as on the card), slipping out of the account once its key is derived
+          const s = 0.3 * cell, ax = x + 0.3 * cw - s / 2, ay = cy - s / 2 + lost * cell * 0.55;
           c.globalAlpha = ga * (1 - lost);
           c.fillStyle = paper(0.58); c.fillRect(ax, ay, s, s);
           c.globalAlpha = ga;
-          const kx = x + cell;
+          // the key on the right: an exposed public key is a ring; once swept, the private key is derived inside it (a dot)
+          const kx = x + 0.72 * cw;
           if (exposed) {
-            // the exposed public key on the corner; once swept, a line runs from it to the derived private key
             c.strokeStyle = paper(0.85); c.fillStyle = BOX;
-            c.beginPath(); c.arc(kx, y, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
+            c.beginPath(); c.arc(kx, cy, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
             if (lost > 0.02) {
               const r = smooth(lost / 0.5);
-              c.strokeStyle = paper(0.9);
-              c.beginPath(); c.moveTo(kx, y); c.lineTo(lerp(kx, cx, r), lerp(y, cy, r)); c.stroke();
-              if (r > 0.95) { c.fillStyle = paper(0.95); dot(c, cx, cy, 2.2); }
-              if (!derived && lost > 0.6) derived = [cx, cy];
+              c.fillStyle = paper(0.95); dot(c, kx, cy, 2.2 * r);
+              if (lost > 0.6) derived = true;
             }
           } else {
             c.strokeStyle = paper(0.32);
-            c.beginPath(); c.moveTo(x + cell - 7, y + 4.5); c.lineTo(x + cell - 4, y + 4.5); c.stroke();
+            c.beginPath(); c.moveTo(kx - 2, cy); c.lineTo(kx + 2, cy); c.stroke();
           }
           c.globalAlpha = 1;
         }
@@ -199,32 +199,29 @@ export function createChapter({ mono, sans }: Faces) {
         const lw = c.measureText("SHOR'S ALGORITHM").width;
         label(c, "SHOR'S ALGORITHM", Math.min(W - lw / 2 - 4, Math.max(lw / 2 + 4, sweepX)), bot + 12, 0.9 * ga, "center", "top");
       }
-      // the legend, right-aligned over the grid
+      // the grid's name over it; the legend in one line under it, anchored to the frame (fix pass: the accounts are wider, so the name and the
+      // legend no longer share the top line): the exposed key and the asset on the left, the derived private key on the right once there is one.
+      // Phones keep the short name with ASSETS over the grid and PRIVATE KEY under it
       font(c, 10);
-      const ly = gy - 44, right = gx + gridW + 18;
-      const wAssets = c.measureText("ASSETS").width, wKey = c.measureText("EXPOSED PUBLIC KEY").width;
-      const xAssets = right - wAssets, xKey = xAssets - 32 - wKey;
-      c.globalAlpha = ga;
-      c.fillStyle = paper(0.58); c.fillRect(xAssets - 14, ly - 4, 8, 8);
-      if (!narrow) { c.strokeStyle = paper(0.85); c.fillStyle = BOX; c.beginPath(); c.arc(xKey - 10, ly, 3.6, 0, Math.PI * 2); c.fill(); c.stroke(); }
-      c.globalAlpha = 1;
-      label(c, "ASSETS", xAssets, ly, 0.62 * ga);
-      if (!narrow) label(c, "EXPOSED PUBLIC KEY", xKey, ly, 0.62 * ga);
-      if (derived && p.card < 0.5 && narrow) {
-        // phones: "PRIVATE KEY" as a legend line under the grid
-        const a = clamp01(ga * (1 - 2 * p.card)), y = gy + gridH + 19 + 30;
-        font(c, 10);
-        const w = c.measureText("PRIVATE KEY").width;
-        c.globalAlpha = a; c.fillStyle = paper(0.95); dot(c, right - w - 10, y, 2.2); c.globalAlpha = 1;
-        label(c, "PRIVATE KEY", right, y, 0.85 * a, "right");
-      } else if (derived && p.card < 0.5) {
-        // wider: written by the first derived key, on a plate
-        const [dx, dy] = derived, a = ga * (1 - 2 * p.card);
-        font(c, 10);
-        c.globalAlpha = clamp01(a);
-        c.fillStyle = BOX; c.fillRect(dx + 4, dy + 0.5 * cell + 1, c.measureText("PRIVATE KEY").width + 8, 15);
+      const ly = gy - 44, by = gy + gridH + 19 + 30, left = gx - 18, right = gx + gridW + 18;
+      label(c, narrow ? "MOST BLOCKCHAINS" : "MOST BLOCKCHAINS · ELLIPTIC-CURVE CRYPTOGRAPHY", left, ly, 0.6 * ga);
+      if (narrow) {
+        const xAssets = right - c.measureText("ASSETS").width;
+        c.globalAlpha = ga; c.fillStyle = paper(0.58); c.fillRect(xAssets - 14, ly - 4, 8, 8); c.globalAlpha = 1;
+        label(c, "ASSETS", xAssets, ly, 0.62 * ga);
+      } else {
+        const xAssets = left + 14 + c.measureText("EXPOSED PUBLIC KEY").width + 32;
+        c.globalAlpha = ga;
+        c.strokeStyle = paper(0.85); c.fillStyle = BOX; c.beginPath(); c.arc(left + 4, by, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = paper(0.58); c.fillRect(xAssets - 14, by - 4, 8, 8);
         c.globalAlpha = 1;
-        label(c, "PRIVATE KEY", dx + 8, dy + 0.5 * cell + 4, 0.85 * a, "left", "top");
+        label(c, "EXPOSED PUBLIC KEY", left + 14, by, 0.62 * ga);
+        label(c, "ASSETS", xAssets, by, 0.62 * ga);
+      }
+      if (derived && p.card < 0.5) {
+        const a = clamp01(ga * (1 - 2 * p.card)), w = c.measureText("PRIVATE KEY").width;
+        c.globalAlpha = a; c.fillStyle = paper(0.95); dot(c, right - w - 10, by, 2.2); c.globalAlpha = 1;
+        label(c, "PRIVATE KEY", right, by, 0.85 * a, "right");
       }
     }
 

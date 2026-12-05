@@ -199,7 +199,7 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
         <SectionHead id="qs-pr-t" title={PRESS.h} lede={PRESS.sub} />
         <StatRow items={PRESS.items.map((it) => ({
           value: it.n, unit: it.u,
-          caption: <b className="qs-press__src">{it.src}</b>,
+          caption: it.src,   // the StatRow caption's own colour and weight, as CA's rails (r47 fix pass)
           note: <><span className="qs-press__t">{it.t}</span><More l={it.link} /></>,
         }))} />
       </section>
