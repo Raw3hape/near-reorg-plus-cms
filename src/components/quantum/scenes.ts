@@ -130,7 +130,8 @@ export function createChapter({ mono, sans }: Faces) {
       c.strokeStyle = paper(0.45);
       c.beginPath(); c.moveTo(nowX, railY - 10); c.lineTo(nowX, lerp(railY + 8, mainY + laneGap + 12, live)); c.stroke();
       label(c, "NOW", nowX + 6, railY - 5, 0.78, "left", "bottom");
-      label(c, "MAINNET", laneL - 10, railY, 0.8 * (1 - live), "right", "middle");
+      // the rail's own label leaves before the lanes' labels arrive at the same place (fix pass: they overlapped in the 2↔3 blend)
+      label(c, "MAINNET", laneL - 10, railY, 0.8 * (1 - smooth(live / 0.35)), "right", "middle");
     }
 
     /* step 0: the grid and Shor's sweep */
@@ -222,7 +223,7 @@ export function createChapter({ mono, sans }: Faces) {
 
     /* steps 1–2: the account card, the rotation, the guard sweep, then mainnet's lanes */
     if (p.card <= 0.01) return;
-    const ca = p.card, divX = cardX + 0.52 * cardW, pad = lerp(24, 14, dock), lpx = lerp(narrow ? 10 : 11, 10, dock);
+    const ca = p.card, divX = cardX + lerp(0.52, 0.4, dock) * cardW, pad = lerp(24, 14, dock), lpx = lerp(narrow ? 10 : 11, 10, dock);
     c.globalAlpha = clamp01(3 * ca);
     c.fillStyle = BOX; c.beginPath(); c.roundRect(cardX - 10, cardY - 10, cardW + 20, cardH + 20, 10); c.fill();
     c.globalAlpha = ca;
@@ -309,7 +310,7 @@ export function createChapter({ mono, sans }: Faces) {
 
     if (p.live <= 0.01) return;
     /* step 2: three signature lanes fan into mainnet's blocks */
-    const live = p.live, inSpeed = 1.5 * pxPerS;
+    const live = p.live, inSpeed = 1.5 * pxPerS, tags = smooth((live - 0.45) / 0.55);   // the lanes' labels come in after the rail's has gone
     const lanes = [{ y: lane0, name: "ML-DSA", pq: true }, { y: lane0 + laneGap, name: "EDDSA", pq: false }, { y: mainY + laneGap, name: "ECDSA", pq: false }];
     const bend = Math.min(120, (laneR - nowX) * 0.4);
     const laneY = (i: number, x: number) => lerp(mainY, lanes[i].y, smooth((x - nowX) / bend));   // a lane leaves mainnet at "now" and bends to its own line
@@ -323,9 +324,9 @@ export function createChapter({ mono, sans }: Faces) {
       for (let x = nowX; x <= laneR; x += 4) c.lineTo(x, laneY(i, x));
       c.stroke();
       c.globalAlpha = 1;
-      label(c, ln.name, laneL - 10, ln.y, (ln.pq ? 0.95 : 0.62) * live, "right", "middle", ln.pq ? MINT : undefined);
+      label(c, ln.name, laneL - 10, ln.y, (ln.pq ? 0.95 : 0.62) * tags, "right", "middle", ln.pq ? MINT : undefined);
     });
-    label(c, "MAINNET", laneL - 10, mainY, 0.8 * live, "right", "middle");
+    label(c, "MAINNET", laneL - 10, mainY, 0.8 * tags, "right", "middle");
     // the card's key, dropped onto the ML-DSA lane
     const hitY = laneY(0, keyX);
     c.globalAlpha = 0.8 * live; c.strokeStyle = MINT; c.setLineDash([2, 3]);
@@ -333,7 +334,6 @@ export function createChapter({ mono, sans }: Faces) {
     c.setLineDash([]); c.fillStyle = MINT; dot(c, keyX, hitY, 2.6); c.globalAlpha = 1;
 
     const nowB = Math.floor(t / 0.6), firstB = nowB - Math.ceil((headX - laneL) / pitch) - 1;
-    if (!narrow) label(c, "POST-QUANTUM SIGNING · LIVE ON MAINNET", laneL, railY - 5, 0.9 * live, "left", "bottom", MINT);
     c.globalAlpha = live; c.strokeStyle = paper(0.14);
     c.beginPath(); c.moveTo(laneL, mainY); c.lineTo(nowX, mainY); c.stroke();
     c.globalAlpha = 1;

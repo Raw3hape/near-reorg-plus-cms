@@ -112,7 +112,8 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     };
     const enter = (e: Event) => { hold = Number((e.currentTarget as HTMLElement).dataset.by) || 0; set(hold); };
     const leave = () => { hold = -1; since = 0; };
-    byItems.forEach((li) => { li.addEventListener("pointerenter", enter); li.addEventListener("pointerleave", leave); });
+    const on = ["pointerenter", "focusin"], off = ["pointerleave", "focusout"];   // the pointer or the keyboard picks the surface
+    byItems.forEach((li) => { on.forEach((e) => li.addEventListener(e, enter)); off.forEach((e) => li.addEventListener(e, leave)); });
     paint(el, geo(0, w));
     let st: ScrollTrigger | null = null;
     const tick = (_t: number, dt: number) => {
@@ -130,7 +131,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     }
     byStop = () => {
       gsap.ticker.remove(tick); st?.kill();
-      byItems.forEach((li, j) => { li.removeEventListener("pointerenter", enter); li.removeEventListener("pointerleave", leave); li.classList.toggle("is-on", j === 0); });
+      byItems.forEach((li, j) => { on.forEach((e) => li.removeEventListener(e, enter)); off.forEach((e) => li.removeEventListener(e, leave)); li.classList.toggle("is-on", j === 0); });
     };
   }
 

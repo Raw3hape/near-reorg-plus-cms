@@ -119,7 +119,7 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
               <p className="pf-body qs-body" data-rv="">{BEYOND.body}</p>
               <ul className="pf-feats qs-pts">
                 {BEYOND.items.map((it, i) => (
-                  <li key={it.t} className={i === 0 ? "is-on" : undefined} data-by={i} data-rv=""><span className="pf-feats__t">{it.t}</span> <span className="pf-feats__b">{it.b}</span></li>
+                  <li key={it.t} className={i === 0 ? "is-on" : undefined} data-by={i} tabIndex={0} data-rv=""><span className="pf-feats__t">{it.t}</span> <span className="pf-feats__b">{it.b}</span></li>
                 ))}
               </ul>
             </div>

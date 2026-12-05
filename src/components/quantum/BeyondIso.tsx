@@ -4,13 +4,12 @@
 // further out the three surfaces NEAR is extending quantum safety to: wallets, cross-chain (two linked chains) and ownership research (drawn as a
 // dashed outline: still in research). A mint dot runs out along each spoke; the surface in focus lights its top in mint, and a soft ring runs out
 // from the account now and then. Focus cycles slowly and follows the text (hover, keyboard): ./motion.ts. The markup draws a still frame (t = 0).
-import { BEYOND } from "./content";
+// No label chips on the drawing (fix pass, as /near-foundation hides its own: «no badges on the drawings»): the list beside it names the surfaces.
 import { P, f, line, box, floorDots, onTop, INK, TOP, SIDE_L, SIDE_R, GREEN, C, S, type V } from "../foundation/b/iso";
 
 /* ───────────────────────── the world (units; one unit = U screen units) ───────────────────────── */
 const U = 26, O = [7, 7] as const;
 const X = (x: number, y: number, z = 0): V => { const p = P(x, y, z); return [p[0] * U, p[1] * U]; };
-const pt = (v: V) => `${f(v[0])},${f(v[1])}`;
 const tr = (v: V) => `translate(${f(v[0])} ${f(v[1])})`;
 const R_IN = 2.65, R_OUT = 5.5, NS = 1.4;   // the inner ring, the ring the surfaces stand on, a surface's side
 /** a floor point on a ring round the account, at a screen angle φ (0 = right, 90° = front) */
@@ -19,16 +18,16 @@ const ring = (r: number, phi: number): [number, number] => { const a = phi - Mat
 const ell = (r: number) => ({ cx: X(...O)[0], cy: X(...O)[1], rx: Math.SQRT2 * C * r * U, ry: Math.SQRT2 * S * r * U });
 const deg = (d: number) => (d * Math.PI) / 180;
 
-// the three surfaces, in the order of the text: back left, back right, front; `up` hangs the label above the block, else below it
+// the three surfaces, in the order of the text: back left, back right, front
 const NODES = [
-  { phi: deg(203), h: 1.0, up: true },
-  { phi: deg(337), h: 1.3, up: true },
-  { phi: deg(90), h: 0.72, up: false, dashed: true },
-].map((n, i) => ({ ...n, label: BEYOND.items[i].mark, c: ring(R_OUT, n.phi) }));
+  { phi: deg(203), h: 1.0 },
+  { phi: deg(337), h: 1.3 },
+  { phi: deg(90), h: 0.72, dashed: true },
+].map((n) => ({ ...n, c: ring(R_OUT, n.phi) }));
 // the account: a plinth and a block whose top is the mint face
 const PLINTH = [O[0] - 1.75, O[1] - 1.75, 0, 3.5, 3.5, 0.4] as const, BLOCK = [O[0] - 1.15, O[1] - 1.15, 0.4, 2.3, 2.3, 1.05] as const;
 const TOPZ = BLOCK[2] + BLOCK[5];
-const VB = { x: -238, y: 52, w: 476, h: 312 };
+const VB = { x: -218, y: 62, w: 436, h: 262 };
 
 // the surfaces' marks, flat on their tops (a along x, b along y, in an NS·U square)
 const GLYPHS = [
@@ -69,26 +68,13 @@ function Box({ b, top, className }: { b: readonly number[]; top?: string; classN
     </g>
   );
 }
-function Chip({ x, y, label, i, on = 1 }: { x: number; y: number; label: string; i?: number; on?: number }) {
-  const w = 30 + label.length * 7.3, h = 22;
-  return (
-    <g className="qs-by-chip" data-i={i}>
-      <rect x={f(x - w / 2)} y={f(y - h / 2)} width={f(w)} height={h} fill={INK} />
-      <circle className="qs-by-chip__off" cx={f(x - w / 2 + 12)} cy={f(y)} r={4} />
-      <circle className="qs-by-chip__on" cx={f(x - w / 2 + 12)} cy={f(y)} r={4} fill={GREEN} opacity={f(on)} />
-      <text x={f(x - w / 2 + 23)} y={f(y + 4)} fill="#F5F4F1">{label.toUpperCase()}</text>
-    </g>
-  );
-}
-
 export function BeyondArt() {
   const g = geo(0, [1, 0, 0]), o = X(...O), ein = ell(R_IN), eout = ell(R_OUT);   // the first surface in focus, as the list marks it
   const run = [P(-0.2, -0.2), P(0.2, -0.2), P(0.2, 0.2), P(-0.2, 0.2)].map(([a, b]) => `${f(a * U)},${f(b * U)}`).join(" ");
   const nodes = NODES.map((n, i) => {
     const b = [n.c[0] - NS / 2, n.c[1] - NS / 2, 0, NS, NS, n.h] as const, q = box(...b, U), tc = X(b[0], b[1], n.h);
-    const top = X(n.c[0], n.c[1], n.h), chipY = n.up ? top[1] - 40 : X(n.c[0], n.c[1])[1] + 44;
     return {
-      key: n.c[0] + n.c[1], i, chip: { x: top[0], y: chipY, lead: `M${pt(n.up ? top : X(n.c[0] + NS / 2, n.c[1] + NS / 2))}V${f(n.up ? chipY + 11 : chipY - 11)}` },
+      key: n.c[0] + n.c[1], i,
       node: (
         <g key={i} className={`qs-by-node${n.dashed ? " qs-by-node--dashed" : ""}`}>
           <Box b={b} />
@@ -117,11 +103,6 @@ export function BeyondArt() {
       <g className="qs-by-spokes">{NODES.map((_, i) => { const [a, b] = spoke(i); return <path key={i} data-i={i} d={line([P(...a), P(...b)], U)} strokeOpacity={f(g.spokes[i])} />; })}</g>
       <g className="qs-by-runs">{g.runs.map((r, i) => <polygon key={i} points={run} transform={tr(r.p)} opacity={f(r.o)} />)}</g>
       {items.map((it) => it.node)}
-      <g className="qs-by-leads">{nodes.map((n) => <path key={n.i} d={n.chip.lead} />)}</g>
-      <g className="qs-by-chips">
-        <Chip x={o[0]} y={X(...O, TOPZ)[1] - 44} label="Account" />
-        {nodes.map((n) => <Chip key={n.i} x={n.chip.x} y={n.chip.y} label={NODES[n.i].label} i={n.i} on={g.lit[n.i]} />)}
-      </g>
     </svg>
   );
 }
@@ -131,13 +112,13 @@ export function collect(svg: SVGSVGElement) {
   const q = <T extends Element>(s: string) => Array.from(svg.querySelectorAll<T>(s));
   return {
     lit: q<SVGPolygonElement>(".qs-by-lit"), spokes: q<SVGPathElement>(".qs-by-spokes path"), runs: q<SVGPolygonElement>(".qs-by-runs polygon"),
-    chips: q<SVGCircleElement>(".qs-by-chip[data-i] .qs-by-chip__on"), pulse: svg.querySelector<SVGEllipseElement>(".qs-by-pulse")!,
+    pulse: svg.querySelector<SVGEllipseElement>(".qs-by-pulse")!,
   };
 }
 /** paint a frame of geo() onto the drawing */
 export function paint(el: ReturnType<typeof collect>, g: ReturnType<typeof geo>) {
-  el.lit.forEach((n, i) => n.setAttribute("opacity", f(g.lit[i])));
-  el.chips.forEach((n, i) => n.setAttribute("opacity", f(g.lit[i])));
+  // the tops sit in the DOM depth-sorted, not in the text's order: each reads its own surface (fix pass: the wrong cube lit up)
+  el.lit.forEach((n) => n.setAttribute("opacity", f(g.lit[Number(n.dataset.i)])));
   el.spokes.forEach((n, i) => n.setAttribute("stroke-opacity", f(g.spokes[i])));
   el.runs.forEach((n, i) => { n.setAttribute("transform", tr(g.runs[i].p)); n.setAttribute("opacity", f(g.runs[i].o)); });
   el.pulse.setAttribute("rx", f(g.pulse.rx)); el.pulse.setAttribute("ry", f(g.pulse.ry)); el.pulse.setAttribute("opacity", f(g.pulse.o));

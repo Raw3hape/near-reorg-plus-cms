@@ -42,9 +42,6 @@
 .qs .qs-by-lattice { fill:none; stroke:#111; stroke-width:2.6 !important; stroke-linecap:round}
 .qs .qs-by-node--dashed polygon { stroke-dasharray:3 2.5; fill:var(--paper)}
 .qs .qs-by-node--dashed .qs-by-lit { fill:var(--emerald); stroke-dasharray:none}
-.qs .qs-by-leads path { fill:none; stroke:#111; stroke-opacity:.5; stroke-dasharray:1 3; stroke-linecap:round}
-.qs .qs-by-chip__off { fill:rgb(245 244 241 / .38)}
-.qs .qs-by-chip text { font-family:var(--font-montreal-mono, ui-monospace, monospace); font-size:11px; letter-spacing:.07em}
 .qs .qs-pts { margin-top:8px}
 .qs .qs-pts li { transition:background-color .5s var(--ease-glide, ease)}
 .qs .qs-pts li:first-child:not(.is-on) { background:0 0}
@@ -53,6 +50,7 @@
 .qs .qs-pts li.is-on { background:linear-gradient(90deg, rgb(38 38 38 / .04), transparent 60%)}
 .qs .qs-pts li.is-on:before { content:""; position:absolute; left:0; top:-1px; bottom:0; width:2px; background:var(--ink)}
 .qs .qs-pts li.is-on .pf-feats__t:before { background:var(--emerald)}
+.qs .qs-pts li:focus-visible { outline:2px solid var(--ink); outline-offset:-2px}
 
 .qs .qs-vs__row { grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
 .qs .qs-vs__th { font-family:var(--font-montreal-mono,ui-monospace, monospace); letter-spacing:var(--type-label-tr); text-transform:uppercase; color:var(--muted); padding-top:18px; padding-bottom:16px; font-size:var(--type-label); line-height:var(--type-label-lh)}
@@ -73,12 +71,12 @@
 .qs .qs-tl:focus-visible { outline:2px solid var(--ink); outline-offset:-4px}
 .qs .qs-tl__track { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto auto; margin:0; padding:0 var(--l-pad) 0 0; list-style:none}
 .qs .qs-tl__st { display:grid; grid-row:span 2; grid-template-rows:subgrid; scroll-snap-align:start; scroll-margin-left:var(--l-pad)}
-.qs .qs-tl__y { align-self:end; margin:0; padding:0 clamp(24px,3vw,48px) 22px 0; max-width:7em; font-family:var(--type-h3-lg-font); font-weight:var(--type-h3-lg-w); font-size:var(--type-h3-lg); line-height:var(--type-h3-lg-lh); letter-spacing:var(--type-h3-lg-tr); color:var(--ink); text-wrap:balance}
+.qs .qs-tl__y { align-self:end; margin:0; padding:0 clamp(24px,3vw,48px) 22px 0; font-family:var(--type-h3-font); font-weight:var(--type-h3-w); font-size:var(--type-h3); line-height:var(--type-h3-lh); letter-spacing:var(--type-h3-tr); color:var(--ink); white-space:nowrap}
 .qs .qs-tl__st.is-next .qs-tl__y { color:var(--muted)}
 .qs .qs-tl__body { position:relative; padding:26px clamp(24px,3vw,48px) 0 0}
 .qs .qs-tl__body:before { content:""; position:absolute; left:0; right:0; top:0; height:1px; background:var(--ink); transform-origin:0 50%}
 .qs .qs-tl__st.is-next .qs-tl__body:before { background:linear-gradient(90deg, rgb(38 38 38 / .6) 0 3px, transparent 3px 7px) 0 0 / 7px 1px repeat-x}
-.qs .qs-tl__st:last-child .qs-tl__body:before { right:auto; width:40%}
+.qs .qs-tl__st:last-child .qs-tl__body:before { -webkit-mask:linear-gradient(90deg,#000 35%,transparent); mask:linear-gradient(90deg,#000 35%,transparent)}   /* the horizon: the dashes run to the column's end and fade */
 .qs .qs-tl__dot { position:absolute; z-index:1; left:0; top:-4px; width:9px; height:9px; background:var(--paper-0); box-shadow:inset 0 0 0 1px var(--ink)}
 .qs .qs-tl__st.is-now .qs-tl__dot { background:var(--emerald); scale:1.35; box-shadow:inset 0 0 0 1px var(--ink), 0 0 0 3px rgb(0 220 141 / .18)}
 .qs .qs-tl__st.is-next .qs-tl__dot { box-shadow:inset 0 0 0 1px var(--muted)}
@@ -106,6 +104,9 @@
 .qs .qs-up__h { max-width:16em; margin:0; text-wrap:balance}
 .qs .qs-up__act { margin:0}
 
+@media (max-width:1099px){
+  .qs .qs-tl__track { grid-template-columns:repeat(4, minmax(260px,1fr))}   /* the stages keep one line each: narrower screens scroll the line sideways */
+}
 @media (max-width:859px){
   .qs :is(.qs-pair,.qs-ahead__row,.qs-vs__row) { grid-template-columns:minmax(0,1fr)}
   .qs :is(.qs-pair,.qs-ahead__row)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line)}
