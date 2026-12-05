@@ -4,7 +4,7 @@
 //     [data-in] lines follow the h1; [data-up] (the band's lede, off the grid) rises as it arrives;
 //   - the hero's scene (net.ts) wipes in from the left over the first ~2 s, then runs (only while it is near the view and the tab is visible); a count
 //     of 600 ms blocks since the page opened ticks in its legend;
-//   - the chapter (desktop, motion on): the stage pins for about 0.9 screen per step; the scroll drives the lanes through the page's steps (B: all
+//   - the chapter (desktop, motion on): the stage pins for about 0.5–0.9 screen per step (SHARE); the scroll drives the lanes through the page's steps (B: all
 //     four, Nightshade, resharding, the private shard, quantum; the final page: the first three), blended at each change; the step's copy and the index follow, a hairline shows how far along it is. Phones and
 //     reduced motion: the steps stacked, each scene running its own step on a loop (reduced motion: its finished frame);
 //   - Speed's metronome and Chain Signatures' lanes run while near the view.
@@ -26,10 +26,17 @@ function stepParams(i: number, u: number): NetParams {
     default: return { ...b, reshardU: 1, priv: 1, account: smooth(u / 0.22), rot: clamp01((u - 0.12) / 0.78), dim: 0.62 * smooth(u / 0.22) };
   }
 }
+/** each step's share of the pin, in screens × 0.9 (Dec 4, Lawrence: «too much scrolling to get to dynamic resharding»: Nightshade is shorter, so
+ *  resharding comes in after about half a screen and splits a third of the way into its own share) */
+const SHARE: Record<number, number> = { 0: 0.55, 1: 1, 2: 0.85, 3: 0.9 };
+const shares = (kinds: number[]) => kinds.map((k) => SHARE[k] ?? 1);
 /** a pinned progress (0..1) through the page's steps (their kinds, in order; B has all four, the final page three): each holds, then blends into the
  *  next over the last 18 % of its share. `on` is the step's place on the page */
 function atProgress(p: number, kinds: number[]) {
-  const n = kinds.length, q = Math.min(n - 0.0001, Math.max(0, p * n)), i = Math.floor(q), u = q - i, HOLD = 0.82;
+  const ws = shares(kinds), tot = ws.reduce((a, b) => a + b, 0), n = kinds.length;
+  let q = Math.min(tot - 0.0001, Math.max(0, p * tot)), i = 0;
+  while (i < n - 1 && q >= ws[i]) { q -= ws[i]; i++; }
+  const u = clamp01(q / ws[i]), HOLD = 0.82;
   if (i < n - 1 && u > HOLD) { const f = smooth((u - HOLD) / (1 - HOLD)); return { params: mix(stepParams(kinds[i], 1), stepParams(kinds[i + 1], 0), f), on: f > 0.5 ? i + 1 : i }; }
   return { params: stepParams(kinds[i], clamp01(u / HOLD)), on: i };
 }
@@ -118,7 +125,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
           net(c, w, h, t, a.params);
         }, { reduced: false, margin: "0px" }));
         ScrollTrigger.create({
-          trigger: stageEl, start: "top top", end: () => "+=" + Math.round(innerHeight * 0.9 * kinds.length), pin: true, pinSpacing: true, anticipatePin: 1,
+          trigger: stageEl, start: "top top", end: () => "+=" + Math.round(innerHeight * 0.9 * shares(kinds).reduce((a, b) => a + b, 0)), pin: true, pinSpacing: true, anticipatePin: 1,
           onUpdate: (s) => { target = s.progress; show(atProgress(s.progress, kinds).on); if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
           onRefresh: (s) => { target = s.progress; },
         });

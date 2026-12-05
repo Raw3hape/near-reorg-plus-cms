@@ -2,7 +2,9 @@
 // Time runs right to left. Each shard is a lane; transactions come in from the right (the incoming side) and, every 600 ms, each shard closes a chunk
 // at the "now" line that carries them; the chunks drift left as history. Two blocks later (1.2 s) they pass the green "final" line: from there on the
 // ruler's green rule (the homepage's proof-strip rule) marks them final. The private shard's chunks are shielded (solid, their contents unseen).
-// Resharding: one lane fills (its meter under its label) and splits in two at the now line, with no vote; in the hero's cycle it later merges back.
+// Resharding: one lane fills (its meter under its label) and splits in two at the now line; in the hero's cycle it later merges back. The chapter
+// (scrub, Dec 4, after Lawrence's notes): the filling lane runs packed with transactions; at the split its incoming traffic stays one lane on the right
+// and forks at the now line into two quiet lanes that extend to the left as the scroll goes on (no label at the split).
 // The chapter adds three overlays: the consensus band (block headers above the lanes, state witnesses rising from each new chunk), the selective
 // disclosure lens on the private shard, and an account rotating its key to ML-DSA in one transaction.
 // Everything is a function of time T (and the params): the same moment always draws the same frame, so a scrub, a still frame (reduced motion) and the
@@ -45,6 +47,7 @@ type Lane = { kind: "shard" | "child" | "private"; seed: number; label: string; 
 type Reshard = { meter: number; meterA: number; split: number | null; merge: number | null; cw: number };
 
 const CYCLE = 40, SPLIT_AT = 9, MERGE_AT = 19;   // the hero's resharding cycle, s
+const SCRUB_SPLIT = 0.4;   // the chapter's step: 0..0.4 the lane fills, 0.4 it splits, then the two lanes grow to the left
 
 export function createNet(o: NetOpts) {
   const paper = o.tone === "paper";
@@ -80,8 +83,8 @@ export function createNet(o: NetOpts) {
       return { meter: tau < SPLIT_AT ? tau / SPLIT_AT : 0, meterA: 1 - smooth((tau - SPLIT_AT) / 0.6) + smooth((tau - MERGE_AT - visSecs) / 2), split, merge, cw: split === null ? 0 : Math.min(up, down) };
     }
     if (o.reshard === "scrub") {
-      const u = p.reshardU;
-      return { meter: clamp01(u / 0.5), meterA: 1 - smooth((u - 0.5) / 0.08), split: u >= 0.5 ? T - ((u - 0.5) / 0.5) * 5 : null, merge: null, cw: smooth((u - 0.5) / 0.1) };
+      const u = p.reshardU, S = SCRUB_SPLIT;
+      return { meter: clamp01(u / S), meterA: 1 - smooth((u - S) / 0.08), split: u >= S ? T - ((u - S) / (1 - S)) * visSecs * 1.06 : null, merge: null, cw: smooth((u - S) / 0.1) };
     }
     return { meter: 0, meterA: 0, split: null, merge: null, cw: 0 };
   };
@@ -114,11 +117,26 @@ export function createNet(o: NetOpts) {
     lanes.forEach((l) => { l.h = laneH * l.w; l.y = y + l.h / 2; y += l.h; });
     const ch = Math.max(5, Math.min(18, laneH * 0.5));
     const cols = Math.max(1, Math.floor((bw - 4) / 5)), rows = ch >= 12 ? 2 : 1, cap = cols * rows;
+    const forkW = slot * 1.8;   // the chapter's fork, right of the now line
 
     const kNow = Math.floor(T / BT), kMin = Math.floor((T - visSecs) / BT) - 1;
     const inWin = (l: Lane, t: number) => l.kind !== "child" || (rs.split !== null && t >= rs.split && (rs.merge === null || t < rs.merge));
+    const scrub = o.reshard === "scrub";
+    /** the splitting pair (the chapter): the parent and its new lane */
+    const pair = (l: Lane) => scrub && (l.kind === "child" || (l.kind === "shard" && l.seed === parent + 1));
+    /** after the split (the chunk closing at k, or a transaction of it) */
+    const after = (k: number) => rs.split !== null && k * BT >= rs.split;
+    // the chapter's pair packs its dots tighter (a 3.6 px pitch): the busy lane carries up to ~16 a chunk, the others 6
+    const DP = 3.6, dCols = Math.max(1, Math.floor((bw - 3) / DP)), dRows = Math.max(rows, Math.floor((ch - 2) / DP)), dCap = dCols * dRows;
+    const grid = (l: Lane) => (pair(l) ? { gc: dCols, gr: dRows, gp: DP } : { gc: cols, gr: rows, gp: 5 });
     const count = (l: Lane, k: number) => {
       let load = 0.35 + 0.55 * hash(l.seed, 999);
+      if (pair(l)) {
+        // before the split: the lane fills until it is packed; after it: a few on each of the two (eased in as the new lane opens)
+        if (!after(k)) return l.kind === "child" ? 0 : Math.round(dCap * lerp(0.22, 0.94, rs.meter) * (0.84 + 0.16 * hash(l.seed, k)));
+        const few = 2 + Math.floor(hash(l.seed, k, 3) * 3);
+        return l.kind === "child" ? Math.round(few * rs.cw) : Math.round(lerp(dCap * 0.94, few, rs.cw));
+      }
       if (l.kind === "shard" && l.seed === parent + 1) load = rs.split !== null && inWin({ ...l, kind: "child" }, k * BT) ? load * 0.55 : Math.min(1, load + 0.5 * rs.meter);
       return Math.floor(hash(l.seed, k) * (cap + 1) * load);
     };
@@ -170,10 +188,23 @@ export function createNet(o: NetOpts) {
     lanes.forEach((l) => {
       const a = laneAlpha(l) * Math.min(1, l.w * 1.4);
       if (l.kind !== "child") {
-        c.strokeStyle = ink(0.13 * a); c.beginPath(); c.moveTo(padL, l.y); c.lineTo(xEnd, l.y); c.stroke();
+        const forked = pair(l) && rs.split !== null && rs.cw > 0.01;
+        c.strokeStyle = ink(0.13 * a); c.beginPath(); c.moveTo(padL, l.y); c.lineTo(forked ? nowX : xEnd, l.y); c.stroke();
         return;
       }
       const par = lanes.find((q) => q.kind === "shard" && q.seed === parent + 1); if (!par || rs.split === null) return;
+      if (scrub) {
+        // the chapter: the new lane runs from where the split now sits (it drifts left with the history) to the now line, where both lanes join the
+        // one incoming lane on the right (a fork that opens to the left)
+        const sx = Math.max(padL, nowX - (T - rs.split) * speed), my = (par.y + l.y) / 2, F = forkW;
+        c.strokeStyle = ink(0.3 * a); c.beginPath();
+        if (nowX - sx > 1) { c.moveTo(sx, l.y); c.lineTo(nowX, l.y); } else c.moveTo(nowX, l.y);
+        c.bezierCurveTo(nowX + F / 2, l.y, nowX + F / 2, my, nowX + F, my);
+        c.moveTo(nowX, par.y); c.bezierCurveTo(nowX + F / 2, par.y, nowX + F / 2, my, nowX + F, my);
+        c.lineTo(xEnd, my);
+        c.stroke();
+        return;
+      }
       const sx = nowX - (T - rs.split) * speed, mx = rs.merge === null ? xEnd : nowX - (T - rs.merge) * speed, k = slot * 0.7;
       if (mx < padL) return;
       c.strokeStyle = ink(0.3 * a); c.beginPath();
@@ -229,9 +260,9 @@ export function createNet(o: NetOpts) {
           c.strokeRect(x0 + 0.5, y0 + 0.5, cw - 1, hh - 1);
           c.setLineDash([]);
           if (born > 0.9 && ca > 0.25) {
-            const n = count(l, k);
+            const n = count(l, k), { gc, gr, gp } = grid(l);
             for (let i = 0; i < n; i++) {
-              const dx = xl + 3 + (i % cols) * 5, dy = l.y - (rows - 1) * 2.5 + Math.floor(i / cols) * 5 - 0.8;
+              const dx = xl + 3 + (i % gc) * gp, dy = l.y - ((gr - 1) * gp) / 2 + Math.floor(i / gc) * gp - 0.8;
               if (dx > padL + 1) dotPath.rect(dx, dy, 1.6, 1.6);
             }
           }
@@ -248,11 +279,11 @@ export function createNet(o: NetOpts) {
       c.globalAlpha = a * 0.55; c.strokeStyle = ink(0.45); c.setLineDash([1.5, 2.5]);
       c.strokeRect(x0 + 0.5, l.y - lch / 2 + 0.5, formW - 1, lch - 1); c.setLineDash([]);
       if (l.kind === "private") return;
-      const k = kNow + 1, n = count(l, k);
+      const k = kNow + 1, n = count(l, k), { gc, gr, gp } = grid(l);
       let j = 0;
       for (let i = 0; i < n; i++) {
         if ((k - 1) * BT + hash(l.seed, k, i + 7) * BT > T) continue;
-        const dx = nowX - 4 - (j % cols) * 5, dy = l.y - (rows - 1) * 2.5 + Math.floor(j / cols) * 5 - 0.8; j++;
+        const dx = nowX - 4 - (j % gc) * gp, dy = l.y - ((gr - 1) * gp) / 2 + Math.floor(j / gc) * gp - 0.8; j++;
         if (dx > x0 + 1) dotPath.rect(dx, dy, 1.6, 1.6);
       }
     });
@@ -277,8 +308,10 @@ export function createNet(o: NetOpts) {
     /* the incoming side: each transaction travels in to the now line and lands in the next chunk */
     const txs = new Path2D(), hollow: [number, number][] = [];
     const ahead = Math.ceil((xEnd - nowX) / vt / BT) + 1;
+    const parL = lanes.find((q) => q.kind === "shard" && q.seed === parent + 1), kidL = lanes.find((q) => q.kind === "child");
+    const joinY = parL && kidL ? (parL.y + kidL.y) / 2 : null;
     lanes.forEach((l) => {
-      const a = laneAlpha(l) * Math.min(1, l.w * 1.3);
+      const a = pair(l) && l.kind === "child" ? laneAlpha(l) : laneAlpha(l) * Math.min(1, l.w * 1.3);
       if (a < 0.05) return;
       for (let k = kNow + 1; k <= kNow + ahead; k++) {
         const n = count(l, k);
@@ -286,7 +319,9 @@ export function createNet(o: NetOpts) {
           const at = (k - 1) * BT + hash(l.seed, k, i + 7) * BT;
           if (at <= T || !inWin(l, at)) continue;
           const x = nowX + (at - T) * vt; if (x > xEnd - 2) continue;
-          const yy = l.y + (hash(l.seed, k, i + 31) - 0.5) * Math.min(l.h, laneH) * 0.42;
+          const jit = (hash(l.seed, k, i + 31) - 0.5) * laneH * 0.42;
+          let yy = l.y + (jit * Math.min(l.h, laneH)) / laneH;
+          if (pair(l) && joinY !== null && after(k)) yy = lerp(l.y, joinY, smooth((x - nowX) / forkW)) + jit;
           if (l.kind === "private") hollow.push([x, yy]); else { txs.moveTo(x + 1.6, yy); txs.arc(x, yy, 1.6, 0, Math.PI * 2); }
         }
       }

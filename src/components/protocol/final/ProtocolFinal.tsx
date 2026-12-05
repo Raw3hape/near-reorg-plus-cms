@@ -18,8 +18,9 @@
 // Copy: ../content.ts (the doc, verbatim). Drawings: ./drawings.ts. Motion: ./motion.ts (B's, plus ./art.ts). Styles: B's (../b/protocol-b.css, the
 // page runs under .pr-b too) and ./protocol-final.css (.pr-f). A server component: only FinalRoot runs in the browser.
 import { CHAIN_SIGNATURES, DEVELOPERS, HERO, QUANTUM, SPEED } from "../content";
-import { TextLink } from "@/components/ui";
-import { Acc, AiAndNearOne, Band, Btn, codeLine, Deeper, More, Secure, Spacer, type DeeperItem } from "../b/parts";
+import { FeatureCard, TextLink } from "@/components/ui";
+import { Acc, AiAndNearOne, Band, Btn, Deeper, isExt, lead, Secure, Spacer, type DeeperItem } from "../b/parts";
+import { DevCode } from "./DevCode";
 import { QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
 import { FinalRoot } from "./FinalRoot";
 import { HeroShards } from "./HeroShards";
@@ -41,7 +42,6 @@ const FIGS = [
 
 /** `deeper`: Go deeper's items (the route reads them: lib/blog/deeper.ts) */
 export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
-  const code = DEVELOPERS.code.split("\n");
   const [, scaleLine, accessLine] = SPEED.body.split(/(?<=\.)\s+/);   // the doc's three sentences: the speeds (set as figures below), scale, access
   return (
     <FinalRoot>
@@ -61,10 +61,10 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
         <div className="pf-hero__art"><HeroShards className="pf-art--hero" /></div>
       </section>
 
-      {/* ───────────── 2 · the proof (V): the figures sit right on the dark band (no index row above, no stub below) */}
+      {/* ───────────── 2 · the proof (V): the figures sit right on the dark band (no index row above, no stub below; no green rule over them since
+          Dec 4, Lawrence: «No green line», the same on the three Stack pages) */}
       <section className="l-sec pf-top" aria-label="NEAR Protocol at a glance">
         <ul className="l-row l-proof__row pf-proof" data-row="" aria-label="NEAR Protocol in numbers">
-          <li className="l-green" aria-hidden="true" role="presentation" />
           {FIGS.map((f, i) => (
             <li key={f.n} className="l-cell l-fig pf-fig" style={{ ["--i" as string]: i }}>
               <p className="l-fig__v"><span className="l-fig__n">{f.n}</span>{f.u && <span className="l-fig__u">{f.u}</span>}</p>
@@ -110,30 +110,22 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
 
       {/* ───────────── 5 · the light run (V's layout): quantum, Chain Signatures, developers */}
       <div className="pf-light">
-        <section id="quantum" className="l-sec pf-feat" aria-labelledby="pf-q-t">
+        <section id="quantum" className="l-sec pf-feat" aria-label={QUANTUM.h}>
           <Spacer />
           <div className="l-row pf-feat__row pf-feat__row--q" data-row="">
-            <div className="l-cell pf-feat__text">
-              <h2 id="pf-q-t" className="l-h2 pf-h2" data-split="">{QUANTUM.h}</h2>
-              <div className="pf-feat__body">
-                <p className="pf-sub" data-rv="">{QUANTUM.sub}</p>
-                <p className="pf-body" data-rv="">{QUANTUM.body}</p>
-                <p className="pf-more" data-rv=""><More l={QUANTUM.link} /></p>
-              </div>
+            <div className="l-cell pf-feat__text" data-rv="">
+              <FeatureCard size="lg" as="h2" title={QUANTUM.h} body={lead(QUANTUM.sub, QUANTUM.body)}
+                link={{ label: QUANTUM.link.label, href: QUANTUM.link.href, external: isExt(QUANTUM.link.href) }} />
             </div>
             <div className="l-cell pf-feat__art"><Art id="quantum" d={QUANTUM_ART} className="pf-art--q" /></div>
           </div>
         </section>
 
-        <section id="signatures" className="l-sec pf-feat" aria-labelledby="pf-cs-t">
+        <section id="signatures" className="l-sec pf-feat" aria-label={CHAIN_SIGNATURES.h}>
           <Spacer />
           <div className="l-row pf-feat__row pf-feat__row--sig" data-row="">
-            <div className="l-cell pf-feat__text">
-              <h2 id="pf-cs-t" className="l-h2 pf-h2" data-split="">{CHAIN_SIGNATURES.h}</h2>
-              <div className="pf-feat__body">
-                <p className="pf-sub" data-rv="">{CHAIN_SIGNATURES.sub}</p>
-                <p className="pf-body" data-rv="">{CHAIN_SIGNATURES.body}</p>
-              </div>
+            <div className="l-cell pf-feat__text" data-rv="">
+              <FeatureCard size="lg" as="h2" title={CHAIN_SIGNATURES.h} body={lead(CHAIN_SIGNATURES.sub, CHAIN_SIGNATURES.body)} />
             </div>
             <div className="l-cell pf-feat__art pf-sig__art">
               <Art id="signatures" d={SIGNATURES} className="pf-art--sig" />
@@ -148,24 +140,9 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
             <div className="l-cell pf-dev__h"><h2 id="pf-dv-t" className="l-h2 pf-h2" data-split="">{DEVELOPERS.h}</h2></div>
             <div className="l-cell pf-dev__lede"><p className="pf-sub" data-rv="">{DEVELOPERS.sub}</p></div>
           </div>
+          {/* the code types on and the three points cycle it (Dec 4, Lawrence's P7, P8): ./DevCode.tsx, the one client piece of the row */}
           <div className="l-row pf-dev__row" data-row="">
-            <div className="l-cell pf-code__cell">
-              <figure className="pf-code" data-rv="">
-                <figcaption className="pf-code__bar"><i /><i /><i /><span className="sr-only">A NEAR smart contract in JavaScript (near-sdk-js)</span></figcaption>
-                <pre className="pf-code__pre"><code>{code.map((ln, i) => (
-                  <span key={i} className="pf-code__ln" style={{ ["--n" as string]: i }}>
-                    <span className="pf-code__no" aria-hidden="true">{i + 1}</span>
-                    <span className="pf-code__t">{codeLine(ln).map((p, j) => (typeof p === "string" ? p : <span key={j} className={`pf-t-${p.c}`}>{p.t}</span>))}{i === code.length - 1 && <i className="pf-code__caret" aria-hidden="true" />}{"\n"}</span>
-                  </span>
-                ))}</code></pre>
-              </figure>
-            </div>
-            <div className="l-cell pf-dev__side">
-              <ul className="pf-feats">
-                {DEVELOPERS.items.map((it) => <li key={it.k} data-rv=""><span className="pf-feats__t">{it.name}</span> <span className="pf-feats__b">{it.body}</span></li>)}
-              </ul>
-              <p data-rv=""><Btn l={DEVELOPERS.cta} /></p>
-            </div>
+            <DevCode items={DEVELOPERS.items} cta={<Btn l={DEVELOPERS.cta} />} />
           </div>
         </section>
       </div>
