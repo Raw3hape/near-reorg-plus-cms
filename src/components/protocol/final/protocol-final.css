@@ -79,7 +79,8 @@
 .pr-f .pf-feat__body .pf-sub { margin-bottom: 14px; }
 .pr-f .pf-feat__body .pf-more { margin-top: 20px; }
 .pr-f .pf-feat__art { display: grid; place-items: center; padding: clamp(32px, 5vh, 48px) clamp(24px, 3vw, 48px); }
-.pr-f .pf-art--q { max-width: 340px; }
+/* the quantum key at the Chain Signatures plate's scale (440.89 of its units at 520 / 551.2 px each): the two drawings read as one set */
+.pr-f .pf-art--q { max-width: 416px; }
 .pr-f .pf-sig__art { gap: 28px; align-content: center; }
 .pr-f .pf-art--sig { max-width: 520px; }
 /* the big onward link: the site's TextLink at the h4 size (size="inherit"), in the text face */

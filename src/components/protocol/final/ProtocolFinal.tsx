@@ -10,7 +10,7 @@
 //     resharding and the private shard (B's band without its quantum step: quantum is V's section below, and the index links to it);
 //   4 Speed. Scale. Access. (V's §6): a light-gray band of three columns, each word over its sentence: the two speeds as display figures, the ten
 //     shards as a count (one mint: deploy once, run on every shard), the in-memory plate;
-//   5 the light run (V's layout, on the page's paper): Quantum security (the dial) | Chain Signatures (one account, many chains) on the ruled grid,
+//   5 the light run (V's layout, on the page's paper): Quantum security (the key visual: one key rotation) | Chain Signatures (one account, many chains) on the ruled grid,
 //     then A blockchain for developers (the editor | the three points and the button);
 //   6 the AI layer | NEAR One, then Secure NEAR. Evolve NEAR. (B);
 //   7 Go deeper (B's: two covers | the rows): the CMS's newest posts (lib/blog/deeper.ts, read by the route), the doc's items filling any gap;

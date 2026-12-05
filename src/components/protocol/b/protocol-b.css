@@ -58,13 +58,22 @@
 .pr-b .pb-proof__row .l-fig { padding-right: 8px; }
 
 /* ---------------------------------------------------------------- 3 · the chapter: the dark band, off the grid (no rules, no +) */
+/* --pb-pin-top: the pinned stage's room for the site's nav; --pb-tie: the lede to the properties' rule (the bucket stays tight); --pb-air: the bucket
+   to the scene (the air sits here, under the three, not above them) */
 .pr-b .pb-band { --muted: rgb(245 244 241 / 0.58); --graphite: rgb(245 244 241 / 0.78); --l-soft: rgb(245 244 241 / 0.12);
+  --pb-pin-top: 96px; --pb-tie: clamp(32px, 4.4vh, 44px); --pb-air: clamp(32px, 5vh, 56px);
   background: var(--ink); color: var(--paper-0); padding: clamp(88px, 13vh, 152px) 0 clamp(64px, 9vh, 104px); }
 .pr-b .pb-band :focus-visible { outline-color: var(--paper-0); }
-.pr-b .pb-band__intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; column-gap: clamp(32px, 5vw, 96px);
-  margin: 0 var(--margin); padding: 0 var(--l-pad) clamp(48px, 7vh, 80px); }
+/* the chapter's top is one bucket (Dec 3 call, Lawrence: «this box is one concept… it needs three properties, these are the three»; on all three
+   pages): the system's stacked section head (SectionHead layout="stack": the heading, the lede 20 px under it), and the lede leads straight into
+   the three properties under one rule, --pb-tie below it */
+.pr-b .pb-band__intro { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; row-gap: 20px;
+  margin: 0 var(--margin); padding: 0 var(--l-pad) var(--pb-tie); }
 .pr-b .pb-band__intro .pb-h2 { max-width: 11em; }
-.pr-b .pb-band__intro .l-lede { padding-bottom: 0.3em; }
+.pr-b .pb-band__intro .l-lede { max-width: 32em; text-wrap: balance; }
+/* pinned, the stage keeps --pb-pin-top above the index for the nav; the intro overlaps that room (it lies above the stage, so its words stay
+   selectable) and the gap reads --pb-tie, the same as unpinned: the pin still starts with the index at --pb-pin-top, nothing moves */
+.pr-b .pb-band.is-pinned .pb-band__intro { position: relative; z-index: 1; margin-bottom: calc(var(--pb-pin-top) * -1); }
 /* the pinned element carries no margin (a pin measures its box: margins would widen it): its side room is padding */
 .pr-b .pb-stage { position: relative; margin: 0; padding: 0 calc(var(--margin) + var(--l-pad)); box-sizing: border-box; }
 /* the three properties: an index, the chapter's key items (Dec 4, Lawrence: «need to be larger»): each name at the h4 role, its line under it at the
@@ -101,8 +110,8 @@
 .pr-b .pb-step > .pb-step__h:first-child { margin-top: 0; }   /* the step's eyebrow is gone (Dec 4): the heading leads */
 .pr-b .pb-stage__art, .pr-b .pb-stage__bar { display: none; }
 /* pinned (desktop, motion on): one screen: the index on top, the step's copy | the scene, a hairline that fills as the chapter goes */
-.pr-b .pb-band.is-pinned .pb-stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; height: 100svh; padding-top: 96px; padding-bottom: 28px; }
-.pr-b .pb-band.is-pinned .pb-stage__main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 5vw, 96px); min-height: 0; }
+.pr-b .pb-band.is-pinned .pb-stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; height: 100svh; padding-top: var(--pb-pin-top); padding-bottom: 28px; }
+.pr-b .pb-band.is-pinned .pb-stage__main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 5vw, 96px); min-height: 0; padding-top: var(--pb-air); }
 .pr-b .pb-band.is-pinned .pb-steps { position: relative; display: block; padding: 0; }
 .pr-b .pb-band.is-pinned .pb-step { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; translate: 0 22px; pointer-events: none;
   transition: opacity 0.5s var(--ease-glide), translate 0.7s var(--ease-settle); }
@@ -172,7 +181,6 @@
 @media (max-width: 1099px) {
   .pr-b .pb-hero__copy { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
   .pr-b .pb-hero__side { padding-bottom: 0; }
-  .pr-b .pb-band__intro { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
   .pr-b .pb-deeper__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pr-b .pb-deeper__row .l-list-cell { grid-column: 1 / -1; border-top: var(--hair) solid var(--l-line); }
   .pr-b .pb-deeper__row .l-list-cell::before { display: none; }

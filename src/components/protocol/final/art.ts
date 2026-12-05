@@ -4,7 +4,7 @@
 //   - the build: as a drawing arrives (its top past 90 % of the view) its outlines draw on (pathLength 1), the floor and the dashed grid fade in, the
 //     details and faces follow, the dots last; the mint marks (.hi) are there from the first frame. A drawing already above the view (a reload
 //     mid-page) is simply finished;
-//   - the quantum ring's dashes run round the dial while it is in view (CSS, .is-run).
+//   - the quantum key's dashed arc runs (its dashes flow from the key well to the classical key) while it is in view (CSS, .is-run).
 import type { MotionCtx } from "@/lib/motion/scroll";
 
 const W_OUT = 0.9;   // a stroke at or above this width is an outline (theirs: outlines ≈ 0.8–1.06, details ≈ 0.3–0.55)
@@ -67,7 +67,7 @@ export function mountArt(root: HTMLElement, { reduced }: MotionCtx) {
     });
   }
 
-  /* ── the quantum ring runs while in view ── */
+  /* ── the quantum key's arc runs while in view ── */
   const q = root.querySelector<HTMLElement>("figure[data-art='quantum']");
   if (q && !reduced) {
     const io = new IntersectionObserver(([e]) => q.classList.toggle("is-run", e.isIntersecting), { rootMargin: "10% 0px" });
