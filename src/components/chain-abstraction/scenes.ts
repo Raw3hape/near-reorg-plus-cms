@@ -32,7 +32,8 @@ const CYC_B = 5.4;      // lock and mint's cycle (s)
 const CYC_A = 5.2;      // the reach's cycle (s)
 /** the chains, left to right: a tiny name (a ticker on narrow stages), where each lane stands in each step (x as a share of the width) and whether it
  *  is there (1) or not (0). Lock and mint: two lanes; the signatures: five (Bitcoin, XRP and Base slide in); the primitive: nine (Arbitrum, BNB Chain,
- *  Polygon and Avalanche open between them). The page's copy names Bitcoin, Ethereum, Solana and XRP; the rest are chains Chain Signatures reaches */
+ *  Polygon and Avalanche open between them). The page's copy names Bitcoin, Ethereum, Solana and XRP. All nine are listed under «Supported Networks» at
+ *  https://docs.near.org/chain-abstraction/chain-signatures (checked Dec 5, 2026) */
 const LANES: { name: string; tk: string; x: [number, number, number]; a: [number, number, number] }[] = [
   { name: "BITCOIN", tk: "BTC", x: [-0.1, 0.1, 0.06], a: [0, 1, 1] },
   { name: "ARBITRUM", tk: "ARB", x: [0.1, 0.2, 0.17], a: [0, 0, 1] },

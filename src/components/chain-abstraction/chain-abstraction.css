@@ -94,7 +94,7 @@
 @media (max-width: 859.98px) {
   .ca .ca-unl__art { display: none; }
   .ca .ca-unl__row > .l-cell.ca-unl__list { border-top: 0; }
-  .ca .ca-hub-mfig { display: block; max-width: none; width: calc(100% + 16px); margin: 0 -8px 22px; }
+  .ca .ca-hub-mfig { display: block; max-width: none; width: 100%; margin: 0 0 22px; }   /* no bleed: the ring stays inside the cell's rules (E2E fix pass) */
 }
 .ca .ca-hub { display: block; width: 100%; height: auto; overflow: visible; }
 .ca .ca-hub * { vector-effect: non-scaling-stroke; }
@@ -107,8 +107,7 @@
 .ca .ca-hub-pulse--hub { stroke: #111; stroke-opacity: 0.85; stroke-width: 1.8 !important; }
 .ca .ca-hub-peer { fill: var(--emerald); stroke: #111; stroke-width: 0.8 !important; }
 
-/* C13 the figures: the shared StatRow (/analytics' boxes and roles) on the dark band, each one's name above its figure */
-.ca .ca-rails__stats .ui-stat__c { order: -1; margin: 0 0 14px; }
+/* C13 the figures: the shared StatRow exactly as /analytics reads it (the figure, then its name under it: ui/Stat's one order, E2E fix pass) */
 .ca .ca-rails__stats .ui-stat__v { color: var(--ink); }
 /* round 47 (V2): the cells at the page's text inset, as QS's «in the news», so the figures line up with the heading above (one spacing for both rows) */
 .ca .ca-rails__stats .ui-cell { padding-inline: var(--l-pad); }
@@ -128,7 +127,7 @@
    the h3 role, a 30em measure, in the wide 7fr cell, the photo in the 5fr one; low in its cell */
 @media (min-width: 860px) {
   .ca .ca-sys__row2 { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .ca .ca-sys__row2 > .ca-sys__real { padding: 48px var(--l-pad) 52px calc(var(--l-pad) * 2); }
+  .ca .ca-sys__row2 > .ca-sys__real { padding: 48px var(--l-pad) 52px; }   /* at the page's text inset, as every other block (E2E fix pass) */
 }
 .ca .ca-real { max-width: 30em; margin: 0; color: var(--ink); text-wrap: pretty; }
 
@@ -151,7 +150,6 @@
 .ca .ca-nx-line { fill: none; stroke: var(--emerald); stroke-width: 2.4 !important; stroke-linecap: round; }
 .ca .ca-nx-pulse { fill: none; stroke: var(--emerald); stroke-width: 1.5 !important; }
 .ca .ca-nx text, .ca .ca-nx-t { fill: #262626; fill-opacity: 0.6; font-family: var(--font-montreal-mono, var(--sans)); font-size: 10px; letter-spacing: 0.08em; }
-.ca .ca-nx-t--ink { fill-opacity: 0.9; }
 @media (max-width: 859.98px) { .ca .ca-nx text, .ca .ca-nx-t { font-size: 14px; } }
 /* fix pass: the drawing larger and seated low in its cell, its foot level with the end of the text column; on small phones only
    TODAY and TOMORROW stay (A PERSON / AN AGENT would fall to ~5 px) */

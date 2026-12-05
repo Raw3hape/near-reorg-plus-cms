@@ -160,7 +160,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
           <div className="l-row ca-rails__head" data-row="">
             <div className="l-cell"><h2 id="ca-rails-t" className="l-h2 pf-h2" data-split=""><Acc h={RAILS.h} a={RAILS.accent} /></h2></div>
           </div>
-          {/* the figures as /analytics' (the shared StatRow: the same boxes and roles), each one's name above it (Dec 3 review, C13) */}
+          {/* the figures as /analytics' (the shared StatRow: the same boxes, roles and order, the figure then its name; C13, E2E fix pass) */}
           <div className="ca-rails__stats"><StatRow items={RAILS.figs.map((f) => ({ value: f.n + f.u, caption: f.c }))} /></div>
           <div className="l-row ca-rails__traj" data-row="">
             <div className="l-cell">

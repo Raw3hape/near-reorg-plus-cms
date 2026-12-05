@@ -96,8 +96,8 @@ export const RAILS = {
   accent: "",   // no italics (Dec 3 review, C13)
   figs: [
     { n: `$${INTENTS.volumeN}B`, u: "+", c: "All-time cross-chain volume" },
-    { n: "25M", u: "+", c: "Swaps executed" },
-    { n: "35", u: "+", c: "Chains connected" },
+    { n: INTENTS.swaps.replace(/\+$/, ""), u: "+", c: "Swaps executed" },   // figures.ts: "25M+"
+    { n: INTENTS.chains.replace(/\+$/, ""), u: "+", c: "Chains connected" },  // figures.ts: "35+"
     { n: "<$0.01", u: "", c: "Typical swap fee" },
   ] as { n: string; u: string; c: string }[],
   /** the growth line: the four points, at their place in time (Nov 2025 → Dec 2026, 13 months) */
