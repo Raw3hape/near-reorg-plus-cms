@@ -8,8 +8,7 @@
 //   2 the proof (V): the green rule and six figures, the ruled grid's first row, sitting right on the dark band;
 //   3 the chapter (B): the dark band, "Built for AI scale from day one", the three properties, the pinned lanes through Nightshade 3.0, dynamic
 //     resharding and the private shard (B's band without its quantum step: quantum is V's section below, and the index links to it);
-//   4 Speed. Scale. Access. (V's §6): a light-gray band of three columns, each word over its sentence: the two speeds as display figures, the ten
-//     shards as a count (one mint: deploy once, run on every shard), the in-memory plate;
+//   4 Speed. Scale. Access.: /near-foundation's pillars row (Dec 5, Lawrence's P6): three FeatureCards, an icon, the word, the doc's sentence;
 //   5 the light run (V's layout, on the page's paper): Quantum security (the key visual: one key rotation) | Chain Signatures (one account, many chains) on the ruled grid,
 //     then A blockchain for developers (the editor | the three points and the button);
 //   6 the AI layer | NEAR One, then Secure NEAR. Evolve NEAR. (B);
@@ -18,8 +17,8 @@
 // Copy: ../content.ts (the doc, verbatim). Drawings: ./drawings.ts. Motion: ./motion.ts (B's, plus ./art.ts). Styles: B's (../b/protocol-b.css, the
 // page runs under .pr-b too) and ./protocol-final.css (.pr-f). A server component: only FinalRoot runs in the browser.
 import { CHAIN_SIGNATURES, DEVELOPERS, HERO, QUANTUM, SPEED } from "../content";
-import { FeatureCard } from "@/components/ui";
-import { Acc, AiAndNearOne, Band, Btn, Deeper, isExt, lead, Secure, Spacer, type DeeperItem } from "../b/parts";
+import { CardRow, FeatureCard } from "@/components/ui";
+import { Acc, AiAndNearOne, Band, Btn, Deeper, isExt, Secure, Spacer, type DeeperItem } from "../b/parts";
 import { DevCode } from "./DevCode";
 import { QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
 import { FinalRoot } from "./FinalRoot";
@@ -42,7 +41,7 @@ const FIGS = [
 
 /** `deeper`: Go deeper's items (the route reads them: lib/blog/deeper.ts) */
 export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
-  const [, scaleLine, accessLine] = SPEED.body.split(/(?<=\.)\s+/);   // the doc's three sentences: the speeds (set as figures below), scale, access
+  const [speedLine, scaleLine, accessLine] = SPEED.body.split(/(?<=\.)\s+/);   // the doc's three sentences: speed, scale, access
   return (
     <FinalRoot>
       {/* the first screen: the hero and the proof fill at least the viewport, the figures on its bottom edge, so the dark band starts below the fold */}
@@ -78,34 +77,17 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
       {/* ───────────── 3 · the chapter (B): Nightshade 3.0, dynamic resharding and the private shard on the lanes; quantum is a section below */}
       <Band steps={["nightshade", "resharding", "private"]} ids elsewhere={{ quantum: "#quantum" }} />
 
-      {/* ───────────── 4 · Speed. Scale. Access. (V): one heading and one sentence per column. The h2 is read whole ("Speed. Scale. Access."); the
-          column words are its visible form (aria-hidden), each over its own sentence, so a phone stacks them in pairs */}
+      {/* ───────────── 4 · Speed. Scale. Access. (Dec 5, Lawrence's P6: «a proof point type strip… very different looking… just do an icon»): the
+          /near-foundation pillars' row, the shared FeatureCard (icon, title, body) on the system grid. The h2 is read whole ("Speed. Scale.
+          Access."), each card titled by its word over the doc's own sentence */}
       <section id="speed" className="l-sec pf-speed" aria-labelledby="pf-sp-t">
         <Spacer after />
-        <div className="pf-speed__gray">
-          <h2 id="pf-sp-t" className="sr-only">{SPEED.h}</h2>
-          <div className="l-row pf-speed__row" data-row="">
-            <div className="l-cell pf-speed__col">
-              <i className="pf-speed__ic" data-icon="speed" aria-hidden="true" />
-              <p className="l-h2 pf-speed__w" data-split="" aria-hidden="true">Speed.</p>
-              <p className="pf-speed__s pf-nums" data-rv="">
-                <span className="pf-pair"><span className="pf-num">600<span className="pf-num__u">ms</span></span> <span className="pf-lab">blocks</span></span>{" "}
-                <span className="pf-and">and</span>{" "}
-                <span className="pf-pair"><span className="pf-num">1.2<span className="pf-num__u">s</span></span> <span className="pf-lab">finality.</span></span>
-              </p>
-            </div>
-            <div className="l-cell pf-speed__col">
-              <i className="pf-speed__ic" data-icon="scale" aria-hidden="true" />
-              <p className="l-h2 pf-speed__w" data-split="" aria-hidden="true">Scale.</p>
-              <p className="pf-speed__s" data-rv="">{scaleLine}</p>
-            </div>
-            <div className="l-cell pf-speed__col">
-              <i className="pf-speed__ic" data-icon="memory" aria-hidden="true" />
-              <p className="l-h2 pf-speed__w" data-split="" aria-hidden="true">Access.</p>
-              <p className="pf-speed__s" data-rv="">{accessLine}</p>
-            </div>
-          </div>
-        </div>
+        <h2 id="pf-sp-t" className="sr-only">{SPEED.h}</h2>
+        <CardRow label={SPEED.h} className="pf-speed__row">
+          {[{ t: "Speed.", b: speedLine, ic: "speed" }, { t: "Scale.", b: scaleLine, ic: "scale" }, { t: "Access.", b: accessLine, ic: "memory" }].map((it) => (
+            <FeatureCard key={it.ic} size="lg" icon={<i data-icon={it.ic} />} title={it.t} body={it.b} />
+          ))}
+        </CardRow>
       </section>
 
       {/* ───────────── 5 · the light run (V's layout): quantum, Chain Signatures, developers */}
@@ -114,7 +96,7 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
           <Spacer />
           <div className="l-row pf-feat__row pf-feat__row--q" data-row="">
             <div className="l-cell pf-feat__text" data-rv="">
-              <FeatureCard size="lg" as="h2" title={QUANTUM.h} body={lead(QUANTUM.sub, QUANTUM.body)}
+              <FeatureCard size="lg" as="h2" title={QUANTUM.h} sub={QUANTUM.sub} body={QUANTUM.body}
                 link={{ label: QUANTUM.link.label, href: QUANTUM.link.href, external: isExt(QUANTUM.link.href) }} />
             </div>
             <div className="l-cell pf-feat__art"><Art id="quantum" d={QUANTUM_ART} className="pf-art--q" /></div>
@@ -125,7 +107,7 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
           <Spacer />
           <div className="l-row pf-feat__row pf-feat__row--sig" data-row="">
             <div className="l-cell pf-feat__text" data-rv="">
-              <FeatureCard size="lg" as="h2" title={CHAIN_SIGNATURES.h} body={lead(CHAIN_SIGNATURES.sub, CHAIN_SIGNATURES.body)}
+              <FeatureCard size="lg" as="h2" title={CHAIN_SIGNATURES.h} sub={CHAIN_SIGNATURES.sub} body={CHAIN_SIGNATURES.body}
                 link={{ label: CHAIN_SIGNATURES.link.label, href: CHAIN_SIGNATURES.link.href, external: isExt(CHAIN_SIGNATURES.link.href) }} />
             </div>
             <div className="l-cell pf-feat__art pf-sig__art">

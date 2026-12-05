@@ -29,7 +29,8 @@
 /* ---------------------------------------------------------------- 1 · hero (V): the copy | the overview drawing, on bare paper */
 /* the first screen: hero + proof at least one viewport tall; the hero takes the extra height, so the figures sit on the screen's bottom edge */
 .pr-f .pf-first { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
-.pr-f .pf-first > .pf-hero { flex: 1 0 auto; align-content: center; }   /* the extra height splits above and below, the text keeps its own rhythm */
+.pr-f .pf-first > .pf-hero { flex: 1 0 auto; }   /* the extra height stretches the row: the h1 keeps the hero's fixed top (its padding), the same y on the three
+   Stack pages (Dec 3 call, Lawrence: «the top of all of these… not quite aligned»); the lede and button sit at its foot, the drawing centred */
 .pr-f .pf-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); margin: 0 var(--margin);
   padding: clamp(136px, 19vh, 184px) var(--l-pad) clamp(40px, 6vh, 64px); }
 .pr-f .pf-hero__text { display: flex; flex-direction: column; align-items: flex-start; }
@@ -48,25 +49,9 @@
 .pr-f .pf-proof { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .pr-f .pf-proof .l-fig__u { font-size: var(--type-small); }
 
-/* ---------------------------------------------------------------- 4 · Speed. Scale. Access. (V's §6, page.css: .pr-speed): the light-gray band (their
-   .sf-gray, --paper-2) on the ruled grid, three columns, each word over its sentence; the speeds as display figures (80, the unit at 0.4 × in gray),
-   "and" a small gray connector; under Scale the count of the ten shards (kd-count--l --fill: 28 px cells, a dot in each, the first mint); under
-   Access the in-memory plate, at the column's foot */
-.pr-f .pf-speed__gray { background: #ebeae6; }
-/* each column's small icon (the site's line set, public/nav/icons: speed, scale, memory), the NEAR AI card's size; no big drawings here (Dec 3 review) */
-.pr-f .pf-speed__ic { display: block; width: 32px; height: 32px; margin-bottom: -8px; color: var(--ink); }
-.pr-f .pf-speed__ic svg { display: block; width: 100%; height: 100%; }
-.pr-f .pf-speed__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pr-f .pf-speed__col { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding-top: clamp(48px, 7vh, 56px); padding-bottom: 36px; }
-.pr-f .pf-speed__w .accent .pb-w { line-height: 0.92; }
-.pr-f .pf-speed__s { display: block; max-width: 15em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); text-wrap: pretty; }
-.pr-f .pf-nums { display: flex; flex-wrap: nowrap; align-items: flex-end; column-gap: 14px; row-gap: 12px; max-width: none; }
-.pr-f .pf-pair { display: inline-flex; flex-direction: column; flex: none; gap: 6px; }
-.pr-f .pf-num { font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); color: var(--ink); font-variant-numeric: tabular-nums; }
-.pr-f .pf-num__u { font-size: var(--type-h4); letter-spacing: 0; margin-left: 0.08em; color: var(--muted); }
-.pr-f .pf-lab { font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); }
-.pr-f .pf-and { padding-bottom: 1.9em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--muted); }
-/* the cells land one by one as the count comes in (theirs: ≤ 0.6 s in all), the mint one last (art.ts sets .m-set, then .m-go) */
+/* ---------------------------------------------------------------- 4 · Speed. Scale. Access. (Dec 5, Lawrence's P6): /near-foundation's pillars row
+   (foundation/e/foundation-e.css .ff-pillars__row): the shared FeatureCards on the system grid, on its faint paper wash, closed by a rule below */
+.pr-f .pf-speed__row { border-bottom: 1px solid var(--ui-line); background: rgb(245 244 241 / 0.6); }
 
 /* ---------------------------------------------------------------- 5 · the light run (V's quantum, Chain Signatures and dev band, in the page's light
    tokens): the ruled grid with its + for the two feature rows, the dev band off the grid; ink type on the page's paper */
@@ -75,9 +60,6 @@
 .pr-f .pf-feat__row--q { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .pr-f .pf-feat__row--sig { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .pr-f .pf-feat__text { display: flex; flex-direction: column; gap: 28px; padding-top: clamp(48px, 7vh, 64px); padding-bottom: clamp(40px, 6vh, 56px); }
-.pr-f .pf-feat__body { display: flex; flex-direction: column; align-items: flex-start; gap: 0; max-width: 27em; }
-.pr-f .pf-feat__body .pf-sub { margin-bottom: 14px; }
-.pr-f .pf-feat__body .pf-more { margin-top: 20px; }
 .pr-f .pf-feat__art { display: grid; place-items: center; padding: clamp(32px, 5vh, 48px) clamp(24px, 3vw, 48px); }
 /* the quantum key ~10 % larger than the Chain Signatures plate (426.89 units at 1.0377 px; theirs 0.9434), its box as tall (307 px): the pair balances
    and the two rows keep one height (round 47 fix) */
@@ -151,7 +133,14 @@
 .pr-f .pf-feats__i .pf-feats__t::before { transition: background-color 0.4s var(--ease-glide); }
 .pr-f .pf-feats__i.is-on .pf-feats__t::before { background: var(--emerald); }
 
-/* Quantum security and Chain Signatures (Dec 4, Lawrence: «change 3 layer text structure»): the shared FeatureCard, as /near-foundation's cards */
+/* Quantum security and Chain Signatures (Dec 3 call, Lawrence's P5: «change 3 layer text structure», on Private Shard's): the shared FeatureCard in
+   three layers, as the chapter's step (../b/protocol-b.css .pb-step__h / __sub / __b): the title on the h2 role (a section's heading), the subtitle a
+   regular lede line in ink, then the body */
+.pr-f .pf-feat__text .ui-card__t { font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-h2-tr); max-width: 13em; }
+.pr-f .pf-feat__text .ui-card__s { margin-top: 6px; max-width: 22em; font-family: var(--type-lede-font); font-weight: var(--type-lede-w); font-size: var(--type-lede);
+  line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); text-wrap: balance; }
+.pr-f .pf-feat__text .ui-card__b { margin-top: 4px; }
 .pr-f .pf-feat__text .ui-card__b { max-width: 30em; }
 /* the same inset as the cards' system cells (ui-cell: 32 24 36), so the four blocks line up; the link sits under the body, as on the cards */
 .pr-f .pf-feat__row > .pf-feat__text { padding: 32px 24px 36px; }
@@ -172,7 +161,6 @@
   .pr-f .pf-proof .pf-fig:nth-of-type(4)::before { display: none; }
 }
 @media (max-width: 1099px) {
-  .pr-f .pf-nums { flex-wrap: wrap; }
   .pr-f .pf-hero { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   .pr-f .pf-hero__art { padding: 0; }
   .pr-f .pf-art--hero { max-width: 560px; }
@@ -189,11 +177,9 @@
   .pr-f .pf-proof .pf-fig + .pf-fig { border-top: var(--hair) solid var(--l-line); }
   .pr-f .pf-proof .pf-fig::before { display: none; }
   .pr-f .pf-proof .l-fig__c { margin-top: 0; }
-  .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig, .pf-speed__row) { grid-template-columns: minmax(0, 1fr); }
-  .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig, .pf-speed__row) > .l-cell + .l-cell { border-top: var(--hair) solid var(--l-line); }
-  .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig, .pf-speed__row) > .l-cell + .l-cell::before { display: none; }
-  .pr-f .pf-speed__col { gap: 20px; padding-top: 36px; padding-bottom: 32px; }
-  .pr-f .pf-nums { flex-wrap: nowrap; }
+  .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig) { grid-template-columns: minmax(0, 1fr); }
+  .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig) > .l-cell + .l-cell { border-top: var(--hair) solid var(--l-line); }
+  .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig) > .l-cell + .l-cell::before { display: none; }
   .pr-f .pf-feat__text { padding-top: 40px; padding-bottom: 36px; }
   .pr-f .pf-feat__art { padding: 32px var(--l-pad); }
 }

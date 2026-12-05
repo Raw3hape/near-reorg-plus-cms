@@ -16,18 +16,23 @@ import { clamp01, faces, smooth, stage, type Stage } from "./stage";
 import { createNet, mix, PARAMS, type NetParams } from "./net";
 import { createChains } from "./chains";
 
-/** a step of the chapter (its kind: 0 Nightshade, 1 resharding, 2 the private shard, 3 quantum) on the lanes, at its own progress u (0..1) */
+/** resharding's scrub (net.ts: 0..0.4 the shard fills, 0.4 it splits, the new lane opens by 0.5): the fill runs through the blend from Nightshade, so
+ *  the step starts with the shard near its threshold; it splits as the words settle (u 0.04, the new lane open by 0.12), then the two lanes grow to
+ *  the left (Dec 3 call, Lawrence: «once it pops on, boom») */
+const reshardAt = (u: number) => (u < 0.04 ? 0.3 + 0.1 * (u / 0.04) : u < 0.12 ? 0.4 + 0.1 * ((u - 0.04) / 0.08) : 0.5 + 0.5 * ((u - 0.12) / 0.88));
+/** a step of the chapter (its kind: 0 Nightshade, 1 resharding, 2 the private shard, 3 quantum) on the lanes, at its own progress u (0..1). Dec 5
+ *  (review E1, rows 4 and 8): the split and the private lane land as their step's words settle, not a third of a screen after them */
 function stepParams(i: number, u: number): NetParams {
   const b: NetParams = { ...PARAMS, priv: 0 };
   switch (i) {
     case 0: return { ...b, shardsF: 1 + 9 * smooth(u / 0.7), consensus: 1 };
-    case 1: return { ...b, reshardU: u };
-    case 2: return { ...b, reshardU: 1, priv: smooth(u / 0.25), privHi: smooth((u - 0.05) / 0.3), lens: smooth((u - 0.3) / 0.4) };
+    case 1: return { ...b, reshardU: reshardAt(clamp01(u)) };
+    case 2: return { ...b, reshardU: 1, priv: smooth(0.7 + u / 0.08), privHi: smooth(0.55 + u / 0.15), lens: smooth((u - 0.12) / 0.4) };
     default: return { ...b, reshardU: 1, priv: 1, account: smooth(u / 0.22), rot: clamp01((u - 0.12) / 0.78), dim: 0.62 * smooth(u / 0.22) };
   }
 }
 /** each step's share of the pin, in screens × 0.9 (Dec 4, Lawrence: «too much scrolling to get to dynamic resharding»: Nightshade is shorter, so
- *  resharding comes in after about half a screen and splits a third of the way into its own share) */
+ *  resharding comes in after about half a screen and splits as its words settle, reshardAt) */
 const SHARE: Record<number, number> = { 0: 0.55, 1: 1, 2: 0.85, 3: 0.9 };
 const shares = (kinds: number[]) => kinds.map((k) => SHARE[k] ?? 1);
 /** a pinned progress (0..1) through the page's steps (their kinds, in order; B has all four, the final page three): each holds, then blends into the

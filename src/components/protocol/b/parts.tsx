@@ -25,8 +25,6 @@ export const Acc = ({ h, a }: { h: string; a: string }) => {
   const i = a ? h.lastIndexOf(a) : -1;   // no accent ("") sets the heading in Montreal only
   return i < 0 ? <>{h}</> : <>{h.slice(0, i)}<span className="accent">{a}</span>{h.slice(i + a.length)}</>;
 };
-/** a card's two layers (Dec 4, Lawrence: «change 3 layer text structure»): the doc's subtitle becomes the body's first sentence, the words kept */
-export const lead = (sub: string, body: string) => `${sub.replace(/[.\s]*$/, "")}. ${/[.!?]$/.test(body.trim()) ? body.trim() : `${body.trim()}.`}`;
 /** "5+ years" → "5+" and "years", as the homepage's value + unit */
 export const fig = (v: string) => { const i = v.indexOf(" "); return /^\$?\d/.test(v) && i > 0 ? { n: v.slice(0, i), u: v.slice(i + 1) } : { n: v, u: "" }; };
 export const Spacer = ({ after }: { after?: boolean }) => <div className="l-row l-spacer" data-row="" data-after-bleed={after ? "" : undefined} aria-hidden="true"><div className="l-cell" /></div>;
@@ -212,11 +210,11 @@ export function AiAndNearOne() {
   return (
     <section className="l-sec pb-two" aria-label="NEAR for AI, and the team that builds it">
       <Spacer />
-      {/* the shared FeatureCard (components/ui) on the system grid, as /near-foundation's three cards: icon, title, body (the subtitle leads the body
-          since Dec 4); h2: these two have no section head above them */}
+      {/* the shared FeatureCard (components/ui) on the system grid, as /near-foundation's three cards: icon, then Private Shard's three layers (title,
+          subtitle, body; Dec 3 call, Lawrence's P5; ./protocol-b.css .pb-two); h2: these two have no section head above them */}
       <CardRow label="NEAR for AI, and the team that builds it">
         {[{ c: AI_LAYER, k: "ai", ic: "near-ai", a: AI_LAYER.cta }, { c: NEAR_ONE, k: "one", ic: "people", a: NEAR_ONE.link }].map(({ c, k, ic, a }) => (
-          <FeatureCard key={k} size="lg" as="h2" icon={<i data-icon={ic} />} title={c.h} body={lead(c.sub, c.body)} link={{ label: a.label, href: a.href, external: isExt(a.href) }} />
+          <FeatureCard key={k} size="lg" as="h2" icon={<i data-icon={ic} />} title={c.h} sub={c.sub} body={c.body} link={{ label: a.label, href: a.href, external: isExt(a.href) }} />
         ))}
       </CardRow>
     </section>

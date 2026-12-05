@@ -4,7 +4,8 @@
 //   gasless a meta-transaction: the user signs a DelegateAction, a relayer wraps it in its own transaction, pays and submits it (near-api-js 7,
 //           checked against 7.5.3's declarations on Dec 5: Account.createSignedMetaTransaction → { delegateHash, signedDelegate },
 //           Account.relayMetaTransaction(signedDelegate); actions.functionCall(method, args, gas: bigint); teraToGas → bigint);
-//   earn    an ordinary near-sdk-js contract method; the one comment is the page's own sentence (30% of burned gas), no API is claimed for it.
+//   earn    an ordinary near-sdk-js contract with a method that is called and burns gas; no comment and no API about earnings (the point's
+//           own sentence beside the window says it; a second copy in code would read as protocol behaviour, Dec 5 review E3).
 // The JS contract (earn) keeps «Rust or JS» honest across the cycle. Highlighting: a small hand-written pass (hl), no highlighter shipped.
 export type Snippet = { k: "lang" | "gasless" | "earn"; file: string; desc: string; code: string };
 
@@ -49,7 +50,6 @@ export const SNIPPETS: Snippet[] = [
       "class Counter {",
       "  count: number = 0;",
       "",
-      "  // 30% of burned gas returns to the contract's developer.",
       "  @call({})",
       "  increment(): void { this.count += 1; }",
       "  @view({})",

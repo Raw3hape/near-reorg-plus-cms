@@ -137,7 +137,7 @@
 .pr-b .pb-pt + .pb-pt { border-top: var(--hair) solid var(--l-soft); }
 .pr-b .pb-pt b { font-weight: 500; color: var(--ink); }
 .pr-b .pb-pt__ic { display: block; width: 24px; height: 24px; color: var(--ink); translate: 0 1px; }
-.pr-b .pb-pt__ic svg, .pr-b .pb-card__ic svg { display: block; width: 100%; height: 100%; }
+.pr-b .pb-pt__ic svg { display: block; width: 100%; height: 100%; }
 .pr-b .pb-pt--cta { display: block; padding: 30px 0 36px; }
 .pr-b .pb-code-cell { padding-top: clamp(32px, 5vh, 48px); padding-bottom: clamp(32px, 5vh, 48px); }
 .pr-b .pb-code { margin: 0; background: #fff; box-shadow: inset 0 0 0 1px var(--l-line); }
@@ -156,13 +156,15 @@
 :where(.pr-b[data-motion]) .pb-code__ln { opacity: 0; translate: -6px 0; }
 :where(.pr-b[data-motion]) .l-row.is-in .pb-code__ln { opacity: 1; translate: none; transition: opacity 0.5s var(--ease-glide) calc(0.5s + var(--n) * 0.07s), translate 0.6s var(--ease-settle) calc(0.5s + var(--n) * 0.07s); }
 
-/* ---------------------------------------------------------------- 7 · the AI layer | NEAR One; 8 · secure / evolve */
-.pr-b .pb-sec__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pr-b .pb-card__ic { display: block; width: 32px; height: 32px; margin-bottom: 14px; color: var(--ink); }
-.pr-b .pb-sec__i { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: clamp(36px, 5vh, 48px); padding-bottom: clamp(40px, 6vh, 56px); padding-right: clamp(24px, 4vw, 72px);
-  font-size: var(--type-lede); line-height: var(--type-lede-lh); color: var(--graphite); }
-.pr-b .pb-sec__i p { max-width: 26em; text-wrap: pretty; }
-.pr-b .pb-sec__i b { font-weight: 500; color: var(--ink); }
+/* ---------------------------------------------------------------- 7 · the AI layer | NEAR One (Dec 3 call, Lawrence's P5: «change 3 layer text
+   structure», on Private Shard's, .pb-step__h / __sub / __b above): the shared FeatureCard in three layers: the title a step over the card's (the
+   h3-lg role: the two carry no section head, and an h2 would wrap the AI title beside NEAR One's single line), the subtitle a regular lede line in
+   ink (not the card sub's 500), then the body */
+.pr-b .pb-two .ui-card__t { font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh);
+  letter-spacing: var(--type-h3-lg-tr); }
+.pr-b .pb-two .ui-card__s { margin-top: 6px; max-width: 24em; font-family: var(--type-lede-font); font-weight: var(--type-lede-w); font-size: var(--type-lede);
+  line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); text-wrap: balance; }
+.pr-b .pb-two .ui-card__b { margin-top: 4px; max-width: 30em; }
 
 /* ---------------------------------------------------------------- 9 · Go deeper: the homepage's panel (two covers | the rows) */
 .pr-b .pb-deeper__row { grid-template-columns: 5fr 3fr 4fr; }
@@ -199,9 +201,9 @@
   .pr-b .pb-legend { gap: 8px 18px; }
   .pr-b .pb-legend__note { margin-left: 0; flex-wrap: wrap; gap: 4px 14px; }
   .pr-b .pb-head .l-head__cell { padding: 40px var(--l-pad) 28px; }
-  .pr-b :is(.pb-pair, .pb-dev__row, .pb-sec__row) { grid-template-columns: minmax(0, 1fr); }
-  .pr-b :is(.pb-pair, .pb-dev__row, .pb-sec__row) > .l-cell + .l-cell { border-top: var(--hair) solid var(--l-line); }
-  .pr-b :is(.pb-pair, .pb-dev__row, .pb-sec__row) > .l-cell + .l-cell::before { display: none; }
+  .pr-b :is(.pb-pair, .pb-dev__row) { grid-template-columns: minmax(0, 1fr); }
+  .pr-b :is(.pb-pair, .pb-dev__row) > .l-cell + .l-cell { border-top: var(--hair) solid var(--l-line); }
+  .pr-b :is(.pb-pair, .pb-dev__row) > .l-cell + .l-cell::before { display: none; }
   .pr-b .pb-pair__txt { padding-top: 40px; padding-bottom: 36px; }
   .pr-b .pb-pair__art { padding-top: 28px; padding-bottom: 28px; }
   .pr-b .pb-cv--chains { height: 340px; }
@@ -217,6 +219,14 @@
   .pr-b .pb-proof__row .pb-fig + .pb-fig { border-top: var(--hair) solid var(--l-line); }
   .pr-b .pb-proof__row .pb-fig::before { display: none; }
   .pr-b .pb-proof__row .l-fig__c { margin-top: 0; }
+}
+/* short desktop screens (≤ 820 px tall: 1280×720, 1366×768, 1440×800; a projector or a screen share): the pinned stage gives its tallest step
+   (/quantum-security's third) the room back: the index a little closer under the nav, less air over the scene, a tighter index and a shorter foot
+   under the progress line (Dec 5 review E2, M1). 821 px and up: unchanged */
+@media (min-width: 960px) and (max-height: 820px) {
+  .pr-b .pb-band.is-pinned { --pb-pin-top: 84px; --pb-air: 8px; }
+  .pr-b .pb-band.is-pinned .pb-stage { padding-bottom: 16px; }
+  .pr-b .pb-band.is-pinned .pb-idx { --pb-idx-pt: 14px; padding-bottom: 14px; }
 }
 @media (max-width: 599px) {
   .pr-b .pb-cv--hero { height: 320px; }
