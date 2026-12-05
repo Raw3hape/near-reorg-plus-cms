@@ -8,20 +8,12 @@
 .ca .l-spacer .l-cell { height:clamp(40px,6vh,56px); }
 .ca .pf-h2 { max-width:12em; }
 .ca .ca-lead { font-family:var(--font-text,var(--sans)); font-weight:400; font-size:var(--type-lede); line-height:var(--type-lede-lh); letter-spacing:var(--type-lede-tr); color:var(--ink); text-wrap:balance; }
-.ca .ca-h1 { white-space:nowrap; max-width:none; font-family:var(--type-h1-font); font-size:var(--type-h1); }
-.ca .ca-hero__h { max-width:12.5em; }
-.ca .ca-why__row { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.ca .ca-card { flex-direction:column; align-items:flex-start; gap:0; padding-top:clamp(32px,5vh,48px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
-.ca .ca-card__art { width:min(300px,100%); margin:0 auto clamp(28px,4vh,40px); }
-.ca .ca-card__h { font-family:var(--sans-display); font-weight:var(--type-h4-w); font-size:var(--type-h4); line-height:var(--type-h4-lh); letter-spacing:var(--type-h4-tr); color:var(--ink); text-wrap:balance; max-width:16em; }
-.ca .ca-card__b { max-width:26em; font-size:var(--type-body); line-height:var(--type-body-lh); color:var(--graphite); text-wrap:pretty; margin-top:12px; }
 .ca .ca-unl__head { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .ca .ca-unl__h { align-items:flex-end; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
 .ca .ca-unl__ph { padding:0; }
 .ca .ca-unl__row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .ca .ca-unl__art { padding-top:0; padding-bottom:0; }
 .ca .ca-unl__stick { place-items:center; height:100svh; max-height:820px; padding:clamp(48px,9vh,96px) clamp(16px,3vw,48px); display:grid; position:sticky; top:0; }
-.ca .ca-art--unl { max-width:440px; }
 .ca .ca-unl__list { flex-direction:column; padding-top:0; padding-bottom:0; display:flex; }
 .ca .ca-unl__step { flex-direction:column; justify-content:center; align-items:flex-start; min-height:min(70vh,640px); padding:clamp(48px,8vh,80px) 0; display:flex; }
 .ca .ca-unl__step+.ca-unl__step { border-top:var(--hair) solid var(--l-soft); }
@@ -30,8 +22,6 @@
 .ca .ca-unl__a { margin-top:24px; }
 .ca .ca-unl__row.is-live .ca-unl__step { transition:opacity .5s var(--ease-glide); }
 .ca .ca-unl__row.is-live .ca-unl__step:not(.is-on) { opacity:.38; }
-.ca [data-art=unlocks] svg [data-s] { transition:opacity .45s var(--ease-glide), visibility 0s; }
-.ca [data-art=unlocks][data-state="1"] svg [data-s]:not([data-s~="1"]), .ca [data-art=unlocks][data-state="2"] svg [data-s]:not([data-s~="2"]), .ca [data-art=unlocks][data-state="3"] svg [data-s]:not([data-s~="3"]) { opacity:0; visibility:hidden; transition:opacity .45s var(--ease-glide), visibility 0s linear .45s; }
 .ca .ca-chap .pb-idx__i b { font-weight:500; }
 .ca .ca-step__h { max-width:12em; font-family:var(--type-h3-lg-font); font-size:var(--type-h3-lg); line-height:var(--type-h3-lg-lh); }
 .ca .ca-step__sub { color:#f5f4f1c7; max-width:24em; }
@@ -39,14 +29,6 @@
 /* stacked (phones, short screens): each step's scene a little taller than the Protocol page's, so its story has room */
 @media (max-width:959px) { .ca .ca-step .pb-step__art { height:clamp(320px,88vw,420px); } }
 .ca .ca-rails__head .l-cell { padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(32px,5vh,48px); }
-.ca .ca-rails__row { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.ca .ca-rails__col { flex-direction:column; align-items:flex-start; gap:14px; padding-top:clamp(36px,5vh,48px); padding-bottom:clamp(36px,5vh,48px); display:flex; }
-.ca .ca-num { white-space:nowrap; }
-.ca .ca-num .pf-num__u { color:var(--ink); margin-left:.02em; font-size:.6em; }
-.ca .ca-rails__c { color:var(--graphite); }
-.ca .ca-count { --c:14px; grid-template-columns:repeat(7, var(--c)); gap:5px; margin-top:14px; }
-.ca .ca-count>i.is-open { box-shadow:inset 0 0 0 var(--hair) #26262659; background:repeating-linear-gradient(135deg,#0000 0 3px,#2626262e 3px 4px); }
-.ca .ca-count>i.is-open:after { display:none; }
 .ca .ca-rails__traj .l-cell { grid-template-columns:minmax(0,1fr); gap:18px; padding-top:clamp(28px,4vh,40px); padding-bottom:clamp(28px,4vh,40px); display:grid; }
 .ca .ca-traj { height:9px; display:block; position:relative; }
 .ca .ca-traj:before { content:""; background:#2626263d; height:1px; position:absolute; top:4px; left:0; right:0; }
@@ -59,19 +41,9 @@
 :where(.ca[data-motion]) .l-row.is-in .ca-traj:after { transition:transform 1.6s var(--ease-settle) .2s; transform:none; }
 :where(.ca[data-motion]) .l-row.is-in .ca-traj b { opacity:1; transition:opacity .4s var(--ease-glide) calc(.3s + var(--i,0) * .45s), scale .5s var(--ease-settle) calc(.3s + var(--i,0) * .45s); scale:1; }
 .ca .ca-traj__t { font-family:var(--font-montreal-mono,var(--sans)); letter-spacing:var(--type-mono-tr); color:var(--graphite); font-size:var(--type-mono); line-height:var(--type-mono-lh); }
-.ca .ca-rails__eco { grid-template-columns:minmax(0,4fr) minmax(0,8fr); }
-.ca .ca-eco__l, .ca .ca-eco__r { padding-top:clamp(36px,5vh,48px); padding-bottom:clamp(48px,7vh,64px); }
-.ca .ca-eco__lead { max-width:12em; margin:0; }
-.ca .ca-eco__names { font-family:var(--type-h3-font); letter-spacing:var(--type-h3-tr); color:var(--ink); text-wrap:balance; max-width:22em; font-size:var(--type-h3); font-weight:var(--type-h3-w); line-height:var(--type-h3-lh); }
 .ca .ca-dark { --ink:#f5f4f1; --graphite:#f5f4f1b3; --muted:#f5f4f18f; --l-line:#f5f4f129; --l-soft:#f5f4f11a; --l-x:#f5f4f180; color:var(--ink); background:#262626; }
-.ca .ca-dark .ca-rails__row:before { background:var(--emerald); }
-.ca .ca-dark .ca-count>i { box-shadow:inset 0 0 0 var(--hair) #f5f4f16b; }
-.ca .ca-dark .ca-count>i:after { background:#f5f4f19e; }
-.ca .ca-dark .ca-count>i.is-mark:after { background:var(--emerald); }
-.ca .ca-dark .ca-count>i.is-open { box-shadow:inset 0 0 0 var(--hair) #f5f4f14d; background:repeating-linear-gradient(135deg,#0000 0 3px,#f5f4f129 3px 4px); }
 .ca .ca-dark .ca-traj:before { background:#f5f4f13d; }
 .ca .ca-dark .ca-traj b:not(.is-now) { background:#262626; }
-.ca .ca-dark .ca-eco__lead { color:var(--graphite); }
 .ca .ca-sys__row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .ca .ca-sys__art { place-items:center; padding:clamp(40px,6vh,64px) clamp(24px,4vw,64px); display:grid; }
 .ca .ca-art--sys { max-width:400px; }
@@ -89,36 +61,90 @@
 .ca .ca-sys__rest { max-width:32em; }
 .ca .ca-sys__row2 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .ca .ca-sys__real { align-items:flex-end; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
-.ca .ca-real { font-family:var(--type-h3-font); letter-spacing:var(--type-h3-tr); color:var(--ink); text-wrap:pretty; max-width:18em; font-size:var(--type-h3); font-weight:var(--type-h3-w); line-height:var(--type-h3-lh); }
 .ca .ca-sys__ph, .ca .ca-build__ph { padding:0; }
 .ca :is(.ca-sys__ph, .ca-build__ph)>.ca-ph { aspect-ratio:auto; height:100%; min-height:100%; }
 .ca :is(.ca-sys__ph, .ca-build__ph) { min-height:calc((100vw - 2 * var(--margin)) / 2 * 9 / 16); }
 .ca .ca-next__row, .ca .ca-build__row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .ca .ca-next__art { align-items:center; padding-top:clamp(40px,6vh,56px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
-.ca .ca-next__fig { aspect-ratio:4/3; width:100%; margin:0; }
-.ca .ca-next__cv { width:100%; height:100%; display:block; }
+.ca .ca-next__fig { aspect-ratio:460/326; width:100%; margin:0; }
 .ca .ca-next__a { flex-direction:column; align-items:flex-start; gap:22px; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
 .ca .ca-next__lede { max-width:20em; margin-bottom:6px; }
 .ca .ca-next__p { max-width:32em; font-size:var(--type-body); }
 .ca .ca-build__text { flex-direction:column; align-items:flex-start; gap:22px; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
 .ca .ca-build__lede { max-width:20em; }
 .ca .ca-build__text .pf-body { font-size:var(--type-body); max-width:32em; }
-@media (max-width:1099px) {
-  .ca .ca-rails__row { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .ca .ca-rails__row>.l-cell:nth-child(n+3) { border-top:var(--hair) solid var(--l-line); }
-  .ca .ca-rails__row>.l-cell:nth-child(3):before { display:none; }
-}
 @media (max-width:859px) {
-  .ca .ca-h1 { white-space:normal; }
-  .ca :is(.ca-why__row, .ca-unl__head, .ca-unl__row, .ca-rails__row, .ca-rails__eco, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row) { grid-template-columns:minmax(0,1fr); }
-  .ca :is(.ca-why__row, .ca-unl__head, .ca-unl__row, .ca-rails__row, .ca-rails__eco, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line); }
-  .ca :is(.ca-why__row, .ca-unl__head, .ca-unl__row, .ca-rails__row, .ca-rails__eco, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell:before { display:none; }
+  .ca :is(.ca-unl__head, .ca-unl__row, .ca-rails__eco, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row) { grid-template-columns:minmax(0,1fr); }
+  .ca :is(.ca-unl__head, .ca-unl__row, .ca-rails__eco, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line); }
+  .ca :is(.ca-unl__head, .ca-unl__row, .ca-rails__eco, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell:before { display:none; }
   .ca .ca-unl__stick { height:auto; padding:32px 0; position:relative; }
   .ca .ca-unl__step { min-height:0; }
   .ca .ca-unl__row.is-live .ca-unl__step:not(.is-on) { opacity:1; }
   .ca .ca-next__row>.l-cell.ca-next__a { border-top:0; order:-1; }
   .ca .ca-next__row>.ca-next__art { border-top:var(--hair) solid var(--l-line); padding-top:24px; padding-bottom:24px; }
 }
+
+/* ── round 46 (Lawrence's Dec 3 review): the cards' icons, the Unlocks scene, the figures, the products line, the next scene ── */
+/* C3 · C4 the cards' line icons (WhyIcons.tsx) in Community's hand: a 1.25 px hairline at the system's icon size (--ui-icon), resting as dots
+   (zero-length dashes, round ends) that join into lines as they arrive (.is-on), the mint last; .is-rew folds them back for a hover's redraw */
+.ca .ca-ic { --sw: 0.75; --gap: 1.75; display: block; overflow: visible; color: var(--ink); }
+@media (max-width: 859.98px) { .ca .ca-ic { --sw: 0.94; --gap: 2.1; } }
+.ca .ca-ic-ln { fill: none; stroke: currentColor; stroke-width: var(--sw); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0 var(--gap); }
+.ca .ca-ic-g { fill: var(--green, #00dc8d); transform-box: fill-box; transform-origin: 50% 50%; scale: 0; }
+.ca .ca-ic.is-on .ca-ic-ln { stroke-dasharray: var(--gap) 0; transition: stroke-dasharray 0.62s var(--ease-glide) var(--ic-d, 0s); }
+.ca .ca-ic.is-on .ca-ic-g { scale: 1; transition: scale 0.5s var(--ease-settle) calc(var(--ic-d, 0s) + 0.46s); }
+.ca .ca-ic.is-on.is-rew .ca-ic-ln { stroke-dasharray: 0 var(--gap); transition-duration: 0.2s; transition-delay: 0s; }
+.ca .ca-ic.is-on.is-rew .ca-ic-g { scale: 0.4; transition-duration: 0.2s; transition-delay: 0s; }
+
+/* C5 · C6 Unlocks: the isometric of one account and its chains (AccountHub.tsx), after the Foundation's «How the Foundation operates» */
+.ca .ca-hub-fig { width: 100%; max-width: 600px; margin: 0; }
+.ca .ca-hub { display: block; width: 100%; height: auto; overflow: visible; }
+.ca .ca-hub * { vector-effect: non-scaling-stroke; }
+.ca .ca-hub :is(polygon, ellipse, path) { stroke-width: 1; }
+.ca .ca-hub-floor { fill: none; stroke: #111; stroke-opacity: 0.42; stroke-width: 1.7 !important; stroke-linecap: round; }
+.ca .ca-hub-traces path { fill: none; stroke: #111; stroke-dasharray: 0.5 4; stroke-linecap: round; stroke-width: 1.5 !important; }
+.ca .ca-hub-ring path { vector-effect: none; fill: none; stroke: #111; stroke-width: 1.15 !important; stroke-linejoin: round; }
+.ca .ca-hub-sign, .ca .ca-hub-mark { fill: none; stroke: #111; stroke-opacity: 0.75; stroke-linejoin: round; }
+.ca .ca-hub-pulse { fill: none; stroke: var(--emerald); stroke-width: 1.6 !important; }
+.ca .ca-hub-pulse--hub { stroke: #111; stroke-opacity: 0.6; }
+.ca .ca-hub-peer { fill: var(--emerald); stroke: #111; stroke-width: 0.8 !important; }
+
+/* C13 the figures: the shared StatRow (/analytics' boxes and roles) on the dark band, each one's name above its figure */
+.ca .ca-rails__stats .ui-stat__c { order: -1; margin: 0 0 14px; }
+.ca .ca-rails__stats .ui-stat__v { color: var(--ink); }
+
+/* C14 · C15 the products: a small label | the line at /economics' flywheel role (.t-h3), in its measure and room */
+.ca .ca-rails__eco { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.ca .ca-eco__l, .ca .ca-eco__r { padding: 48px var(--l-pad) 52px; }
+.ca .ca-eco__lead { max-width: 16em; margin: 0; color: var(--graphite); }
+.ca .ca-eco__names { max-width: 30em; margin: 0; color: var(--ink); text-wrap: pretty; }
+@media (max-width: 859.98px) {
+  .ca .ca-rails__eco { grid-template-columns: minmax(0, 1fr); }
+  .ca .ca-eco__l { padding-bottom: 0; }
+  .ca .ca-rails__eco > .l-cell.ca-eco__r { padding-top: 14px; border-top: 0; }
+}
+
+/* C12 the closing line on the system: the shared Statement, set low in its cell beside the photo */
+.ca .ca-sys__real .ui-statement { color: var(--ink); }
+
+/* C16 next: the isometric of one account, today to tomorrow (NextIso.tsx) */
+.ca .ca-nx { display: block; width: 100%; height: 100%; overflow: visible; }
+.ca .ca-nx * { vector-effect: non-scaling-stroke; }
+.ca .ca-nx :is(polygon, ellipse, path) { stroke-width: 1; }
+.ca .ca-nx-floor { fill: none; stroke: #111; stroke-opacity: 0.36; stroke-width: 1.6 !important; stroke-linecap: round; }
+.ca .ca-nx-lanes path { fill: none; stroke: #111; stroke-opacity: 0.5; stroke-dasharray: 0.5 4; stroke-linecap: round; stroke-width: 1.4 !important; }
+.ca .ca-nx-strip { fill: #f2f2f0; stroke: #111; stroke-opacity: 0.3; }
+.ca .ca-nx-mid { fill: none; stroke: #111; stroke-opacity: 0.35; stroke-dasharray: 3 4; }
+.ca .ca-nx-ways path { fill: none; stroke: #111; stroke-dasharray: 0.5 3.5; stroke-linecap: round; stroke-width: 1.3 !important; }
+.ca .ca-nx-posts path { fill: none; stroke: #111; stroke-opacity: 0.6; }
+.ca .ca-nx-braces path { fill: none; stroke: #111; stroke-opacity: 0.7; stroke-dasharray: 3 3; }
+.ca .ca-nx-glyph { fill: none; stroke: #111; stroke-linecap: round; stroke-linejoin: round; }
+.ca .ca-nx-ahead { fill: none; stroke: #111; stroke-opacity: 0.4; stroke-dasharray: 2 3; }
+.ca .ca-nx-line { fill: none; stroke: var(--emerald); stroke-width: 2.4 !important; stroke-linecap: round; }
+.ca .ca-nx-pulse { fill: none; stroke: var(--emerald); stroke-width: 1.5 !important; }
+.ca .ca-nx text, .ca .ca-nx-t { fill: #262626; fill-opacity: 0.6; font-family: var(--font-montreal-mono, var(--sans)); font-size: 10px; letter-spacing: 0.08em; }
+.ca .ca-nx-t--ink { fill-opacity: 0.9; }
+@media (max-width: 859.98px) { .ca .ca-nx text, .ca .ca-nx-t { font-size: 14px; } }
 
 /* the chapter's index: plain links to their steps (the click scrolls to the step's share of the pin: motion.ts) */
 .ca .pb-idx__go { color: inherit; transition: color 0.3s var(--ease-tick); }

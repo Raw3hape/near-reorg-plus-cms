@@ -1,0 +1,180 @@
+// Chain Abstraction, «Built for what transacts next» (C16, Dec 3 review: «good concept, make it a bit more impressive in design»): the same story as
+// before (one account from today to tomorrow; a person operates it, then an agent, far more often), now drawn in the site's isometric hand
+// (../foundation/b/iso.ts, as ./AccountHub.tsx). Time runs along the floor from the front left (today) to the back right (tomorrow):
+//   - the account is one raised rail the whole way; a mint line on its top carries it forward, the mint coin at its head is where it is now;
+//   - behind the rail, the one who operates it: a person (today), an agent (tomorrow); a dotted brace runs from the one in charge to the head;
+//   - in front, four networks as dotted lanes on the floor; each transaction drops from the rail and runs out to its lane, where it lands as a small
+//     block with a ring opening on it: a few while the person operates it, many once the agent does. The rail is never rebuilt.
+// One loop every 12.6 s (the head runs 10 s, holds, the blocks clear). The geometry is a function of the clock (t = 0: the still, every block landed).
+import { useId } from "react";
+import { P, f, line, pts, box, coin, floorDots, onTop, smooth, INK, TOP, SIDE_L, SIDE_R, GREEN, C, type V } from "../foundation/b/iso";
+import { hash } from "../protocol/b/stage";
+
+const U = 22;
+const X = (x: number, y: number, z = 0): V => { const p = P(x, y, z); return [p[0] * U, p[1] * U]; };
+const pt = (v: V) => `${f(v[0])},${f(v[1])}`;
+const tr = (v: V) => `translate(${f(v[0])} ${f(v[1])})`;
+const seg = (ps: [number, number, number][]) => line(ps.map(([x, y, z]) => P(x, y, z)), U);
+
+/** time (0 today … 1 tomorrow) to the floor's y */
+const Y0 = 15, Y1 = 1;
+const yOf = (u: number) => Y0 - (Y0 - Y1) * u;
+// the rail (the account), raised on three posts
+const RX0 = 0, RX1 = 0.7, RZ = 1.0, RH = 0.34, RTOP = RZ + RH, RMID = (RX0 + RX1) / 2;
+const POSTS = [2.2, 8, 13.8];
+// the operators behind it, and the lanes in front
+const OPS = [{ u: 0.24, label: "A PERSON" }, { u: 0.76, label: "AN AGENT" }];
+const OX = -5.2, OS = 1.4, OH = 0.9;
+const LANES = [2.4, 3.4, 4.4, 5.4], LW = 0.5;
+const TB = 0.6, TH = 0.22;   // a landed block
+
+// the transactions: a few in the person's half, many in the agent's; on any lane never closer than a block and a gap
+const EVENTS: { u: number; j: number }[] = [];
+{
+  const last = [-9, -9, -9, -9], add = (u: number, j: number) => { if (Math.abs(yOf(u) - last[j]) < 0.95) return; last[j] = yOf(u); EVENTS.push({ u, j }); };
+  for (let e = 0; e < 5; e++) add(0.05 + (e + 0.2 + 0.6 * hash(e, 5)) * (0.4 / 5), Math.floor(4 * hash(e, 6)));
+  for (let e = 0; e < 24; e++) add(0.53 + (e + 0.15 + 0.7 * hash(e, 8)) * (0.43 / 24), Math.floor(4 * hash(e, 9)));
+}
+const HEAD = 10, CYC = 12.6, TRAVEL = 0.6;
+export const NEXT_VB = { x: -352, y: -80, w: 460, h: 326 };
+
+/* ───────────────────────── the scene as a function of the clock ───────────────────────── */
+export type NextGeo = ReturnType<typeof nextGeo>;
+export function nextGeo(t: number) {
+  const still = t === 0, tau = still ? HEAD : t % CYC;
+  const u = Math.min(1, tau / HEAD), live = still ? 1 : 1 - smooth(11.3, 12.2, tau);
+  const agent = smooth(0.46, 0.54, u), yh = yOf(u);
+  const head = X(RMID, yh, RTOP);
+  const ops = OPS.map((o, i) => {
+    const a = i ? agent : 1 - agent, top = X(OX + OS / 2, yOf(o.u), OH);
+    return { o: 0.32 + 0.68 * a, brace: `M${pt(top)}L${pt(head)}`, bo: a * live };
+  });
+  const events = EVENTS.map((ev) => {
+    const s = (u - ev.u) * HEAD, m = still ? 1 : Math.max(0, Math.min(1, s / TRAVEL)), y = yOf(ev.u), xl = LANES[ev.j];
+    // the coin's way: down the rail's post line, then out along the floor to its lane
+    const k = smooth(0, 1, m), drop = RZ, run = xl - RX1, L = drop + run, d = k * L;
+    const p = d <= drop ? X(RX1, y, RZ - d) : X(RX1 + (d - drop), y, 0);
+    const shown = s > 0 || still;
+    const r = still ? 1 : (s - TRAVEL) / 0.9;
+    return {
+      c: p, co: shown && m < 1 ? live : 0,
+      way: shown && !still ? 0.6 * live * (1 - smooth(TRAVEL, TRAVEL + 1.2, s)) : 0,
+      tile: shown ? live * smooth(0.82, 1, m) : 0,
+      pulse: r >= 0 && r < 1 ? { k: 0.5 + 0.9 * r, o: live * (1 - r) } : { k: 1, o: 0 },
+    };
+  });
+  return { head, ho: live, line: `M${pt(X(RMID, Y0, RTOP))}L${pt(head)}`, ops, events };
+}
+
+/* ───────────────────────── the drawing ───────────────────────── */
+function Box({ b, top }: { b: readonly number[]; top?: string }) {
+  const q = box(b[0], b[1], b[2], b[3], b[4], b[5], U);
+  return (
+    <>
+      <polygon points={q.r} fill={SIDE_R} stroke={INK} />
+      <polygon points={q.l} fill={SIDE_L} stroke={INK} />
+      <polygon points={q.t} fill={top || TOP} stroke={INK} />
+    </>
+  );
+}
+const hc = coin(0, 0, 0, 0.3, 0.14, U), mc = coin(0, 0, 0, 0.2, 0.08, U);
+// the operators' signs, flat on their tops (a along x, b along y; the top is OS·U = 28.6 units square)
+const GLYPHS = [
+  "M18.3,11.4a4,4 0 1,1 -8,0a4,4 0 1,1 8,0z M7.6,22.6c0.9,-4.4 3.6,-6.2 6.7,-6.2s5.8,1.8 6.7,6.2",     // a person
+  "M8.3,10.3h12v10h-12z M14.3,10.3v-3.2 M11.3,15.3h0.1 M17.3,15.3h0.1",                               // an agent
+];
+
+export function NextArt({ className = "" }: { className?: string }) {
+  const g = nextGeo(0), uid = useId().replace(/[^\w]/g, ""), vb = NEXT_VB;
+  const lab = (v: V, dy: number) => ({ x: f(v[0]), y: f(v[1] + dy) });
+  const tile = (i: number) => { const ev = EVENTS[i]; return [LANES[ev.j] - TB / 2, yOf(ev.u) - TB / 2, 0, TB, TB, TH] as const; };
+  // blocks in depth order (the back first)
+  const order = EVENTS.map((ev, i) => ({ i, k: LANES[ev.j] + yOf(ev.u) })).sort((a, b) => a.k - b.k).map((o) => o.i);
+  return (
+    <svg className={`ca-nx ${className}`} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id={`${uid}g`} cx="48%" cy="50%" r="56%"><stop offset="0.5" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <mask id={`${uid}m`} maskUnits="userSpaceOnUse" x={vb.x} y={vb.y} width={vb.w} height={vb.h}><rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill={`url(#${uid}g)`} /></mask>
+      </defs>
+      <path className="ca-nx-floor" d={floorDots(-7, 0, 7, 16, U, 1)} mask={`url(#${uid}m)`} />
+      {/* today | tomorrow: a dotted line across the floor at the middle */}
+      <path className="ca-nx-mid" d={seg([[-6.4, yOf(0.5), 0], [6.4, yOf(0.5), 0]])} />
+      {/* the networks: four flat strips on the floor, a dotted line down each */}
+      <g className="ca-nx-lanes">
+        {LANES.map((x) => <polygon key={x} className="ca-nx-strip" points={pts([P(x - LW / 2, Y0 + 0.5), P(x + LW / 2, Y0 + 0.5), P(x + LW / 2, Y1 - 0.5), P(x - LW / 2, Y1 - 0.5)], U)} />)}
+        {LANES.map((x) => <path key={`d${x}`} d={seg([[x, Y0 + 0.5, 0], [x, Y1 - 0.5, 0]])} />)}
+      </g>
+      <g className="ca-nx-ways">
+        {EVENTS.map((ev, i) => <path key={i} d={seg([[RX1, yOf(ev.u), RZ], [RX1, yOf(ev.u), 0], [LANES[ev.j], yOf(ev.u), 0]])} opacity={f(g.events[i].way)} />)}
+      </g>
+      {/* the operators (behind the rail) and their braces to the head */}
+      {OPS.map((o, i) => (
+        <g key={o.label} className="ca-nx-op" opacity={f(g.ops[i].o)}>
+          <Box b={[OX, yOf(o.u) - OS / 2, 0, OS, OS, OH]} />
+          <path className="ca-nx-glyph" d={GLYPHS[i]} transform={onTop(X(OX, yOf(o.u) - OS / 2, OH))} />
+          <text className="ca-nx-t" textAnchor="middle" {...lab(X(OX + OS / 2, yOf(o.u), OH), -30)}>{o.label}</text>
+        </g>
+      ))}
+      <g className="ca-nx-braces">{g.ops.map((o, i) => <path key={i} d={o.brace} opacity={f(o.bo)} />)}</g>
+      {/* the rail: its posts, the rail, the mint line carried so far and the way ahead */}
+      <g className="ca-nx-posts">{POSTS.map((y) => <path key={y} d={seg([[RMID, y, 0], [RMID, y, RZ]])} />)}</g>
+      <Box b={[RX0, Y1, RZ, RX1 - RX0, Y0 - Y1, RH]} />
+      <path className="ca-nx-ahead" d={seg([[RMID, Y0, RTOP], [RMID, Y1, RTOP]])} />
+      <path className="ca-nx-line" d={g.line} />
+      <g className="ca-nx-head" transform={tr(g.head)} opacity={f(g.ho)}>
+        <path d={hc.side} fill={SIDE_R} stroke={INK} /><ellipse cx={f(hc.cx)} cy={f(hc.cy)} rx={f(hc.rx)} ry={f(hc.ry)} fill={GREEN} stroke={INK} />
+      </g>
+      {/* the transactions: the coin on its way, then the block it lands as */}
+      <g>
+        {EVENTS.map((_, i) => (
+          <g key={i} className="ca-nx-coin" transform={tr(g.events[i].c)} opacity={f(g.events[i].co)}>
+            <path d={mc.side} fill={SIDE_R} stroke={INK} /><ellipse cx={f(mc.cx)} cy={f(mc.cy)} rx={f(mc.rx)} ry={f(mc.ry)} fill={TOP} stroke={INK} />
+          </g>
+        ))}
+      </g>
+      <g>
+        {order.map((i) => {
+          const ev = EVENTS[i], top = X(LANES[ev.j], yOf(ev.u), TH), q = g.events[i];
+          return (
+            <g key={i} className="ca-nx-tile" data-i={i} opacity={f(q.tile)}>
+              <Box b={tile(i)} />
+              <g transform={tr(top)}>
+                <ellipse className="ca-nx-pulse" rx={f(0.42 * Math.SQRT2 * C * U)} ry={f(0.42 * Math.SQRT2 * 0.5 * U)} transform={`scale(${f(q.pulse.k)})`} opacity={f(q.pulse.o)} />
+              </g>
+            </g>
+          );
+        })}
+      </g>
+      {/* the words: when, what, where */}
+      <text className="ca-nx-t" {...lab(X(RX0, Y0 + 0.9, RTOP), 4)} textAnchor="end">TODAY</text>
+      <text className="ca-nx-t" {...lab(X(RX0, Y1 - 0.9, RTOP), 4)} textAnchor="start">TOMORROW</text>
+      {/* the account's name lies on the floor along the rail, like a marking on a road (a along −y, its glyphs' feet toward the lanes) */}
+      <text className="ca-nx-t ca-nx-t--ink" transform={`matrix(${f(C)},${f(-0.5)},${f(C)},${f(0.5)},${pt(X(RX1 + 0.55, yOf(0.05)))})`}>ONE ACCOUNT</text>
+      <text className="ca-nx-t" {...lab(X(LANES[3] + 0.9, yOf(0.12)), 14)} textAnchor="start">ACROSS NETWORKS</text>
+    </svg>
+  );
+}
+
+/** the elements the motion repaints */
+export function collectNext(svg: SVGSVGElement) {
+  const q = <T extends Element>(s: string) => Array.from(svg.querySelectorAll<T>(s));
+  const tiles = q<SVGGElement>(".ca-nx-tile").sort((a, b) => +a.dataset.i! - +b.dataset.i!);
+  return {
+    ops: q<SVGGElement>(".ca-nx-op"), braces: q<SVGPathElement>(".ca-nx-braces path"), line: svg.querySelector<SVGPathElement>(".ca-nx-line")!,
+    head: svg.querySelector<SVGGElement>(".ca-nx-head")!, ways: q<SVGPathElement>(".ca-nx-ways path"), coins: q<SVGGElement>(".ca-nx-coin"),
+    tiles, pulses: tiles.map((g) => g.querySelector<SVGEllipseElement>(".ca-nx-pulse")!),
+  };
+}
+/** paint a frame of nextGeo() */
+export function paintNext(el: ReturnType<typeof collectNext>, g: NextGeo) {
+  el.ops.forEach((n, i) => n.setAttribute("opacity", f(g.ops[i].o)));
+  el.braces.forEach((n, i) => { n.setAttribute("d", g.ops[i].brace); n.setAttribute("opacity", f(g.ops[i].bo)); });
+  el.line.setAttribute("d", g.line);
+  el.head.setAttribute("transform", tr(g.head)); el.head.setAttribute("opacity", f(g.ho));
+  g.events.forEach((e, i) => {
+    el.ways[i].setAttribute("opacity", f(e.way));
+    el.coins[i].setAttribute("transform", tr(e.c)); el.coins[i].setAttribute("opacity", f(e.co));
+    el.tiles[i].setAttribute("opacity", f(e.tile));
+    el.pulses[i].setAttribute("transform", `scale(${f(e.pulse.k)})`); el.pulses[i].setAttribute("opacity", f(e.pulse.o));
+  });
+}

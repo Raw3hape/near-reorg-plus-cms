@@ -2,21 +2,26 @@
 // closes with ./CaClose). It is built from the Protocol page's pieces (the hero, the plates and their build: ../protocol/final; the dark pinned chapter,
 // the buttons and links, Go deeper's markup: ../protocol/b; the ruled grid: v3/proof-deeper), plus its own sections (.ca-*, ./chain-abstraction.css).
 // From the top:
-//   1 hero: the h1 (the small label), the headline (an h2 at display size), the line and the button | the Figma isometric (./HeroIso.tsx: it arrives
-//     after the page transition, draws in, then loops);
-//   2 why: three cards, each a small plate over its heading and line;
-//   3 Unlocks (light gray): the heading | a photo; then the plate pinned (sticky) beside the three capabilities, the plate changing state with the step
-//     nearest the view's 60 % line;
-//   4 the chapter (dark, pinned): the primitive underneath, three steps on the lanes (lock and mint, the MPC signers, native transactions on every chain);
-//   5 system: the four-layer plate | the heading and a legend whose lines light their layer; the line on the system | a photo;
-//   6 the rails (dark): four figures (35 chains as a count, the last cell open), the growth line, the products;
-//   7 next: the scene of one account from today to tomorrow | the copy; 8 builders: the copy | a photo; 9 Go deeper: the CMS's newest posts (lib/blog/deeper.ts,
-//     read by the route), the reference's items filling any gap.
+//   1 hero: the h1, the headline, the line and the button, in the Protocol hero's classes and roles (Dec 3 review, C1 · C2) | the Figma isometric
+//     (./HeroIso.tsx: it arrives after the page transition, draws in, then loops);
+//   2 why: three cards, the shared FeatureCard with a line icon each (./WhyIcons.tsx), as /community «Bring your ideas to life» (C3 · C4);
+//   3 Unlocks (light gray): the heading | a photo; then the isometric scene of one account and its chains (./AccountHub.tsx, C5 · C6) held (sticky)
+//     beside the three capabilities, morphing with the step nearest the view's 60 % line;
+//   4 the chapter (dark, pinned): the primitive underneath, three steps on the lanes (lock and mint, five chains, nine chains: C9 · C10); no kickers (C8);
+//   5 system: the four-layer plate | the heading and a legend whose lines light their layer; the closing line (the shared Statement, C12) | a photo;
+//   6 the rails (dark): the heading, the four figures as /analytics' (the shared StatRow, their names above: C13), the growth line, the products
+//     (a small label | the line at /economics' flywheel role: C14 · C15);
+//   7 next: the isometric of one account from today to tomorrow (./NextIso.tsx, C16) | the copy; 8 builders: the copy | a photo; 9 Go deeper: the CMS's
+//     newest posts (lib/blog/deeper.ts, read by the route), the reference's items filling any gap.
 // Copy: ./content.ts. Drawings: ./drawings.ts. Motion: ./motion.ts (CaRoot runs it). A server component: only CaRoot runs in the browser.
 import { Acc, Arrow, Btn, ext, isExt, More, Spacer } from "../protocol/b/parts";
 import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
 import type { DeeperEntry } from "@/lib/blog/deeper";
-import { SYSTEM as SYSTEM_ART, UNLOCKS as UNLOCKS_ART, WHY_1, WHY_2, WHY_3 } from "./drawings";
+import { SYSTEM as SYSTEM_ART } from "./drawings";
+import { CardRow, FeatureCard, StatRow, Statement } from "@/components/ui";
+import { HubArt } from "./AccountHub";
+import { NextArt } from "./NextIso";
+import { WhyIcon } from "./WhyIcons";
 import { CaRoot } from "./CaRoot";
 import { HeroIso } from "./HeroIso";
 import { FitTiles } from "../v3/proof-deeper/FitTiles";
@@ -37,8 +42,6 @@ const Photo = ({ p }: { p: { src: string; alt: string } }) => (
   // eslint-disable-next-line @next/next/no-img-element -- the grid's photo plate (l-ph), lazy and decoded off the main thread, as the homepage's
   <div className="l-ph ca-ph ca-ph--169" data-ph=""><img className="l-img" src={p.src} alt={p.alt} loading="lazy" decoding="async" width={1600} height={900} /></div>
 );
-
-const WHY_ART = [WHY_1, WHY_2, WHY_3];
 
 /** `deeper`: Go deeper's items, the first two as covers (one without a photo takes the reference's) and the rest as rows (the route reads them:
  *  lib/blog/deeper.ts); none: the reference's own */
@@ -63,15 +66,9 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
       {/* ───────────── 2 · why */}
       <section className="l-sec ca-why" aria-label={WHY.label}>
         <Spacer />
-        <div className="l-row ca-why__row" data-row="">
-          {WHY.items.map((it, i) => (
-            <article key={it.k} className="l-cell ca-card" aria-labelledby={`ca-why-${it.k}`}>
-              <Art id={`why-${i + 1}`} d={WHY_ART[i]} className="ca-card__art" />
-              <h2 id={`ca-why-${it.k}`} className="ca-card__h" data-rv="">{it.h}</h2>
-              <p className="ca-card__b" data-rv="">{it.b}</p>
-            </article>
-          ))}
-        </div>
+        <CardRow label={WHY.label} className="ca-why__row">
+          {WHY.items.map((it) => <FeatureCard key={it.k} size="lg" as="h2" icon={<WhyIcon k={it.k} />} title={it.h} body={it.b} />)}
+        </CardRow>
       </section>
 
       {/* ───────────── 3 · Unlocks: the plate stays (sticky) while the steps pass; the step at the view's 60 % line sets its state */}
@@ -84,7 +81,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
           </div>
           <div className="l-row ca-unl__row" data-row="" data-steps="">
             <div className="l-cell ca-unl__art">
-              <div className="ca-unl__stick"><Art id="unlocks" d={UNLOCKS_ART} className="ca-art--unl" state="1" /></div>
+              <div className="ca-unl__stick"><figure className="ca-hub-fig" data-hub="1" aria-hidden="true"><HubArt stage={0} /></figure></div>
             </div>
             <ol className="l-cell ca-unl__list">
               {UNLOCKS.steps.map((s, i) => (
@@ -108,7 +105,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
         <div className="pb-stage" data-stage="">
           <ol className="pb-idx" aria-label="The steps of this section">
             {CHAPTER.steps.map((s, i) => (
-              <li key={s.n} className="pb-idx__i" data-of={i}>
+              <li key={s.idx} className="pb-idx__i" data-of={i}>
                 <i className="pb-idx__dot" aria-hidden="true" />
                 <p><a className="pb-idx__go ca-idx__go" href={`#ca-step-${i + 1}`} data-go={i}><b>{s.idx}</b></a></p>
               </li>
@@ -117,8 +114,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
           <div className="pb-stage__main">
             <div className="pb-steps">
               {CHAPTER.steps.map((s, i) => (
-                <article key={s.n} id={`ca-step-${i + 1}`} className="pb-step ca-step" data-step={i} aria-labelledby={`ca-st-${i + 1}`}>
-                  <p className="pb-step__n" aria-hidden="true">{s.n}</p>
+                <article key={s.idx} id={`ca-step-${i + 1}`} className="pb-step ca-step" data-step={i} aria-labelledby={`ca-st-${i + 1}`}>
                   <h3 id={`ca-st-${i + 1}`} className="pb-step__h ca-step__h">{s.h}</h3>
                   <p className="pb-step__sub ca-step__sub">{s.sub}</p>
                   {s.link && <p className="pb-step__a"><More l={s.link} /></p>}
@@ -150,7 +146,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
           </div>
         </div>
         <div className="l-row ca-sys__row2" data-row="">
-          <div className="l-cell ca-sys__real"><p className="ca-real" data-rv="">{SYSTEM.real}</p></div>
+          <div className="l-cell ca-sys__real"><div data-rv=""><Statement text={SYSTEM.real} /></div></div>
           <div className="l-cell ca-sys__ph"><Photo p={SYSTEM.photo} /></div>
         </div>
       </section>
@@ -162,20 +158,8 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
           <div className="l-row ca-rails__head" data-row="">
             <div className="l-cell"><h2 id="ca-rails-t" className="l-h2 pf-h2" data-split=""><Acc h={RAILS.h} a={RAILS.accent} /></h2></div>
           </div>
-          <ul className="l-row ca-rails__row" data-row="" aria-label="Figures">
-            {RAILS.figs.map((f) => (
-              <li key={f.c} className="l-cell ca-rails__col">
-                <p className="pf-num ca-num" data-rv="">{f.n}{f.u && <span className="pf-num__u">{f.u}</span>}</p>
-                <p className="pf-lab ca-rails__c" data-rv="">{f.c}</p>
-                {/* the chains as cells: NEAR's is the mint one, the last one open (more to come) */}
-                {f.count && (
-                  <i className="pf-count ca-count" aria-hidden="true">
-                    {Array.from({ length: f.count }, (_, i) => <i key={i} className={i === 0 ? "is-mark" : i === f.count! - 1 ? "is-open" : undefined} style={{ ["--i" as string]: i }} />)}
-                  </i>
-                )}
-              </li>
-            ))}
-          </ul>
+          {/* the figures as /analytics' (the shared StatRow: the same boxes and roles), each one's name above it (Dec 3 review, C13) */}
+          <div className="ca-rails__stats"><StatRow items={RAILS.figs.map((f) => ({ value: f.n + f.u, caption: f.c }))} /></div>
           <div className="l-row ca-rails__traj" data-row="">
             <div className="l-cell">
               <i className="ca-traj" aria-hidden="true">
@@ -184,20 +168,21 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
               <p className="ca-traj__t" data-rv="">{RAILS.trajText}</p>
             </div>
           </div>
+          {/* the products: a small label | the line at the role of /economics' «That's the flywheel» (Dec 3 review, C14 · C15) */}
           <div className="l-row ca-rails__eco" data-row="">
-            <div className="l-cell ca-eco__l"><p className="ca-lead ca-eco__lead" data-rv="">{RAILS.ecoLead}</p></div>
-            <div className="l-cell ca-eco__r"><p className="ca-eco__names" data-rv="">{RAILS.ecoNames}</p></div>
+            <div className="l-cell ca-eco__l"><p className="t-small ca-eco__lead" data-rv="">{RAILS.ecoLead}</p></div>
+            <div className="l-cell ca-eco__r"><p className="t-h3 ca-eco__names" data-rv="">{RAILS.ecoNames}</p></div>
           </div>
         </div>
       </section>
 
-      {/* ───────────── 7 · next: one account, today to tomorrow (./scenes.ts createNext) */}
+      {/* ───────────── 7 · next: one account, today to tomorrow (./NextIso.tsx) */}
       <section id="next" className="l-sec ca-next" aria-labelledby="ca-next-t">
         <Spacer />
         <div className="l-row ca-next__row" data-row="">
           <div className="l-cell ca-next__art">
-            <figure className="ca-next__fig" data-rv="">
-              <canvas className="ca-next__cv" data-scene="next" aria-hidden="true" />
+            <figure className="ca-next__fig" data-rv="" data-next="">
+              <NextArt />
               <figcaption className="sr-only">{NEXT.scene}</figcaption>
             </figure>
           </div>

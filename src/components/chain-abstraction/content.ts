@@ -10,13 +10,13 @@ export const META = {
 
 export const HERO = {
   name: "Chain Abstraction",
-  h: "Infrastructure for Everything That Transacts",
-  accent: "Transacts",
+  h: "Infrastructure for everything that transacts",   // sentence case, no accent (Dec 3 review, C2)
+  accent: "",
   body: "Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across 35+ chains from a single account. You set the outcome; NEAR handles the rest.",
   cta: { label: "Start building", href: "https://docs.near.org/" } as Link,
 };
 
-/** the three cards under the hero (their drawings: drawings.ts WHY_1..3) */
+/** the three cards under the hero (their icons: WhyIcons.tsx, by `k`) */
 export const WHY = {
   label: "Why chain abstraction matters",
   items: [
@@ -49,29 +49,30 @@ export const UNLOCKS = {
   ],
 };
 
-/** the dark chapter: the pinned stage with the three steps (their scene: scenes.ts createSignatures; `scene` is its caption for screen readers) */
+/** the dark chapter: the pinned stage with the three steps (their scene: scenes.ts createSignatures; `scene` is its caption for screen readers).
+ *  No kickers over the steps (Dec 3 review, C8: «lose eyebrows») */
 export const CHAPTER = {
   h: "The primitive underneath it all",
   accent: "underneath",
   lede: "The three capabilities above share one foundation.",
   steps: [
     {
-      idx: "Most cross-chain systems move assets", n: "Lock and mint", h: "Most cross-chain systems move assets,",
+      idx: "Most cross-chain systems move assets", h: "Most cross-chain systems move assets,",
       sub: "they lock a token on one chain and mint a copy on another.",
       scene: "Two lanes stand for two chains. The dot on the first goes hollow and is boxed in, locked; a dashed arc crosses to the second lane, where a dashed dot appears: a copy, not the original.",
     },
     {
-      idx: "Chain Signatures move authority instead", n: "Chain Signatures", h: "Chain Signatures move authority instead:",
+      idx: "Chain Signatures move authority instead", h: "Chain Signatures move authority instead:",
       sub: "a NEAR account can directly sign and execute real transactions on other networks, no wrapped tokens or bridges in between.",
-      scene: "One green point sits above three lanes. Green reaches down each lane in turn and that lane's own dot lights where it already is; nothing crosses between the lanes.",
+      scene: "One green point sits above five lanes, five chains. Green reaches down each lane in turn and that lane's own dot lights where it already is; nothing crosses between the lanes.",
     },
     {
-      idx: "It's the cryptographic breakthrough", n: "The primitive", h: "It's the cryptographic breakthrough",
+      idx: "It's the cryptographic breakthrough", h: "It's the cryptographic breakthrough",
       sub: "that makes the single account, the swaps, and the native asset movement possible, and the part nothing else quite replicates.",
       link: { label: "Chain Signatures overview", href: "https://docs.near.org/chain-abstraction/chain-signatures" } as Link,
-      scene: "Eight small dots on a ring close in on the center; only when five have arrived together does the green point exist, and then it reaches down four lanes, lighting each lane's own dot. No single dot is ever the whole.",
+      scene: "Eight small dots on a ring close in on the center; only when five have arrived together does the green point exist, and then it reaches down nine lanes, nine chains, lighting each lane's own dot. No single dot is ever the whole.",
     },
-  ] as { idx: string; n: string; h: string; sub: string; link?: Link; scene: string }[],
+  ] as { idx: string; h: string; sub: string; link?: Link; scene: string }[],
 };
 
 export const SYSTEM = {
@@ -90,13 +91,13 @@ export const SYSTEM = {
 
 export const RAILS = {
   h: "Already the rails for cross-chain value",
-  accent: "cross-chain",
+  accent: "",   // no italics (Dec 3 review, C13)
   figs: [
     { n: `$${INTENTS.volumeN}B`, u: "+", c: "all-time cross-chain volume" },
     { n: "25M", u: "+", c: "swaps executed" },
-    { n: "35", u: "+", c: "chains connected", count: 35 },
+    { n: "35", u: "+", c: "chains connected" },
     { n: "<$0.01", u: "", c: "typical swap fee" },
-  ] as { n: string; u: string; c: string; count?: number }[],
+  ] as { n: string; u: string; c: string }[],
   /** the growth line: the four points, at their place in time (Nov 2025 → Dec 2026, 13 months) */
   traj: [0, 15.38, 53.85, 100],
   trajText: "Growth trajectory: $5B (Nov 2025) → $10B (Jan 2026) → $20B (Jun 2026) → $42B (Dec 2026).",
@@ -112,7 +113,7 @@ export const NEXT = {
     "But the harder problem chain abstraction solves isn't convenience, it's continuity. As software begins to act on our behalf, discovering, deciding, and transacting across networks without us, it needs an identity that persists and authority that travels with it. Not asset mobility. Economic agency: the ability to act anywhere, from one account, over time.",
     "That's the same infrastructure. The account that simplifies crypto for a person today is the account an agent operates through tomorrow. Nothing gets rebuilt. The foundation was always the point.",
   ],
-  scene: "One account runs from today to tomorrow: today a person operates it, now and then sending a transaction to one of the networks; tomorrow an agent operates the same account, far more often. The account is never rebuilt.",
+  scene: "One account runs as one rail from today to tomorrow: today a person operates it, now and then sending a transaction down to one of four networks; tomorrow an agent operates the same account, far more often. The rail is never rebuilt.",
 };
 
 export const BUILD = {
