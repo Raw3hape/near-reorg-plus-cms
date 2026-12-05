@@ -93,10 +93,10 @@
 .pr-f .pf-dev__h { padding-top: clamp(40px, 6vh, 64px); padding-bottom: clamp(28px, 4vh, 40px); }
 .pr-f .pf-dev__lede { display: flex; align-items: flex-end; padding-bottom: clamp(32px, 4.4vh, 44px); }
 .pr-f .pf-dev__lede .pf-sub { max-width: 22em; color: var(--graphite); }
-/* the editor, light: a white sheet in a mint hairline; strings in the deep green (mint on paper is too faint to read) */
+/* the editor, light: a white sheet in an ink hairline (mint only on its first dot and the caret since Dec 5, after Q1); strings in the deep green (mint on paper is too faint to read) */
 .pr-f .pf-code__cell { display: flex; flex-direction: column; padding-top: 8px; }
-.pr-f .pf-code { flex: 1; display: flex; flex-direction: column; margin: 0; border-radius: 4px; background: #fbfbf9; box-shadow: inset 0 0 0 1px rgb(0 168 107 / 0.5); overflow: hidden; }
-.pr-f .pf-code__bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-bottom: 1px solid rgb(0 168 107 / 0.24); flex: none; }
+.pr-f .pf-code { flex: 1; display: flex; flex-direction: column; margin: 0; border-radius: 4px; background: #fbfbf9; box-shadow: inset 0 0 0 1px rgb(38 38 38 / 0.2); overflow: hidden; }
+.pr-f .pf-code__bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-bottom: 1px solid rgb(38 38 38 / 0.1); flex: none; }
 .pr-f .pf-code__bar > i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(38 38 38 / 0.3); }
 .pr-f .pf-code__bar > i:first-child { background: var(--emerald); box-shadow: none; }
 .pr-f .pf-code__pre { flex: 1; margin: 0; padding: 28px 32px 32px 0; overflow-x: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-mono); line-height: var(--type-mono-lh);
@@ -151,6 +151,8 @@
 
 /* Quantum security and Chain Signatures (Dec 4, Lawrence: «change 3 layer text structure»): the shared FeatureCard, as /near-foundation's cards */
 .pr-f .pf-feat__text .ui-card__b { max-width: 30em; }
+/* the same inset as the cards' system cells (ui-cell: 32 24 36), so the four blocks line up; the link sits under the body, as on the cards */
+.pr-f .pf-feat__row > .pf-feat__text { padding: 32px 24px 36px; }
 
 /* ---------------------------------------------------------------- 7 · Go deeper (B's, ../b/protocol-b.css): a CMS excerpt can run long; one line
    under a cover's title (two at most), one under a row's */
@@ -194,7 +196,11 @@
   .pr-f .pf-feat__art { padding: 32px var(--l-pad); }
 }
 @media (max-width: 599px) {
-  .pr-f .pf-code__pre { font-size: var(--type-caption); padding-right: 16px; }
+  .pr-f .pf-code__pre { font-size: var(--type-caption); padding-right: 16px; overflow-x: hidden; }
+  /* a phone wraps the code inside the window (Dec 5 fix: lines were cut and the caret ran off the edge): a wrapped line's rows hang 2 characters past its
+     own indentation (--ind, set per line), so nesting still reads; DevCode measures the wrapped rows so the window still holds the longest snippet */
+  .pr-f .pf-code code { min-width: 0; }
+  .pr-f .pf-code__t { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc((var(--ind, 0) + 2) * 1ch); text-indent: calc((var(--ind, 0) + 2) * -1ch); }
   .pr-f .pf-code__ln { grid-template-columns: 40px auto; }
   .pr-f .pf-code__no { padding-right: 14px; }
 }

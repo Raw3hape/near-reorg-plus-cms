@@ -1,8 +1,9 @@
 // The developers band's code (Dec 4, Lawrence: «have these type on», «are these supposed to cycle»): one short, real snippet per point of
 // DEVELOPERS.items (../content.ts), shown by ./DevCode.tsx. Each is at most 12 lines and uses only APIs we are sure of:
 //   lang    a minimal contract in Rust, near-sdk 5 (#[near(contract_state)], #[near] on the impl: the SDK's own README pattern);
-//   gasless a meta-transaction: the user signs a DelegateAction, a relayer wraps it in its own transaction and submits it (near-api-js's cookbook,
-//           @near-js/accounts 1.x: Account.signedDelegate, Account.signAndSendTransaction; @near-js/transactions: actionCreators);
+//   gasless a meta-transaction: the user signs a DelegateAction, a relayer wraps it in its own transaction, pays and submits it (near-api-js 7,
+//           checked against 7.5.3's declarations on Dec 5: Account.createSignedMetaTransaction → { delegateHash, signedDelegate },
+//           Account.relayMetaTransaction(signedDelegate); actions.functionCall(method, args, gas: bigint); teraToGas → bigint);
 //   earn    an ordinary near-sdk-js contract method; the one comment is the page's own sentence (30% of burned gas), no API is claimed for it.
 // The JS contract (earn) keeps «Rust or JS» honest across the cycle. Highlighting: a small hand-written pass (hl), no highlighter shipped.
 export type Snippet = { k: "lang" | "gasless" | "earn"; file: string; desc: string; code: string };
@@ -26,20 +27,17 @@ export const SNIPPETS: Snippet[] = [
     ].join("\n"),
   },
   {
-    k: "gasless", file: "relay.ts", desc: "A gasless transaction in JavaScript: the user signs a meta-transaction and a relayer submits it (near-api-js)",
+    k: "gasless", file: "relay.ts", desc: "A gasless transaction in JavaScript: the user signs a meta-transaction and a relayer submits it (near-api-js 7)",
     code: [
-      "import { actionCreators } from '@near-js/transactions';",
-      "const { functionCall, signedDelegate } = actionCreators;",
+      "import { actions, teraToGas } from 'near-api-js';",
+      "",
       "// meta-transaction: the user signs, a relayer covers the gas",
-      "const signed = await user.signedDelegate({",
-      "  receiverId: 'game.near',",
-      "  actions: [functionCall('play', {}, 30_000_000_000_000n)],",
+      "const { signedDelegate } = await user.createSignedMetaTransaction({",
+      "  receiverId: 'game.testnet',",
+      "  actions: [actions.functionCall('play', {}, teraToGas(30))],",
       "  blockHeightTtl: 60,",
       "});",
-      "await relayer.signAndSendTransaction({",
-      "  receiverId: signed.delegateAction.senderId,",
-      "  actions: [signedDelegate(signed)],",
-      "});",
+      "await relayer.relayMetaTransaction(signedDelegate);",
     ].join("\n"),
   },
   {

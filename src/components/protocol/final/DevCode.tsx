@@ -15,6 +15,20 @@ const CPS = 34, HOLD = 4.2;   // characters a second; seconds the finished code 
 /** reduced motion, read on the client; the server (and hydration) renders the still state: every snippet complete */
 const noSub = () => () => {};
 const useStill = () => useSyncExternalStore(noSub, prefersReduced, () => true);
+/** rows a line takes when the window wraps (phones: pre-wrap, its continuation rows hung 2 characters past the line's own indentation), greedy at
+ *  spaces, a long word broken anywhere */
+const indent = (ln: string) => ln.length - ln.trimStart().length;
+function wrapRows(line: string, first: number, cont: number) {
+  let rows = 1, cap = first, used = 0;
+  for (const w of line.split(/(?<= )/)) {
+    const vis = w.replace(/ +$/, "").length;
+    if (used + vis > cap && used > 0) { rows++; cap = cont; used = 0; }
+    let rest = vis;
+    while (rest > cap) { rest -= cap; rows++; cap = cont; }
+    used += rest + (w.length - vis);
+  }
+  return rows;
+}
 
 export function DevCode({ items, cta }: { items: readonly Item[]; cta: ReactNode }) {
   const [on, setOn] = useState(0);
@@ -23,6 +37,8 @@ export function DevCode({ items, cta }: { items: readonly Item[]; cta: ReactNode
   const [hold, setHold] = useState(false);                // paused by hover or focus inside
   const [seen, setSeen] = useState(false);                // the window is in view
   const still = useStill();                               // reduced motion, the server, no script: complete, no cycle
+  const [rows, setRows] = useState(CODE_LINES);           // the window's height in rows: the longest snippet, wrapped where it wraps
+  const pre = useRef<HTMLPreElement>(null);
   const win = useRef<HTMLElement>(null), tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const snip = SNIPPETS.find((s) => s.k === items[on]?.k) ?? SNIPPETS[on] ?? SNIPPETS[0];
   const len = snip.code.length;
@@ -32,6 +48,25 @@ export function DevCode({ items, cta }: { items: readonly Item[]; cta: ReactNode
     const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  // the window holds the longest snippet as it is set here: one row a line where lines never wrap (desktop), its wrapped rows on a phone
+  useEffect(() => {
+    const el = pre.current; if (!el) return;
+    const measure = () => {
+      const t = el.querySelector<HTMLElement>(".pf-code__t"); if (!t) return;
+      const cs = getComputedStyle(t);
+      if (cs.whiteSpace === "pre") { setRows(CODE_LINES); return; }
+      const probe = document.createElement("span");
+      probe.textContent = "0".repeat(20); probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;text-indent:0";
+      t.appendChild(probe); const ch = probe.getBoundingClientRect().width / 20; probe.remove();
+      if (!ch) return;
+      const full = Math.max(4, Math.floor((t.clientWidth - parseFloat(cs.paddingRight)) / ch));   // a row's characters, from the line's left edge
+      setRows(Math.max(...SNIPPETS.map((sn) => sn.code.split("\n").reduce((a, ln) => a + wrapRows(ln, full, Math.max(1, full - indent(ln) - 2)), 0))));
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   // typing: a frame loop while in view, the tab visible and the code not complete
@@ -96,7 +131,7 @@ export function DevCode({ items, cta }: { items: readonly Item[]; cta: ReactNode
       <div className="l-cell pf-code__cell">
         <figure ref={win} className="pf-code" data-rv="" id="pf-code-panel" role="tabpanel" aria-labelledby={`pf-code-tab-${on}`}>
           <figcaption className="pf-code__bar"><i /><i /><i /><span className="pf-code__file" aria-hidden="true">{snip.file}</span><span className="sr-only">{snip.desc}</span></figcaption>
-          <pre className="pf-code__pre" style={{ ["--lines" as string]: CODE_LINES }}><code>{lines.map((ln, i) => {
+          <pre ref={pre} className="pf-code__pre" style={{ ["--lines" as string]: rows }}><code>{lines.map((ln, i) => {
             const start = starts[i];
             const vis = Math.max(0, Math.min(ln.length, shown - start)), reached = start <= shown;
             let at = 0;
@@ -112,7 +147,7 @@ export function DevCode({ items, cta }: { items: readonly Item[]; cta: ReactNode
             const cut = parts.findIndex((p) => String(p.props.className ?? "").includes("pf-code__rest"));
             if (caret) parts.splice(cut < 0 ? parts.length : cut, 0, <i key="caret" className={`pf-code__caret${done ? " is-done" : ""}`} aria-hidden="true" />);
             return (
-              <span key={`${snip.k}-${i}`} className={`pf-code__ln${reached ? "" : " is-ahead"}`}>
+              <span key={`${snip.k}-${i}`} className={`pf-code__ln${reached ? "" : " is-ahead"}`} style={{ ["--ind" as string]: indent(ln) }}>
                 <span className="pf-code__no" aria-hidden="true">{i + 1}</span>
                 <span className="pf-code__t">{parts}{"\n"}</span>
               </span>

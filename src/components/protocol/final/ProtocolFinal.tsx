@@ -18,7 +18,7 @@
 // Copy: ../content.ts (the doc, verbatim). Drawings: ./drawings.ts. Motion: ./motion.ts (B's, plus ./art.ts). Styles: B's (../b/protocol-b.css, the
 // page runs under .pr-b too) and ./protocol-final.css (.pr-f). A server component: only FinalRoot runs in the browser.
 import { CHAIN_SIGNATURES, DEVELOPERS, HERO, QUANTUM, SPEED } from "../content";
-import { FeatureCard, TextLink } from "@/components/ui";
+import { FeatureCard } from "@/components/ui";
 import { Acc, AiAndNearOne, Band, Btn, Deeper, isExt, lead, Secure, Spacer, type DeeperItem } from "../b/parts";
 import { DevCode } from "./DevCode";
 import { QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
@@ -125,11 +125,11 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
           <Spacer />
           <div className="l-row pf-feat__row pf-feat__row--sig" data-row="">
             <div className="l-cell pf-feat__text" data-rv="">
-              <FeatureCard size="lg" as="h2" title={CHAIN_SIGNATURES.h} body={lead(CHAIN_SIGNATURES.sub, CHAIN_SIGNATURES.body)} />
+              <FeatureCard size="lg" as="h2" title={CHAIN_SIGNATURES.h} body={lead(CHAIN_SIGNATURES.sub, CHAIN_SIGNATURES.body)}
+                link={{ label: CHAIN_SIGNATURES.link.label, href: CHAIN_SIGNATURES.link.href, external: isExt(CHAIN_SIGNATURES.link.href) }} />
             </div>
             <div className="l-cell pf-feat__art pf-sig__art">
               <Art id="signatures" d={SIGNATURES} className="pf-art--sig" />
-              <TextLink href={CHAIN_SIGNATURES.link.href} size="inherit" className="pf-cta" data-rv="">{CHAIN_SIGNATURES.link.label}</TextLink>
             </div>
           </div>
         </section>

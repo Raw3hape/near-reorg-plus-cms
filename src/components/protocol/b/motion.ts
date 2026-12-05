@@ -122,17 +122,22 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
         if (cv) local.push(stage(cv, (c, w, h, t, dt) => {
           cur += (target - cur) * Math.min(1, dt * 7 || 1);   // the scene eases after the scroll, never jumps
           const a = atProgress(cur, kinds);
+          show(a.on);   // the copy and the index follow the eased scene, so a fast scroll never shows a step's words over the last step's lanes
           net(c, w, h, t, a.params);
         }, { reduced: false, margin: "0px" }));
         ScrollTrigger.create({
           trigger: stageEl, start: "top top", end: () => "+=" + Math.round(innerHeight * 0.9 * shares(kinds).reduce((a, b) => a + b, 0)), pin: true, pinSpacing: true, anticipatePin: 1,
-          onUpdate: (s) => { target = s.progress; show(atProgress(s.progress, kinds).on); if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
+          onUpdate: (s) => { target = s.progress; if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
           onRefresh: (s) => { target = s.progress; },
         });
         return () => { local.forEach((s) => s.destroy()); band.classList.remove("is-pinned"); steps.forEach((s) => { s.classList.remove("is-on"); s.removeAttribute("inert"); }); idx.forEach((el) => el.classList.remove("is-on")); };
       });
     }
   }
+
+  // the pin measures the page above it; the index's names (h4) and the headings settle when the fonts arrive: measure again then (Dec 5, a
+  // one-off ~20 px offset of the pinned stage on a reverse pass)
+  document.fonts?.ready.then(() => { if (!dead) ScrollTrigger.refresh(); });
 
   /* ── 4 · Speed's metronome ── */
   const spCv = $<HTMLCanvasElement>("canvas[data-scene='speed']");

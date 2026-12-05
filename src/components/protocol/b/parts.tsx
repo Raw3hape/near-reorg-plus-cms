@@ -223,7 +223,7 @@ export function AiAndNearOne() {
   );
 }
 
-/** 8 · Secure NEAR. Evolve NEAR.: validators | NEPs */
+/** 8 · Secure NEAR. Evolve NEAR.: validators | NEPs, as cards */
 export function Secure() {
   return (
     <section className="l-sec pb-sec" aria-labelledby="pb-se-t">
@@ -231,14 +231,12 @@ export function Secure() {
       <div className="l-row l-head pb-head" data-row="">
         <div className="l-cell l-head__cell"><h2 id="pb-se-t" className="l-h2 pb-h2" data-split="">{SECURE.h}</h2></div>
       </div>
-      <ul className="l-row pb-sec__row" data-row="">
+      {/* Dec 5: the shared FeatureCard, as the AI / NEAR One cards right above (icon, title, body); the names lose their full stop as titles */}
+      <CardRow label={SECURE.h}>
         {SECURE.items.map((it) => (
-          <li key={it.k} className="l-cell pb-sec__i">
-            <i className="pb-card__ic" data-icon={it.k === "validators" ? "near-protocol" : "governance"} aria-hidden="true" />
-            <p data-rv=""><b>{it.name}</b> {it.body}</p>
-          </li>
+          <FeatureCard key={it.k} size="lg" icon={<i data-icon={it.k === "validators" ? "near-protocol" : "governance"} />} title={it.name.replace(/\.$/, "")} body={it.body} />
         ))}
-      </ul>
+      </CardRow>
     </section>
   );
 }
