@@ -2,7 +2,7 @@
 // then loops): the Figma art (node 1279:13117, "C4_umbral_17"; ./hero-art.ts). One account's signature over every chain: a white plinth on the dotted
 // floor, the signer's chip in its middle with the green seal floating over it on a dotted guide, seventeen chains round it on a dotted ring (the tall ones
 // with a hole have signed, the short ones wait), and high above, a green stack of two coins: the user's one action.
-// The loop (T = 10 s, src/lib/motion/loop.ts; no scroll, no pointer):
+// The loop (T = 10 s of beats, played PACE = 1.2 times as fast since Dec 7, so 8.3 s on screen; src/lib/motion/loop.ts; no scroll, no pointer):
 //   1 the action comes down (0.5–2.3 s): the stack, hovering softly, descends the column and settles on the seal;
 //   2 one signature (2.25–4.2 s): seal and stack press down the guide together, its dots light green from the seal to the chip, the chip's face glows;
 //     the seal floats back up;
@@ -20,6 +20,8 @@ export { ART };
 
 const NS = "http://www.w3.org/2000/svg";
 const T = 10;
+/** the beats below are written in seconds of the Dec 3 loop; it plays them this many times as fast (Nikita, Dec 7: the heroes waited too long) */
+const PACE = 1.2;
 const GREEN = "#00DC8D";
 /** the dotted ring on the plinth (Base_anillo): centre and radii, in the art's units */
 const RING = { cx: 834.2, cy: 702.9, rx: 250.9, ry: 144.8 };
@@ -100,8 +102,9 @@ export function make(svg: SVGSVGElement): Loop | null {
   spark.appendChild(head);
 
   return {
-    T,
-    frame(t) {
+    T: T / PACE,
+    frame(time) {
+      const t = time * PACE;
       // 1–4 the stack: hovering while up; down onto the seal, then back up
       const k = ramp(t, DOWN[0], DOWN[1]) - ramp(t, UP[0], UP[1]);
       const press = PRESS * (ramp(t, PRESS_IN[0], PRESS_IN[1]) - ramp(t, PRESS_OUT[0], PRESS_OUT[1]));
