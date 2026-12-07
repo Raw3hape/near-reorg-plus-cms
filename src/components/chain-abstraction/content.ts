@@ -1,5 +1,5 @@
 // Chain Abstraction's copy (near-homepage-directions.vercel.app/chain-abstraction, verbatim). Read by ChainAbstraction.tsx and the route.
-import { INTENTS } from "@/lib/figures";
+import { AS_OF, INTENTS } from "@/lib/figures";
 
 export type Link = { label: string; href: string };
 
@@ -91,6 +91,15 @@ export const SYSTEM = {
   photo: { src: "/r43/ca/ca-system.webp", alt: "A smooth frosted-glass pebble on pale gray, one thin green seam running round its edge" },
 };
 
+/** the growth line's points ($B, month): the client's earlier milestones as written, then today's all-time volume from figures.ts */
+const TRAJ: { b: number; at: string }[] = [
+  { b: 5, at: "2025-11" }, { b: 10, at: "2026-01" }, { b: 20, at: "2026-06" },
+  { b: INTENTS.volumeN, at: AS_OF.slice(0, 7) },
+];
+const month = (at: string) => Number(at.slice(0, 4)) * 12 + Number(at.slice(5, 7)) - 1;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const monthName = (at: string) => `${MONTHS[Number(at.slice(5, 7)) - 1]} ${at.slice(0, 4)}`;
+
 export const RAILS = {
   h: "Already the rails for cross-chain value",
   accent: "",   // no italics (Dec 3 review, C13)
@@ -100,9 +109,9 @@ export const RAILS = {
     { n: INTENTS.chains.replace(/\+$/, ""), u: "+", c: "Chains connected" },  // figures.ts: "35+"
     { n: "<$0.01", u: "", c: "Typical swap fee" },
   ] as { n: string; u: string; c: string }[],
-  /** the growth line: the four points, at their place in time (Nov 2025 → Dec 2026, 13 months) */
-  traj: [0, 15.38, 53.85, 100],
-  trajText: "Growth trajectory: $5B (Nov 2025) → $10B (Jan 2026) → $20B (Jun 2026) → $42B (Dec 2026).",
+  /** the growth line: each point at its place in time; the last is the figure above it (figures.ts, as of AS_OF) */
+  traj: TRAJ.map((p) => Math.round(((month(p.at) - month(TRAJ[0].at)) / (month(TRAJ[TRAJ.length - 1].at) - month(TRAJ[0].at))) * 10000) / 100),
+  trajText: `Growth trajectory: ${TRAJ.map((p) => `$${p.b}B (${monthName(p.at)})`).join(" → ")}.`,
   ecoLead: "Built into the products people already use:",
   ecoNames: "Ledger, HOT Wallet, Infinex, SWEAT, Rhea Finance, and every major NEAR wallet.",
 };

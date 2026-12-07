@@ -9,7 +9,8 @@
 //     beside the three capabilities, morphing with the step nearest the view's 60 % line;
 //   4 the chapter (dark, pinned): the primitive underneath, three steps on the lanes (lock and mint, five chains, nine chains: C9 · C10); no kickers (C8);
 //   5 system: the four-layer plate | the heading and a legend whose lines light their layer; the closing line (t-h3 at the /economics flywheel-line measure, C12) | a photo;
-//   6 the rails (dark): the heading, the four figures as /analytics' (the shared StatRow, their names above: C13), the growth line, the products
+//   6 the rails (dark): the heading, the four figures as /analytics' (the shared StatRow: each value, then its name under it, as ui/Stat; C13), the growth line
+//     (neutral, its last point the figure from lib/figures.ts), the products
 //     (a small label | the line at /economics' flywheel role: C14 · C15);
 //   7 next: the isometric of one account from today to tomorrow (./NextIso.tsx, C16) | the copy; 8 builders: the copy | a photo; 9 Go deeper: the CMS's
 //     newest posts (lib/blog/deeper.ts, read by the route), the reference's items filling any gap.

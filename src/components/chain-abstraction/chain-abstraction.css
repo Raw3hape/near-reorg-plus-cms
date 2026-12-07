@@ -7,7 +7,7 @@
 .ca .ca-ph--169 { aspect-ratio:16/9; }
 .ca .l-spacer .l-cell { height:clamp(40px,6vh,56px); }
 .ca .pf-h2 { max-width:12em; }
-.ca .ca-lead { font-family:var(--font-text,var(--sans)); font-weight:400; font-size:var(--type-lede); line-height:var(--type-lede-lh); letter-spacing:var(--type-lede-tr); color:var(--ink); text-wrap:balance; }
+.ca .ca-lead { font-family:var(--type-lede-font); font-weight:var(--type-lede-w); font-size:var(--type-lede); line-height:var(--type-lede-lh); letter-spacing:var(--type-lede-tr); color:var(--graphite); text-wrap:balance; }
 .ca .ca-unl__head { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .ca .ca-unl__h { align-items:flex-end; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
 .ca .ca-unl__ph { padding:0; }
@@ -32,7 +32,8 @@
 .ca .ca-rails__traj .l-cell { grid-template-columns:minmax(0,1fr); gap:18px; padding-top:clamp(28px,4vh,40px); padding-bottom:clamp(28px,4vh,40px); display:grid; }
 .ca .ca-traj { height:9px; display:block; position:relative; }
 .ca .ca-traj:before { content:""; background:#2626263d; height:1px; position:absolute; top:4px; left:0; right:0; }
-.ca .ca-traj:after { content:""; background:var(--emerald); transform-origin:0; width:100%; height:2px; position:absolute; top:3.5px; left:0; }
+/* the line draws in the band's neutral hairline, never green (Dec 3 call, 27:40: «lose the green line on the proof points»); mint stays on the «now» dot only */
+.ca .ca-traj:after { content:""; background:var(--l-x); transform-origin:0; width:100%; height:1px; position:absolute; top:4px; left:0; }
 .ca .ca-traj b { top:0; left:var(--x); width:9px; height:9px; box-shadow:inset 0 0 0 1px var(--ink); z-index:1; background:#ebeae6; border-radius:50%; margin-left:-4.5px; position:absolute; }
 .ca .ca-traj b:first-child { margin-left:0; }
 .ca .ca-traj b.is-now { background:var(--emerald); box-shadow:none; margin-left:-9px; }
