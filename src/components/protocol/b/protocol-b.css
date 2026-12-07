@@ -103,7 +103,8 @@
 .pr-b .pb-step > :not(.pb-step__art) { grid-column: 1; }
 .pr-b .pb-step__art { grid-column: 2; grid-row: 1 / span 6; min-width: 0; margin: 0; height: clamp(300px, 44vh, 440px); }
 .pr-b .pb-step__n { font-family: var(--font-montreal-mono, var(--sans)); font-size: var(--type-label); line-height: var(--type-label-lh); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: var(--emerald); }
-.pr-b .pb-step__h { margin-top: 18px; font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); text-wrap: balance; }
+/* the step title on the type system's «Step titles» role, h3-lg (type.ts), the same on the three Stack pages (Dec 7: h2 here, h3-lg on CA and QS) */
+.pr-b .pb-step__h { margin-top: 18px; font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); text-wrap: balance; }
 .pr-b .pb-step__sub { margin-top: 18px; max-width: 22em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--paper-0); text-wrap: balance; }
 .pr-b .pb-step__b { margin-top: 16px; max-width: 30em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); text-wrap: pretty; }
 .pr-b .pb-step__a { margin-top: 22px; }
@@ -157,11 +158,12 @@
 :where(.pr-b[data-motion]) .l-row.is-in .pb-code__ln { opacity: 1; translate: none; transition: opacity 0.5s var(--ease-glide) calc(0.5s + var(--n) * 0.07s), translate 0.6s var(--ease-settle) calc(0.5s + var(--n) * 0.07s); }
 
 /* ---------------------------------------------------------------- 7 · the AI layer | NEAR One (Dec 3 call, Lawrence's P5: «change 3 layer text
-   structure», on Private Shard's, .pb-step__h / __sub / __b above): the shared FeatureCard in three layers: the title a step over the card's (the
-   h3-lg role: the two carry no section head, and an h2 would wrap the AI title beside NEAR One's single line), the subtitle a regular lede line in
-   ink (not the card sub's 500), then the body */
-.pr-b .pb-two .ui-card__t { font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh);
-  letter-spacing: var(--type-h3-lg-tr); }
+   structure», on Private Shard's, .pb-step__h / __sub / __b above): the shared FeatureCard in three layers: the title on Private Shard's role, h2, as
+   Quantum security and Chain Signatures (Dec 7: one role for the page's three-layer blocks), the subtitle a regular lede line in ink (not the card
+   sub's 500), then the body. Side by side the titles hold two lines each, so the two subtitles start level (the AI title wraps, NEAR One's not) */
+.pr-b .pb-two .ui-card__t { font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-h2-tr); }
+@media (min-width: 860px) { .pr-b .pb-two .ui-card__t { min-height: 2lh; } }
 .pr-b .pb-two .ui-card__s { margin-top: 6px; max-width: 24em; font-family: var(--type-lede-font); font-weight: var(--type-lede-w); font-size: var(--type-lede);
   line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); text-wrap: balance; }
 .pr-b .pb-two .ui-card__b { margin-top: 4px; max-width: 30em; }

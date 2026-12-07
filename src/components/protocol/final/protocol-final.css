@@ -30,7 +30,8 @@
 /* the first screen: hero + proof at least one viewport tall; the hero takes the extra height, so the figures sit on the screen's bottom edge */
 .pr-f .pf-first { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
 .pr-f .pf-first > .pf-hero { flex: 1 0 auto; }   /* the extra height stretches the row: the h1 keeps the hero's fixed top (its padding), the same y on the three
-   Stack pages (Dec 3 call, Lawrence: «the top of all of these… not quite aligned»); the lede and button sit at its foot, the drawing centred */
+   Stack pages (Dec 3 call, Lawrence: «the top of all of these… not quite aligned»); the text keeps one rhythm under it (the extra room falls below
+   the button, Dec 7), the drawing centred */
 .pr-f .pf-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); margin: 0 var(--margin);
   padding: clamp(136px, 19vh, 184px) var(--l-pad) clamp(40px, 6vh, 64px); }
 .pr-f .pf-hero__text { display: flex; flex-direction: column; align-items: flex-start; }
@@ -40,7 +41,9 @@
 /* The headline under "Protocol": an h2 at the site's h2 size (the home Stack's "Four layers. One system.", v1/stack/stack.css .stk-h2). */
 .pr-f .pf-sub { margin: clamp(16px, 2.4vh, 28px) 0 0; max-width: 13em; font-family: var(--type-h2-font); font-weight: var(--type-h2-w);
   font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); text-wrap: balance; }
-.pr-f .pf-hero__end { display: flex; flex-direction: column; align-items: flex-start; gap: 32px; margin-top: auto; padding-top: clamp(36px, 5vh, 56px); }
+/* the lede and button follow the headline at one gap on the three Stack pages (Dec 7: at their foot they sat 94–184 px lower on /protocol than on CA
+   and QS, a jump when clicking through) */
+.pr-f .pf-hero__end { display: flex; flex-direction: column; align-items: flex-start; gap: 32px; padding-top: clamp(36px, 5vh, 56px); }
 .pr-f .pf-hero__lede { max-width: 25em; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: var(--graphite); text-wrap: pretty; }
 .pr-f .pf-hero__art { display: grid; place-items: center; padding: clamp(8px, 2vh, 24px) 0 0; }
 .pr-f .pf-art--hero { max-width: 640px; }
@@ -144,6 +147,9 @@
 .pr-f .pf-feat__text .ui-card__b { max-width: 30em; }
 /* the same inset as the cards' system cells (ui-cell: 32 24 36), so the four blocks line up; the link sits under the body, as on the cards */
 .pr-f .pf-feat__row > .pf-feat__text { padding: 32px 24px 36px; }
+/* the link follows the body at the card's own gap in both rows (the system card pushes it to the cell's foot: beside the taller quantum drawing it
+   hung 73 px under the body, 28 px on Chain Signatures; Dec 7) */
+.pr-f .pf-feat__text .ui-card__a { margin-top: 0; }
 
 /* ---------------------------------------------------------------- 7 · Go deeper (B's, ../b/protocol-b.css): a CMS excerpt can run long; one line
    under a cover's title (two at most), one under a row's */
