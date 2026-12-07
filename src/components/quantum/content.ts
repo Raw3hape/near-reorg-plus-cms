@@ -112,7 +112,8 @@ export const PRESS = {
       link: { label: "bloomberg.com", href: "https://www.bloomberg.com/news/articles/2026-07-07/will-quantum-computers-hack-bitcoin-and-other-cryptocurrencies?srnd=homepage-americas" } },
     { n: "7", u: "million BTC", src: "Project Eleven", t: "research estimating over 7 million BTC in quantum-exposed addresses.",
       link: { label: "bitcoin-risq-list.projecteleven.com", href: "https://bitcoin-risq-list.projecteleven.com/" } },
-    { n: "2.13", u: "upgrade", src: "NEAR Protocol Brings Quantum-Safe Signing to Mainnet.", t: "With the 2.13 upgrade, NEAR becomes one of the first blockchains to add a NIST-approved post-quantum signature scheme in production.",
+    // src: the outlet its link already names (prnewswire.com), as the other two; the release's own headline is the page the link opens (7 Dec fix pass)
+    { n: "2.13", u: "upgrade", src: "PR Newswire", t: "With the 2.13 upgrade, NEAR becomes one of the first blockchains to add a NIST-approved post-quantum signature scheme in production.",
       link: { label: "prnewswire.com", href: "https://www.prnewswire.com/news-releases/near-protocol-brings-quantum-safe-signing-to-mainnet-302829646.html" } },
   ],
 };
