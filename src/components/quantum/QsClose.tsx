@@ -26,15 +26,26 @@ export function QsClose({ sub, primary }: { sub: string; primary: CloseLink }) {
   useEffect(() => {
     const v = vid.current;
     if (!v) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { rootMargin: "200px" });
+    // its file is fetched only a screen and a half ahead of the close (Dec 7: fetched with the page, its 4 MB held up the hero's drawing); till then the
+    // still under it shows
+    let inView = false;
+    const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView && v.getAttribute("src")) v.play().catch(() => {}); else v.pause(); }, { rootMargin: "200px" });
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || v.getAttribute("src")) return;
+      v.preload = "auto";
+      v.src = VIDEO;
+      if (inView) v.play().catch(() => {});
+      near.disconnect();
+    }, { rootMargin: "150% 0px" });
     io.observe(v);
-    return () => io.disconnect();
+    near.observe(v);
+    return () => { near.disconnect(); io.disconnect(); };
   }, [plate, motion]);
   return (
     <div ref={ref} className="r43c r43c--dark" data-ground="d" data-ui-tone="dark" style={{ ["--r43c-pos" as string]: "50% 100%" }}>
       <CloseScene photo={STILL} sub={sub} primary={primary} ruled />
       {plate && motion && createPortal(
-        <video ref={vid} className="l-img r43c__vid" src={VIDEO} poster={STILL} muted loop playsInline preload="metadata" aria-hidden="true" />,
+        <video ref={vid} className="l-img r43c__vid" muted loop playsInline preload="none" aria-hidden="true" />,
         plate,
       )}
     </div>

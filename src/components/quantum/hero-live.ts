@@ -3,7 +3,7 @@
 // scripts/iso-clean.mjs drops it and the drawing sits on the page's paper). A round white dish on the dotted floor with a dashed ring, a lattice of
 // white nodes standing on it (the lattice of lattice-based, post-quantum cryptography) with one node ringed in green (the account's key), and a curved
 // wall of green glass wrapping it (the shield), open at the back right.
-// The loop (T = 10 s, src/lib/motion/loop.ts; no scroll, no pointer):
+// The loop (T = 10 s of beats, played PACE = 1.2 times as fast since Dec 7, so 8.3 s on screen; src/lib/motion/loop.ts; no scroll, no pointer):
 //   1 the key rotates (0.5–7.3 s): the green ring hops round one face of the lattice, node to node along its edges, four hops of 0.8 s with 1.2 s
 //     rests: down-left behind the glass (0.5 s), up out of it (2.5 s), up-right to the face's top (4.5 s), down home (6.5 s). Each edge it crosses
 //     lights green as it goes and fades after; the ring gives a small pulse as it lands;
@@ -30,6 +30,8 @@ const GRAIN = true;
 
 const NS = "http://www.w3.org/2000/svg";
 const T = 10;
+/** the beats below are written in seconds of the Dec 3 loop; it plays them this many times as fast (Nikita, Dec 7: the heroes waited too long) */
+const PACE = 1.2;
 /** the frost's blur (drawing units; the drawing shows at ~0.37 css px a unit on desktop) */
 const FROST_SD = 6;
 /** the grain's strength */
@@ -167,8 +169,9 @@ export function make(svg: SVGSVGElement): Loop | null {
   keys.forEach((k) => { (k as SVGElement).style.transformBox = "fill-box"; (k as SVGElement).style.transformOrigin = "50% 50%"; });
 
   return {
-    T,
-    frame(t) {
+    T: T / PACE,
+    frame(time) {
+      const t = time * PACE;
       // 1 the key's hops, and the edge under each lighting as it goes
       let dx = 0, dy = 0, pulse = 0;
       const lit = [0, 0, 0, 0], drawn = [0, 0, 0, 0];
